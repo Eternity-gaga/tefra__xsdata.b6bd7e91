@@ -110,24 +110,6 @@ class ParserUtils:
         Returns:
             The converted value or values.
         """
-        try:
-            value = cls.parse_value(
-                value=value,
-                types=types or var.types,
-                default=default or var.default,
-                ns_map=ns_map,
-                tokens_factory=tokens_factory or var.tokens_factory,
-                format=format or var.format,
-            )
-        except ConverterError as ex:
-            message = (
-                "Failed to convert value for "
-                f"`{meta.clazz.__qualname__}.{var.name}`\n  {ex}"
-            )
-            if config.fail_on_converter_warnings:
-                raise ParserError(message)
-
-            warnings.warn(message, ConverterWarning)
 
         return value
 
