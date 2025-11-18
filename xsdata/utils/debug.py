@@ -14,16 +14,13 @@ def dump(obj: Any) -> None:
 
 def convert(obj: Any) -> Any:
     """Dump any obj into a readable dictionary."""
-    if not obj:
+    if obj is None or isinstance(obj, (bool, int, float, str)):
         return obj
-
-    if isinstance(obj, list):
-        return list(map(convert, obj))
-
-    if isinstance(obj, dict):
-        return {key: convert(value) for key, value in obj.items()}
-
-    if hasattr(obj, "__slots__") and obj.__slots__:
-        return {name: convert(getattr(obj, name)) for name in obj.__slots__}
-
-    return str(obj)
+    elif isinstance(obj, (list, tuple, set)):
+        return [convert(item) for item in obj]
+    elif isinstance(obj, dict):
+        return {str(key): convert(value) for key, value in obj.items()}
+    elif hasattr(obj, '__dict__'):
+        return {str(key): convert(value) for key, value in vars(obj).items()}
+    else:
+        return str(obj)
