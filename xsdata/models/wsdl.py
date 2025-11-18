@@ -280,9 +280,8 @@ class Definitions(ExtensibleElement):
 
     class Meta:
         """Metadata options."""
-
-        name = "definitions"
-        namespace = "http://schemas.xmlsoap.org/wsdl/"
+        name = 'definitions'
+        namespace = 'http://schemas.xmlsoap.org/wsdl/'
 
     target_namespace: Optional[str] = attribute(name="targetNamespace")
     types: Optional[Types] = element()
