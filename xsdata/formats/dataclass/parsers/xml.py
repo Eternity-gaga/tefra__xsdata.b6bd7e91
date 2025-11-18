@@ -99,7 +99,7 @@ class UserXmlParser(NodeParser):
             self.emit_event(EventType.END, qname, obj=objects[-1][1])
         return result
 
-    def emit_event(self, event: str, name: str, **kwargs: Any) -> None:
+    def emit_event(self, event: str, name: str, **kwargs: Any) ->None:
         """Propagate event to subclasses.
 
         Match event and name to a subclass method and trigger it with
@@ -113,11 +113,16 @@ class UserXmlParser(NodeParser):
             name: The qualified name of the element
             kwargs: Additional keyword arguments passed to the hooks
         """
-        key = (event, name)
+        """TODO: Implement this function"""
+        local = local_name(name)
+        if not local:
+            return
+
+        key = (event, local)
         if key not in self.hooks_cache:
-            method_name = f"{event}_{snake_case(local_name(name))}"
+            method_name = f"{event}_{snake_case(local)}"
             self.hooks_cache[key] = getattr(self, method_name, None)
 
-        method = self.hooks_cache[key]
-        if method:
-            method(**kwargs)
+        hook = self.hooks_cache[key]
+        if hook is not None:
+            hook(**kwargs)
