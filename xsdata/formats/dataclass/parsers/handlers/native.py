@@ -67,7 +67,6 @@ class XmlEventHandler(XmlHandler):
                     element.attrib,
                     self.merge_parent_namespaces(element_ns_map),
                 )
-                element_ns_map = {}
             elif event == EventType.END:
                 self.parser.end(
                     self.queue,
