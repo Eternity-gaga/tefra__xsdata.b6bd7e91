@@ -308,9 +308,6 @@ class Attr(CodegenModel):
         if not self.local_name:
             self.local_name = self.name
 
-        if text.alnum(self.name) == "":
-            self.name = "_".join(unicodedata.name(char) for char in self.name)
-
     @property
     def key(self) -> str:
         """Generate a key for this attr.
