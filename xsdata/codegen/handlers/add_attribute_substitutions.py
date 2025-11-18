@@ -44,6 +44,8 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
                 self.process_attribute(target, attr)
 
     def process_attribute(self, target: Class, attr: Attr) -> None:
+        assert self.substitutions is not None
+        index = target.attrs.index(attr)
         """Add substitution attrs that refer to the attr type.
 
         If the given attr is referenced in substitution groups
@@ -57,8 +59,6 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
             target: The target class instance
             attr: The source attr instance to check and process
         """
-        index = target.attrs.index(attr)
-        assert self.substitutions is not None
 
         for attr_type in attr.types:
             if attr_type.substituted:
