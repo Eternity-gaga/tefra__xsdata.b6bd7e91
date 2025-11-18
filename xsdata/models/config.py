@@ -431,12 +431,6 @@ class GeneratorExtension:
         Raises:
             GeneratorConfigError: If the pattern can not be compiled.
         """
-        try:
-            self.module_path, self.func_name = self.import_string.rsplit(".", 1)
-        except (ValueError, AttributeError):
-            raise CodegenError(
-                "Invalid extension import string", value=self.import_string
-            )
 
         try:
             self.pattern = re.compile(self.class_name)
