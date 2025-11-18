@@ -119,7 +119,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
         assert choice is not None
 
         names = []
-        substitutions = []
         choices = []
         counters: dict = {"min": [], "max": []}
 
@@ -132,19 +131,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
             self.update_counters(attr, counters)
 
         min_occurs, max_occurs = self.sum_counters(counters)
-        name = self.choose_name(target, names, list(filter(None, substitutions)))
-
-        compound_attr = Attr(
-            name=name,
-            index=0,
-            types=[],
-            tag=Tag.CHOICE,
-            restrictions=Restrictions(
-                min_occurs=sum(min_occurs),
-                max_occurs=max(max_occurs) if choice > 0 else sum(max_occurs),
-            ),
-            choices=choices,
-        )
         target.attrs.insert(pos, compound_attr)
 
     def sum_counters(self, counters: dict) -> tuple[list[int], list[int]]:
