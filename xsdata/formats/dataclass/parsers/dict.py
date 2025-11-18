@@ -28,25 +28,6 @@ class DictDecoder:
     config: ParserConfig = field(default_factory=ParserConfig)
     context: XmlContext = field(default_factory=XmlContext)
 
-    def decode(self, data: Union[list, dict], clazz: Optional[type[T]] = None) -> T:
-        """Parse the input stream into the target class type.
-
-        If no clazz is provided, the binding context will try
-        to locate it from imported dataclasses.
-
-        Args:
-            data: A dictionary or list of dictionaries
-            clazz: The target class type to decode the input data
-
-        Returns:
-            An instance of the specified class representing the decoded content.
-        """
-        tp = self.verify_type(clazz, data)
-        if not isinstance(data, list):
-            return self.bind_dataclass(data, tp)
-
-        return [self.bind_dataclass(obj, tp) for obj in data]  # type: ignore
-
     def verify_type(self, clazz: Optional[type[T]], data: Union[dict, list]) -> type[T]:
         """Verify the given data matches the given clazz.
 
@@ -145,46 +126,6 @@ class DictDecoder:
         except TypeError as e:
             raise ParserError(e)
 
-    def bind_derived_dataclass(self, data: dict, clazz: type[T]) -> Any:
-        """Bind the input data to the given class type.
-
-        Examples:
-            {
-                "qname": "foo",
-                "type": "my:type",
-                "value": {"prop": "value"}
-            }
-
-        Args:
-            data: The derived element dictionary
-            clazz: The target class type to bind the input data
-
-        Returns:
-            An instance of the class type representing the parsed content.
-        """
-        qname = data["qname"]
-        xsi_type = data["type"]
-        params = data["value"]
-
-        generic = self.context.class_type.derived_element
-
-        if clazz is generic:
-            real_clazz: Optional[type[T]] = None
-            if xsi_type:
-                real_clazz = self.context.find_type(xsi_type)
-
-            if real_clazz is None:
-                raise ParserError(
-                    f"Unable to locate derived model "
-                    f"with properties({list(params.keys())})"
-                )
-
-            value = self.bind_dataclass(params, real_clazz)
-        else:
-            value = self.bind_dataclass(params, clazz)
-
-        return generic(qname=qname, type=xsi_type, value=value)
-
     def bind_best_dataclass(self, data: dict, classes: Iterable[type[T]]) -> T:
         """Bind the input data to all the given classes and return best match.
 
@@ -222,51 +163,6 @@ class DictDecoder:
             f"Failed to bind object with properties({list(data.keys())}) "
             f"to any of the {[cls.__qualname__ for cls in classes]}"
         )
-
-    def bind_value(
-        self,
-        meta: XmlMeta,
-        var: XmlVar,
-        value: Any,
-        recursive: bool = False,
-    ) -> Any:
-        """Main entry point for binding values.
-
-        Args:
-            meta: The parent xml meta instance
-            var: The xml var descriptor for the field
-            value: The data value
-            recursive: Whether this is a recursive call
-
-        Returns:
-            The parsed object
-        """
-        # xs:anyAttributes get it out of the way, it's the mapping exception!
-        if var.is_attributes:
-            return dict(value)
-
-        # Repeating element, recursively bind the values
-        if not recursive and var.list_element and isinstance(value, list):
-            assert var.factory is not None
-            return var.factory(
-                self.bind_value(meta, var, val, recursive=True) for val in value
-            )
-
-        # If not dict this is a text or tokens value.
-        if not isinstance(value, dict):
-            return self.bind_text(meta, var, value)
-
-        keys = value.keys()
-        if keys == self.context.class_type.any_keys:
-            # Bind data to AnyElement dataclass
-            return self.bind_dataclass(value, self.context.class_type.any_element)
-
-        if keys == self.context.class_type.derived_keys:
-            # Bind data to AnyElement dataclass
-            return self.bind_derived_value(meta, var, value)
-
-        # Bind data to a user defined dataclass
-        return self.bind_complex_type(meta, var, value)
 
     def bind_text(self, meta: XmlMeta, var: XmlVar, value: Any) -> Any:
         """Bind text/tokens value entrypoint.
