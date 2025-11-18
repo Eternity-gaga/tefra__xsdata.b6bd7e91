@@ -159,13 +159,10 @@ class SchemaMapper:
             obj: The element base instance
             target: The target class instance
         """
-        restrictions = obj.get_restrictions()
-        extensions = [
-            cls.build_class_extension(obj.class_name, target, base, restrictions)
-            for base in obj.bases
-        ]
-        extensions.extend(cls.children_extensions(obj, target))
-        target.extensions = collections.unique_sequence(extensions)
+        for extension in cls.children_extensions(obj, target):
+            target.extensions.append(extension)
+    
+        target.extensions.sort(key=lambda x: x.type.qname)
 
     @classmethod
     def build_attr_type(
