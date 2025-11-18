@@ -188,18 +188,10 @@ class RecordParser(NodeParser):
     Attributes:
         events: The list of recorded events
     """
-
     events: list = field(init=False, default_factory=list)
 
-    def start(
-        self,
-        clazz: Optional[type],
-        queue: list[XmlNode],
-        objects: list[Parsed],
-        qname: str,
-        attrs: dict,
-        ns_map: dict,
-    ) -> None:
+    def start(self, clazz: Optional[type], queue: list[XmlNode], objects:
+        list[Parsed], qname: str, attrs: dict, ns_map: dict) ->None:
         """Build and queue the XmlNode for the starting element.
 
         Record the start event for later processing.
@@ -212,17 +204,11 @@ class RecordParser(NodeParser):
             attrs: The element attributes
             ns_map: The element namespace prefix-URI map
         """
-        self.events.append((EventType.START, qname, copy.deepcopy(attrs), ns_map))
         super().start(clazz, queue, objects, qname, attrs, ns_map)
+        self.events.append((EventType.START, qname, copy.deepcopy(attrs), copy.deepcopy(ns_map)))
 
-    def end(
-        self,
-        queue: list[XmlNode],
-        objects: list[Parsed],
-        qname: str,
-        text: Optional[str],
-        tail: Optional[str],
-    ) -> Any:
+    def end(self, queue: list[XmlNode], objects: list[Parsed], qname: str,
+        text: Optional[str], tail: Optional[str]) ->bool:
         """Parse the last xml node and bind any intermediate objects.
 
         Record the end event for later processing
@@ -240,9 +226,8 @@ class RecordParser(NodeParser):
         self.events.append((EventType.END, qname, text, tail))
         return super().end(queue, objects, qname, text, tail)
 
-    def register_namespace(
-        self, ns_map: dict[Optional[str], str], prefix: Optional[str], uri: str
-    ) -> None:
+    def register_namespace(self, ns_map: dict[Optional[str], str], prefix:
+        Optional[str], uri: str) ->None:
         """Register the uri prefix in the namespace prefix-URI map.
 
         Record the start-ns event for later processing.
@@ -253,4 +238,7 @@ class RecordParser(NodeParser):
             uri: The namespace uri
         """
         self.events.append((EventType.START_NS, prefix, uri))
-        super().register_namespace(ns_map, prefix, uri)
+        if prefix is None:
+            ns_map[None] = uri
+        else:
+            ns_map[prefix] = uri
