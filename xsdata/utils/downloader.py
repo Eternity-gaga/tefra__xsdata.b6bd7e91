@@ -49,7 +49,7 @@ class Downloader:
 
             self.write_file(uri, location, input_stream.decode())
 
-    def parse_schema(self, uri: str, content: bytes) -> None:
+    def parse_schema(self, uri: str, content: bytes) ->None:
         """Convert content to a schema instance and process all sub imports."""
         parser = SchemaParser(location=uri)
         schema = parser.from_bytes(content, Schema)
