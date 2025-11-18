@@ -156,32 +156,6 @@ class UnionNode(XmlNode):
         parent_namespace = target_uri(qname)
         config = replace(self.config, fail_on_converter_warnings=True)
 
-        for candidate in self.candidates:
-            result = None
-            with suppress(Exception):
-                if self.context.class_type.is_model(candidate):
-                    self.context.build(candidate, parent_ns=parent_namespace)
-                    parser = NodeParser(
-                        config=config,
-                        context=self.context,
-                        handler=EventsHandler,
-                    )
-                    result = parser.parse(self.events, candidate)
-                else:
-                    result = ParserUtils.parse_var(
-                        meta=self.meta,
-                        var=self.var,
-                        config=config,
-                        value=text,
-                        types=[candidate],
-                        ns_map=self.ns_map,
-                    )
-
-            score = self.context.class_type.score_object(result)
-            if score > max_score:
-                max_score = score
-                obj = result
-
         if obj:
             objects.append((self.var.qname, obj))
 
