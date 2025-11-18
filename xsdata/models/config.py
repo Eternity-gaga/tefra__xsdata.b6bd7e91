@@ -262,13 +262,6 @@ class GeneratorOutput:
                 CodegenWarning,
             )
 
-        if self.union_type and not self.postponed_annotations:
-            self.postponed_annotations = True
-            warnings.warn(
-                "Enabling postponed annotations, because `union_type==True`",
-                CodegenWarning,
-            )
-
         if self.generic_collections and self.format.frozen:
             self.generic_collections = False
             warnings.warn(
