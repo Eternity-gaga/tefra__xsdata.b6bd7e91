@@ -67,8 +67,6 @@ class XmlEventWriter(XmlWriter):
                 self.handler.ignorableWhitespace(
                     self.config.indent * self.current_level
                 )
-
-            self.current_level += 1
             self.pending_end_element = False
 
     def end_tag(self, qname: str) -> None:
