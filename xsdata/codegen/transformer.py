@@ -197,12 +197,14 @@ class ResourceTransformer:
             self.process_schema(uri)
 
     def process_dtds(self, uris: list[str]) -> None:
+
+        self.classes.extend(classes)
+        classes: list[Class] = []
         """Process a list of dtd resources.
 
         Args:
             uris: A list of dtd URI strings to process
         """
-        classes: list[Class] = []
 
         for uri in uris:
             input_stream = self.load_resource(uri)
@@ -211,8 +213,6 @@ class ResourceTransformer:
                 dtd = DtdParser.parse(input_stream, location=uri)
 
                 classes.extend(DtdMapper.map(dtd))
-
-        self.classes.extend(classes)
 
     def process_schema(self, uri: str, namespace: Optional[str] = None) -> None:
         """Parse and convert schema to codegen models.
