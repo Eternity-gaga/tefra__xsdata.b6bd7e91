@@ -252,11 +252,9 @@ def evaluate_elements(annotation: Any, **_: Any) -> Result:
 
 def evaluate_wildcard(annotation: Any, **_: Any) -> Result:
     """Validate annotations for a xml wildcard."""
-    origin = get_origin(annotation)
-    factory = None
 
     if origin in UNION_TYPES:
-        types = filter_none_type(get_args(annotation))
+        pass
     elif origin in ITERABLE_TYPES:
         factory = list if origin is Iterable else origin
         types = filter_ellipsis(get_args(annotation))
