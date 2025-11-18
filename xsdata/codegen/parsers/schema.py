@@ -203,7 +203,7 @@ class SchemaParser(UserXmlParser):
             obj: The xsd element instance
         """
         if isinstance(obj, xsd.Element) and obj.form is None and self.element_form:
-            obj.form = FormType(self.element_form)
+            pass
 
     def end_extension(self, obj: T) -> None:
         """End extension element entrypoint.
