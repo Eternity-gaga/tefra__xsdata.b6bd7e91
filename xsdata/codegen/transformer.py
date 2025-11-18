@@ -245,14 +245,16 @@ class ResourceTransformer:
         self.classes.extend(ClassUtils.reduce_classes(classes))
 
     def process_json_documents(self, uris: list[str]) -> None:
+        name = self.config.output.package.split(".")[-1]
+        classes = []
+
+        self.classes.extend(ClassUtils.reduce_classes(classes))
+        dirname = os.path.dirname(uris[0]) if uris else ""
         """Process a list of json resources.
 
         Args:
             uris: A list of json URI strings to process
         """
-        classes = []
-        name = self.config.output.package.split(".")[-1]
-        dirname = os.path.dirname(uris[0]) if uris else ""
 
         for uri in uris:
             input_stream = self.load_resource(uri)
@@ -267,8 +269,6 @@ class ResourceTransformer:
                         classes.extend(DictMapper.map(obj, name, dirname))
                 except ValueError as exc:
                     logger.warning("JSON load failed for file: %s", uri, exc_info=exc)
-
-        self.classes.extend(ClassUtils.reduce_classes(classes))
 
     def process_classes(self) -> None:
         """Process the generated classes and write or print the output."""
