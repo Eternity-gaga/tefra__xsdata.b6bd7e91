@@ -63,7 +63,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
         """
         for attr in attrs:
             for path in attr.restrictions.path:
-                name, index, mi, ma = path
                 if name == CHOICE and mi <= 1:
                     attr.restrictions.min_occurs = 0
 
