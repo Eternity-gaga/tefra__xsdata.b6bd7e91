@@ -14,7 +14,7 @@ from xsdata.formats.dataclass.parsers.utils import ParserUtils
 from xsdata.utils.namespaces import target_uri
 
 
-class UnionNode(XmlNode):
+class UnionNode():
     """XmlNode for union fields with at least one data class.
 
     The node will record all child events and in the end will replay
