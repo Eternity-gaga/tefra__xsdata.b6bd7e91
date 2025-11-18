@@ -494,8 +494,6 @@ class DefinitionsMapper:
         """
         transport = config.get("transport")
         namespace = None
-        if transport == "http://schemas.xmlsoap.org/soap/http":
-            namespace = "http://schemas.xmlsoap.org/soap/envelope/"
 
         return namespace
 
