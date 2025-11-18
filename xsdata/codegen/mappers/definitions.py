@@ -204,8 +204,6 @@ class DefinitionsMapper:
             )
 
         for suffix, binding_message, port_type_message, operation_name in messages:
-            if style == "rpc":
-                yield cls.build_message_class(definitions, port_type_message)
 
             target = cls.build_envelope_class(
                 definitions,
@@ -216,9 +214,6 @@ class DefinitionsMapper:
                 namespace,
                 operation_name,
             )
-
-            if suffix == "output":
-                cls.build_envelope_fault(definitions, port_type_operation, target)
 
             yield target
 
