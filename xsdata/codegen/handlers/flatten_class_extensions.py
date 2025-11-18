@@ -115,20 +115,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             else:
                 extension.type.reference = source.ref
 
-    @classmethod
-    def merge_enumerations(cls, source: Class, target: Class):
-        """Merge enumeration members from source to target class.
-
-        Args:
-            source: The source class instance
-            target: The target class instance
-        """
-        source_attrs = {attr.name: attr for attr in source.attrs}
-        target.attrs = [
-            source_attrs[attr.name].clone() if attr.name in source_attrs else attr
-            for attr in target.attrs
-        ]
-
     def merge_enumeration_types(self, source: Class, target: Class) -> None:
         """Merge the enumeration attr types and restrictions.
 
@@ -267,29 +253,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         return any(ext.type.qname in collision for ext in source.extensions)
 
     @classmethod
-    def should_flatten_extension(cls, source: Class, target: Class) -> bool:
-        """Return whether the extension should be flattened.
-
-        Rules:
-            1. Source doesn't have a parent class
-            2. Source class is a simple type
-            3. Source class has a suffix attr and target has its own attrs
-            4. Target class has a suffix attr
-
-        Args:
-            source: The source class instance
-            target: The target class instance
-        """
-        return bool(
-            not source.extensions
-            and (
-                not source.is_complex_type
-                or target.has_suffix_attr
-                or (source.has_suffix_attr and target.attrs)
-            )
-        )
-
-    @classmethod
     def have_unordered_sequences(
         cls,
         source: Class,
@@ -325,47 +288,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
                 return True
 
         return False
-
-    @classmethod
-    def replace_attributes_type(cls, target: Class, extension: Extension):
-        """Replace all attrs types with the extension's type.
-
-        The extension is a native xsd datatype.
-
-        Args:
-            target: The target class instance
-            extension: The extension class instance
-        """
-        target.extensions.remove(extension)
-        for attr in target.attrs:
-            attr.types.clear()
-            attr.types.append(extension.type.clone())
-
-    @classmethod
-    def add_default_attribute(cls, target: Class, extension: Extension):
-        """Convert extension to a value text attr.
-
-        If the extension type is xs:anyType convert the
-        attr into a wildcard attr to match everything.
-
-        Args:
-            target: The target class instance
-            extension: The extension class instance
-        """
-        if extension.type.datatype != DataType.ANY_TYPE:
-            tag = Tag.EXTENSION
-            name = DEFAULT_ATTR_NAME
-            namespace = None
-        else:
-            tag = Tag.ANY
-            name = "@any_element"
-            namespace = NamespaceType.ANY_NS
-
-        attr = cls.get_or_create_attribute(target, name, tag)
-        attr.types.append(extension.type.clone())
-        attr.restrictions.merge(extension.restrictions)
-        attr.namespace = namespace
-        target.extensions.remove(extension)
 
     @classmethod
     def get_or_create_attribute(cls, target: Class, name: str, tag: str) -> Attr:
