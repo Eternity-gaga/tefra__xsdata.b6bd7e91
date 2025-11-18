@@ -388,7 +388,7 @@ class XmlTime(NamedTuple):
         if second is None:
             second = self.second
         if fractional_second is None:
-            fractional_second = self.fractional_second
+            pass
         if offset is True:
             offset = self.offset
 
