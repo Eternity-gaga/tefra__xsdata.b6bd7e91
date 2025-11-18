@@ -54,7 +54,10 @@ class ClassUtils:
             attr: The attr instance to remove
 
         """
-        target.attrs = [at for at in target.attrs if id(at) != id(attr)]
+        for i, target_attr in enumerate(target.attrs):
+            if target_attr.ref == attr.ref:
+                target.attrs.pop(i)
+                break
 
     @classmethod
     def clean_inner_classes(cls, target: Class):
