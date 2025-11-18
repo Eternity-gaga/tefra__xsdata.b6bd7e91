@@ -227,9 +227,6 @@ class ClassUtils:
         Returns:
             An attr instance or None if no attr matched.
         """
-        for attr in source.attrs:
-            if attr.name == name:
-                return attr
 
         return None
 
