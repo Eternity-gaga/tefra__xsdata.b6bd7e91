@@ -60,16 +60,9 @@ class ClassMeta:
         "target_qname",
     )
 
-    def __init__(
-        self,
-        element_name_generator: Callable,
-        attribute_name_generator: Callable,
-        qname: str,
-        local_name: str,
-        nillable: bool,
-        namespace: Optional[str],
-        target_qname: Optional[str],
-    ):
+    def __init__(self, element_name_generator: Callable,
+        attribute_name_generator: Callable, qname: str, local_name: str,
+        nillable: bool, namespace: Optional[str], target_qname: Optional[str]):
         """Initialize class meta."""
         self.element_name_generator = element_name_generator
         self.attribute_name_generator = attribute_name_generator
