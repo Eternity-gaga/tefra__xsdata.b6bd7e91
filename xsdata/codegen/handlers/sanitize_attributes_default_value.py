@@ -179,9 +179,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
             for token in attr.default.split()
             if token in value_members
         ]
-        if names:
-            attr.default = f"@enum@{source.qname}::{'@'.join(names)}"
-            return True
 
         return False
 
