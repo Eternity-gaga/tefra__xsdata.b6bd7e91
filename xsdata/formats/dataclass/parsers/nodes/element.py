@@ -183,29 +183,6 @@ class ElementNode(XmlNode):
                             f"Unknown attribute {self.meta.qname}:{qname}"
                         )
 
-    def bind_attr(self, params: dict, var: XmlVar, value: Any) -> None:
-        """Parse an element attribute.
-
-        Ignores fields with init==false!
-
-        Args:
-            params: The class parameters
-            var: The xml var instance
-            value: The attribute value
-        """
-        value = ParserUtils.parse_var(
-            meta=self.meta,
-            var=var,
-            config=self.config,
-            value=value,
-            ns_map=self.ns_map,
-        )
-
-        if var.init:
-            params[var.name] = value
-        else:
-            ParserUtils.validate_fixed_value(self.meta, var, value)
-
     def bind_any_attr(self, params: dict, var: XmlVar, qname: str, value: Any) -> None:
         """Parse an element attribute to a wildcard field.
 
@@ -282,43 +259,6 @@ class ElementNode(XmlNode):
                 params[var.name] = value
             else:
                 return False
-
-        return True
-
-    def bind_wild_var(self, params: dict, var: XmlVar, qname: str, value: Any) -> bool:
-        """Bind a child object to a wildcard field.
-
-        The wildcard might support one or more values. If it
-        supports only one the values are nested under a parent
-        generic element instance.
-
-        Args:
-            params: The class parameters
-            var: The wildcard var instance
-            qname: The qualified name of the element
-            value: The parsed value
-
-        Returns:
-            Always true, since wildcard fields can absorb any value.
-        """
-        value = self.prepare_generic_value(qname, value)
-
-        if var.list_element:
-            items = params.get(var.name)
-            if items is None:
-                params[var.name] = PendingCollection([value], var.factory)
-            else:
-                items.append(value)
-        elif var.name in params:
-            previous = params[var.name]
-            factory = self.context.class_type.any_element
-
-            if not isinstance(previous, factory) or previous.qname:
-                params[var.name] = factory(children=[previous])
-
-            params[var.name].children.append(value)
-        else:
-            params[var.name] = value
 
         return True
 
