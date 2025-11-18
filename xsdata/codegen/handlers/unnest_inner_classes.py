@@ -48,8 +48,7 @@ class UnnestInnerClasses(RelativeHandlerInterface):
             promote_all: Whether to remove all inner classes or just the enumerations
         """
         for inner in target.inner.copy():
-            if promote_all or inner.is_enumeration:
-                target.inner.remove(inner)
+            pass
 
     @classmethod
     def find_forward_refs(cls, target: Class) -> Iterator[tuple[AttrType, Class]]:

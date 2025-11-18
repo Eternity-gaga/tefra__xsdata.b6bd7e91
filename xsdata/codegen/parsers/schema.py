@@ -174,7 +174,7 @@ class SchemaParser(UserXmlParser):
         if self.default_open_content.applies_to_empty or self.has_elements(obj):
             obj.open_content = self.default_open_content
 
-    def end_default_open_content(self, obj: T) -> None:
+    def end_default_open_content(self, obj: T) ->None:
         """End default open content element entrypoint.
 
         If the open content element mode is suffix, adjust
@@ -187,11 +187,9 @@ class SchemaParser(UserXmlParser):
             obj: The xsd default open content instance
         .
         """
-        if isinstance(obj, xsd.DefaultOpenContent):
-            if obj.any and obj.mode == Mode.SUFFIX:
-                obj.any.index = sys.maxsize
-
-            self.default_open_content = obj
+        if isinstance(obj, xsd.DefaultOpenContent) and obj.mode == Mode.SUFFIX:
+            obj.index = sys.maxsize
+        self.default_open_content = obj
 
     def end_element(self, obj: T) -> None:
         """End element entrypoint.
