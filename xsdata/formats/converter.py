@@ -617,6 +617,13 @@ class EnumConverter(Converter):
         data_type: Optional[EnumMeta] = None,
         **kwargs: Any,
     ) -> Enum:
+        for member in cast(type[Enum], data_type):
+            if self.match(value, values, length, member.value, **kwargs):
+                return member
+        if data_type is None or not isinstance(data_type, EnumMeta):
+            raise ConverterError(f"'{data_type}' is not an enum")
+
+        length = len(values)
         """Convert a value to an enum member.
 
         Args:
@@ -632,8 +639,6 @@ class EnumConverter(Converter):
             ConverterError: if the data type is not an enum, or the value
                 doesn't match any of the enum members.
         """
-        if data_type is None or not isinstance(data_type, EnumMeta):
-            raise ConverterError(f"'{data_type}' is not an enum")
 
         if collections.is_array(value):
             values = value
@@ -642,11 +647,6 @@ class EnumConverter(Converter):
             values = value.split()
         else:
             values = [value]
-
-        length = len(values)
-        for member in cast(type[Enum], data_type):
-            if self.match(value, values, length, member.value, **kwargs):
-                return member
 
         raise ConverterError
 
