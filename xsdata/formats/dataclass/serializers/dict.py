@@ -97,7 +97,6 @@ class DictEncoder:
         meta = self.context.build(obj.__class__, globalns=self.config.globalns)
 
         for var in meta.get_all_vars():
-            value = getattr(obj, var.name)
             if (
                 not var.is_attribute
                 or not ignore_optionals
