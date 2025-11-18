@@ -12,13 +12,13 @@ from xsdata.utils import collections
 
 
 @dataclass
+@dataclass
 class Documentation:
     """WSDL Documentation model representation.
 
     Args:
         elements: A list of generic any elements
     """
-
     elements: list[object] = array_any_element()
 
 
