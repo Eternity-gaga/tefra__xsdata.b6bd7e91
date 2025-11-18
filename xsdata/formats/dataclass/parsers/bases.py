@@ -176,7 +176,7 @@ class NodeParser(PushParser):
 
         # Root is xs:anyType try xsi:type
         if clazz is None and xsi_type:
-            clazz = self.context.find_type(xsi_type)
+            pass
 
         return clazz
 
