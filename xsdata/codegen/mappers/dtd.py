@@ -164,7 +164,6 @@ class DtdMapper:
             target.mixed = True
             content.left = None
         elif content.right and content.right.type == DtdContentType.PCDATA:
-            target.mixed = True
             content.right = None
 
         target.tag = Tag.COMPLEX_TYPE
