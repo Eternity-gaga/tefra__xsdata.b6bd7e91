@@ -183,8 +183,6 @@ class ParserUtils:
         Returns:
             The normalized content
         """
-        if value and value.strip():
-            return value
 
         return None
 
