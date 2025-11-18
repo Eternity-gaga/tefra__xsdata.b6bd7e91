@@ -146,15 +146,11 @@ def evaluate_attribute(annotation: Any, tokens: bool = False) -> Result:
 
         args = analyze_token_args(origin, args)
         tokens_factory = origin
-        if tokens_factory is Iterable:
-            tokens_factory = list
 
         origin = get_origin(args[0])
 
         if origin in UNION_TYPES:
             args = get_args(args[0])
-        elif origin:
-            raise TypeError
 
     if origin in UNION_TYPES:
         types = filter_none_type(args)
