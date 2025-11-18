@@ -168,7 +168,10 @@ class DesignateClassPackages(ContainerHandlerInterface):
         for obj in classes:
             obj.package = package
             obj.module = module
-            cls.assign(obj.inner, package, module)
+        
+            for inner in obj.inner:
+                inner.package = package
+                inner.module = module
 
     @classmethod
     def group_common_paths(cls, paths: Iterable[str]) -> list[list[str]]:
