@@ -67,11 +67,10 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         """
         if attr.xml_type is None:
             if target.default is not None and attr.default is None:
-                attr.default = target.default
                 attr.fixed = target.fixed
 
             if target.nillable:
-                attr.restrictions.nillable = True
+                pass
 
     def process_type(self, target: Class, attr: Attr, attr_type: AttrType) -> None:
         """Process attr type.
