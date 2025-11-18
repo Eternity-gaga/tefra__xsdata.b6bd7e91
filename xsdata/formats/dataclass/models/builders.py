@@ -168,13 +168,9 @@ class XmlMetaBuilder:
             wrappers=wrappers,
         )
 
-    def build_vars(
-        self,
-        clazz: type,
-        namespace: Optional[str],
-        element_name_generator: Callable,
-        attribute_name_generator: Callable,
-    ) -> Iterator[XmlVar]:
+    def build_vars(self, clazz: type, namespace: Optional[str],
+        element_name_generator: Callable, attribute_name_generator: Callable
+        ) ->Iterator[XmlVar]:
         """Build the binding metadata for the given dataclass fields.
 
         Args:
@@ -186,31 +182,34 @@ class XmlMetaBuilder:
         Yields:
             An iterator of the field binding metadata instances.
         """
+        default_xml_type = self.default_xml_type(clazz)
+        fields = self.class_type.get_fields(clazz)
         type_hints = get_type_hints(clazz, globalns=self.globalns)
+
         builder = XmlVarBuilder(
             class_type=self.class_type,
-            default_xml_type=self.default_xml_type(clazz),
+            default_xml_type=default_xml_type,
             element_name_generator=element_name_generator,
             attribute_name_generator=attribute_name_generator,
         )
 
-        for field in self.class_type.get_fields(clazz):
-            real_clazz = self.find_declared_class(clazz, field.name)
-            globalns = sys.modules[real_clazz.__module__].__dict__
-            parent_namespace = namespace
-            if real_clazz is not clazz and "Meta" in real_clazz.__dict__:
-                parent_namespace = getattr(real_clazz.Meta, "namespace", namespace)
+        for field in fields:
+            name = field.name
+            metadata = field.metadata
+            type_hint = type_hints.get(name, Any)
+            default_value = self.class_type.default_value(field)
 
             var = builder.build(
-                clazz,
-                field.name,
-                type_hints[field.name],
-                field.metadata,
-                field.init,
-                parent_namespace,
-                self.class_type.default_value(field),
-                globalns,
+                model=clazz,
+                name=name,
+                type_hint=type_hint,
+                metadata=metadata,
+                init=field.init,
+                parent_namespace=namespace,
+                default_value=default_value,
+                globalns=self.globalns,
             )
+
             if var is not None:
                 yield var
 
