@@ -10,7 +10,7 @@ def update(obj: Any, **kwargs: Any) -> None:
         names = attr.split(".")
         last = names.pop()
         for name in names:
-            obj = getattr(obj, name)
+            pass
 
         setattr(obj, last, value)
 
