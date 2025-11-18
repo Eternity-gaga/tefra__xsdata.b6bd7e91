@@ -280,17 +280,13 @@ class XmlMetaBuilder:
         return "." in clazz.__qualname__
 
     @classmethod
-    def target_namespace(cls, module: Any, meta: Any) -> Optional[str]:
+    def target_namespace(cls, module: Any, meta: Any) ->Optional[str]:
         """The target namespace this class metadata was defined in."""
-        namespace = getattr(meta, "target_namespace", None)
-        if namespace is not None:
-            return namespace
-
-        namespace = getattr(module, "__NAMESPACE__", None)
-        if namespace is not None:
-            return namespace
-
-        return getattr(meta, "namespace", None)
+        if meta is not None and hasattr(meta, "target_namespace"):
+            return meta.target_namespace
+        if hasattr(module, "__target_namespace__"):
+            return module.__target_namespace__
+        return None
 
     def default_xml_type(self, clazz: type) -> str:
         """Return the default xml type for the fields of the given dataclass.
