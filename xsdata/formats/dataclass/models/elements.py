@@ -228,18 +228,6 @@ class XmlVar(MetaMixin):
         """Return the unique element types."""
         return {tp for element in self.elements.values() for tp in element.types}
 
-    def find_choice(self, qname: str) -> Optional["XmlVar"]:
-        """Match and return a choice field by its qualified name.
-
-        Args:
-            qname: The qualified name to lookup
-
-        Returns:
-            The choice xml var instance or None if there are no matches.
-        """
-        match = self.elements.get(qname)
-        return match or find_by_namespace(self.wildcards, qname)
-
     def find_value_choice(self, value: Any, is_class: bool) -> Optional["XmlVar"]:
         """Match and return a choice field that matches the given value.
 
@@ -263,21 +251,6 @@ class XmlVar(MetaMixin):
             return self.find_clazz_choice(type(value))
 
         return self.find_primitive_choice(value, is_tokens)
-
-    def find_nillable_choice(self, is_tokens: bool) -> Optional["XmlVar"]:
-        """Find the first nillable choice.
-
-        Args:
-            is_tokens: Specify if the choice must support token values
-
-        Returns:
-            The choice xml var instance or None if there are no matches.
-        """
-        return collections.first(
-            element
-            for element in self.elements.values()
-            if element.nillable and is_tokens == element.tokens
-        )
 
     def find_clazz_choice(self, clazz: type) -> Optional["XmlVar"]:
         """Find the best matching choice for the given class.
@@ -346,25 +319,6 @@ class XmlVar(MetaMixin):
         if callable(self.default):
             return self.default() == value
         return self.default == value
-
-    def match_namespace(self, qname: str) -> bool:
-        """Match the given qname to the wildcard allowed namespaces.
-
-        Args:
-            qname: The namespace qualified name of an element
-
-        Returns:
-            The bool result.
-        """
-        if self.namespace_matches is None:
-            self.namespace_matches = {}
-
-        matches = self.namespace_matches.get(qname)
-        if matches is None:
-            matches = self._match_namespace(qname)
-            self.namespace_matches[qname] = matches
-
-        return matches
 
     def _match_namespace(self, qname: str) -> bool:
         uri = target_uri(qname)
