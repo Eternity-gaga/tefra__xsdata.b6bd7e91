@@ -53,6 +53,13 @@ class UnnestInnerClasses(RelativeHandlerInterface):
 
     @classmethod
     def find_forward_refs(cls, target: Class) -> Iterator[tuple[AttrType, Class]]:
+        for attr in target.attrs:
+            for tp in attr.types:
+                if tp.forward and not tp.native:
+                    yield tp, target
+
+        for inner in target.inner:
+            yield from cls.find_forward_refs(inner)
         """Find all forward references for all inner classes.
 
         Args:
@@ -61,13 +68,6 @@ class UnnestInnerClasses(RelativeHandlerInterface):
         Yields:
             A tuple of attr type and the parent class instance.
         """
-        for attr in target.attrs:
-            for tp in attr.types:
-                if tp.forward and not tp.native:
-                    yield tp, target
-
-        for inner in target.inner:
-            yield from cls.find_forward_refs(inner)
 
     @classmethod
     def update_inner_class(cls, target: Class):
