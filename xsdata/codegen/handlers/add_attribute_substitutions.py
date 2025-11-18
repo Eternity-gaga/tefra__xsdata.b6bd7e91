@@ -39,10 +39,6 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
         if self.substitutions is None:
             self.create_substitutions()
 
-        for attr in target.attrs.copy():
-            if not (attr.is_enumeration or attr.is_wildcard):
-                self.process_attribute(target, attr)
-
     def process_attribute(self, target: Class, attr: Attr) -> None:
         """Add substitution attrs that refer to the attr type.
 
