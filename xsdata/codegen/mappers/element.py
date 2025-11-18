@@ -17,7 +17,7 @@ class ElementMapper(RawDocumentMapper):
     """
 
     @classmethod
-    def map(cls, element: AnyElement, location: str) -> list[Class]:
+    def map(cls, element: AnyElement, location: str) ->list[Class]:
         """Map schema children elements to classes.
 
         Args:
@@ -27,12 +27,14 @@ class ElementMapper(RawDocumentMapper):
         Returns:
             The list of mapped class instances.
         """
-        assert element.qname is not None
-
-        uri, name = split_qname(element.qname)
-        target = cls.build_class(element, uri)
-
-        return list(ClassUtils.flatten(target, f"{location}/{name}"))
+        root = cls.build_class(element, None)
+        root.location = location
+    
+        classes = [root]
+        classes.extend(ClassUtils.inner_classes(root))
+        ClassUtils.cleanup_classes(classes)
+    
+        return classes
 
     @classmethod
     def build_class(cls, element: AnyElement, parent_namespace: Optional[str]) -> Class:
