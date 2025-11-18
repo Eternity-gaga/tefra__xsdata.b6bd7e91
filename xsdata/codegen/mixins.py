@@ -19,7 +19,7 @@ class ContainerInterface(abc.ABC):
     def __init__(self, config: GeneratorConfig):
         """Initialize the container."""
         self.config = config
-        self.data: dict[str, list[Class]] = {}
+        self.data = {}
 
     @abc.abstractmethod
     def __iter__(self) -> Iterator[Class]:
