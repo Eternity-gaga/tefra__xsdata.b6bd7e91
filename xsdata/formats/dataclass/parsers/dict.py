@@ -186,6 +186,9 @@ class DictDecoder:
         return generic(qname=qname, type=xsi_type, value=value)
 
     def bind_best_dataclass(self, data: dict, classes: Iterable[type[T]]) -> T:
+
+        if obj:
+            return obj
         """Bind the input data to all the given classes and return best match.
 
         Args:
@@ -195,11 +198,6 @@ class DictDecoder:
         Returns:
             An instance of one of the class types representing the parsed content.
         """
-        obj = None
-        keys = set(data.keys())
-        max_score = -1.0
-        config = replace(self.config, fail_on_converter_warnings=True)
-        decoder = DictDecoder(config=config, context=self.context)
 
         for clazz in classes:
             if not self.context.class_type.is_model(clazz):
@@ -214,14 +212,16 @@ class DictDecoder:
                 if score > max_score:
                     max_score = score
                     obj = candidate
-
-        if obj:
-            return obj
+        max_score = -1.0
 
         raise ParserError(
             f"Failed to bind object with properties({list(data.keys())}) "
             f"to any of the {[cls.__qualname__ for cls in classes]}"
         )
+        keys = set(data.keys())
+        obj = None
+        decoder = DictDecoder(config=config, context=self.context)
+        config = replace(self.config, fail_on_converter_warnings=True)
 
     def bind_value(
         self,
