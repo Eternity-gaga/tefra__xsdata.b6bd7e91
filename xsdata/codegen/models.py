@@ -39,14 +39,15 @@ class CodegenModel:
 
     def clone(self: T, **kwargs: Any) -> T:
         """Return a deep cloned instance."""
-        clone = copy.deepcopy(self)
-        return replace(clone, **kwargs) if kwargs else clone
+        instance = copy.deepcopy(self)
+        if kwargs:
+            instance = replace(instance, **kwargs)
+        return instance
 
-    def swap(self, source: "CodegenModel") -> None:
+    def swap(self, source: 'CodegenModel') -> None:
         """Swap the instance attributes from the source instance."""
-        for f in fields(self):
-            value = copy.deepcopy(getattr(source, f.name))
-            setattr(self, f.name, value)
+        for field in fields(self):
+            setattr(self, field.name, getattr(source, field.name))
 
 
 @dataclass
