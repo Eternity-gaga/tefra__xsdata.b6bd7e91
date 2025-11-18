@@ -82,15 +82,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         self.reset_attribute_types(attr)
 
     def is_valid_external_value(self, target: Class, attr: Attr) -> bool:
-        """Validate user defined types.
-
-        Only enumerations and complex content inner types are supported.
-
-        Args:
-            target: The target class instance
-            attr: The attr instance
-        .
-        """
         for tp in attr.user_types:
             source = self.find_inner_type(target, tp)
             if self.is_valid_inner_type(source, attr, tp):
@@ -100,6 +91,15 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
                 return True
 
         return False
+        """Validate user defined types.
+
+        Only enumerations and complex content inner types are supported.
+
+        Args:
+            target: The target class instance
+            attr: The attr instance
+        .
+        """
 
     def find_inner_type(self, target: Class, attr_type: AttrType) -> Class:
         """Find the inner class for the given attr type.
