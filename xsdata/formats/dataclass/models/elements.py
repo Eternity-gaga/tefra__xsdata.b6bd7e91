@@ -423,36 +423,6 @@ class XmlMeta(MetaMixin):
         "wrappers",
     )
 
-    def __init__(
-        self,
-        clazz: type,
-        qname: str,
-        target_qname: Optional[str],
-        nillable: bool,
-        text: Optional[XmlVar],
-        choices: Sequence[XmlVar],
-        elements: Mapping[str, Sequence[XmlVar]],
-        wildcards: Sequence[XmlVar],
-        attributes: Mapping[str, XmlVar],
-        any_attributes: Sequence[XmlVar],
-        wrappers: Mapping[str, str],
-        **kwargs: Any,
-    ):
-        """Initialize the xml meta."""
-        self.clazz = clazz
-        self.qname = qname
-        self.namespace = target_uri(qname)
-        self.target_qname = target_qname
-        self.nillable = nillable
-        self.text = text
-        self.choices = choices
-        self.elements = elements
-        self.wildcards = wildcards
-        self.attributes = attributes
-        self.any_attributes = any_attributes
-        self.mixed_content = any(wildcard.mixed for wildcard in self.wildcards)
-        self.wrappers = wrappers
-
     @property
     def element_types(self) -> set[type]:
         """Return a unique list of all elements types."""
@@ -515,35 +485,6 @@ class XmlMeta(MetaMixin):
             The xml var instance or None if there is no match.
         """
         return find_by_namespace(self.any_attributes, qname)
-
-    def find_wildcard(self, qname: str) -> Optional[XmlVar]:
-        """Find a wildcard var that matches the given qname.
-
-        If the wildcard has choices, attempt to match and return
-        one of them as well.
-
-        Args:
-            qname: The namespace qualified name
-
-        Returns:
-            The xml var instance or None if there is no match.
-        """
-        wildcard = find_by_namespace(self.wildcards, qname)
-
-        if wildcard and wildcard.elements:
-            choice = wildcard.find_choice(qname)
-            if choice:
-                return choice
-
-        return wildcard
-
-    def find_any_wildcard(self) -> Optional[XmlVar]:
-        """Return the first declared wildcard var.
-
-        Returns:
-            The xml var instance or None if there are no wildcard vars.
-        """
-        return self.wildcards[0] if self.wildcards else None
 
     def find_children(self, qname: str) -> Iterator[XmlVar]:
         """Find all class vars that match the given qname.
