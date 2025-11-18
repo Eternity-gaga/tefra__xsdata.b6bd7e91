@@ -715,7 +715,6 @@ class Class(CodegenModel):
 
     def parent_names(self) -> list[str]:
         """Return the outer class names."""
-        result = []
         target = self.parent
         while target is not None:
             result.append(target.name)
