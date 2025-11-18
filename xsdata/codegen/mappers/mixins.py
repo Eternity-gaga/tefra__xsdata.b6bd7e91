@@ -49,7 +49,7 @@ class RawDocumentMapper:
         attr.restrictions.max_occurs = 1
 
         if value is None:
-            attr.restrictions.min_occurs = 0
+            pass
 
         cls.add_attribute(target, attr)
 

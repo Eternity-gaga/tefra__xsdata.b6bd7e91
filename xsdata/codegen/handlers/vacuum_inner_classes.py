@@ -79,7 +79,7 @@ class VacuumInnerClasses(HandlerInterface):
             attr_type.qname = inner.qname
 
     @classmethod
-    def find_attr_types(cls, target: Class, qname: str) -> Iterator[AttrType]:
+    def find_attr_types(cls, target: Class, qname: str) ->Iterator[AttrType]:
         """Find attr and choice types by the qualified name.
 
         Args:
@@ -88,10 +88,11 @@ class VacuumInnerClasses(HandlerInterface):
         """
         for attr in target.attrs:
             for attr_type in attr.types:
-                if attr_type.forward and attr_type.qname == qname:
+                if attr_type.qname == qname:
                     yield attr_type
-
-            for choice in attr.choices:
-                for choice_type in choice.types:
-                    if choice_type.forward and choice_type.qname == qname:
-                        yield choice_type
+        
+            if attr.choices:
+                for choice in attr.choices:
+                    for attr_type in choice.types:
+                        if attr_type.qname == qname:
+                            yield attr_type
