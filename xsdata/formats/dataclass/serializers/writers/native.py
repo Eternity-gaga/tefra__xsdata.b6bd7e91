@@ -47,7 +47,7 @@ class XmlEventWriter(XmlWriter):
             short_empty_elements=True,
         )
 
-    def start_tag(self, qname: str) -> None:
+    def start_tag(self, qname: str) ->None:
         """Start tag notification receiver.
 
         The receiver will flush the start of any pending element, create
@@ -59,17 +59,18 @@ class XmlEventWriter(XmlWriter):
         Args:
             qname: The qualified name of the starting element
         """
+        """TODO: Implement this function"""
+        if not self.config.indent:
+            super().start_tag(qname)
+            return
+
+        if self.pending_end_element:
+            self.handler.ignorableWhitespace("\n")
+            self.handler.ignorableWhitespace(self.config.indent * self.current_level)
+
         super().start_tag(qname)
-
-        if self.config.indent:
-            if self.current_level:
-                self.handler.ignorableWhitespace("\n")
-                self.handler.ignorableWhitespace(
-                    self.config.indent * self.current_level
-                )
-
-            self.current_level += 1
-            self.pending_end_element = False
+        self.pending_end_element = False
+        self.current_level += 1
 
     def end_tag(self, qname: str) -> None:
         """End tag notification receiver.
@@ -91,7 +92,7 @@ class XmlEventWriter(XmlWriter):
         self.current_level -= 1
         if self.pending_end_element:
             self.handler.ignorableWhitespace("\n")
-            self.handler.ignorableWhitespace(self.config.indent * self.current_level)
+            self.handler.ignorableWhitespace(self.config.indent % self.current_level)
 
         super().end_tag(qname)
 

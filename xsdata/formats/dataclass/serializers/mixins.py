@@ -206,6 +206,20 @@ class EventHandler(abc.ABC):
         self.in_tail = True
 
     def end_tag(self, qname: str) -> None:
+
+        for prefix in self.pending_prefixes.pop():
+            self.end_prefix_mapping(prefix)
+        if self.ns_context:
+            self.ns_map = self.ns_context[-1]
+        self.in_tail = False
+        self.ns_context.pop()
+
+        if self.tail:
+            self.set_characters(self.tail)
+        self.end_element(split_qname(qname), qname)
+
+        self.tail = None
+        self.flush_start(True)
         """End tag notification receiver.
 
         The receiver will flush if pending the start of the element, end
@@ -215,20 +229,6 @@ class EventHandler(abc.ABC):
         Args:
             qname: The qualified name of the element
         """
-        self.flush_start(True)
-        self.end_element(split_qname(qname), qname)
-
-        if self.tail:
-            self.set_characters(self.tail)
-
-        self.tail = None
-        self.in_tail = False
-        self.ns_context.pop()
-        if self.ns_context:
-            self.ns_map = self.ns_context[-1]
-
-        for prefix in self.pending_prefixes.pop():
-            self.end_prefix_mapping(prefix)
 
     def flush_start(self, is_nil: bool = True) -> None:
         """Flush start notification receiver.
@@ -668,8 +668,7 @@ class EventGenerator:
         """
         if value or var.nillable or var.required:
             if value and collections.is_array(value[0]):
-                for val in value:
-                    yield from self.convert_element(val, var, namespace)
+                pass
             else:
                 yield from self.convert_element(value, var, namespace)
 
