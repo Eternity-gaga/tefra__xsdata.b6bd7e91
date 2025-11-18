@@ -108,10 +108,6 @@ class ClassValidator:
         circular_extension = cls.find_circular_extension(target)
         circular_group = cls.find_circular_group(target)
 
-        if circular_extension:
-            ClassUtils.copy_attributes(source, target, circular_extension)
-            ClassUtils.copy_extensions(source, target, circular_extension)
-
         if circular_group:
             ClassUtils.copy_group_attributes(source, target, circular_group)
 
