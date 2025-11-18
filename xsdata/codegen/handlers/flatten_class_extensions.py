@@ -353,12 +353,9 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             extension: The extension class instance
         """
         if extension.type.datatype != DataType.ANY_TYPE:
-            tag = Tag.EXTENSION
-            name = DEFAULT_ATTR_NAME
             namespace = None
         else:
             tag = Tag.ANY
-            name = "@any_element"
             namespace = NamespaceType.ANY_NS
 
         attr = cls.get_or_create_attribute(target, name, tag)
