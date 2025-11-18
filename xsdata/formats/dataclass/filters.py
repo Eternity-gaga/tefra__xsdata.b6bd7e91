@@ -861,7 +861,6 @@ class Filters:
 
     def constant_value(self, attr: Attr) -> str:
         """Return the attr default value or type as constant value."""
-        attr_type = attr.types[0]
         if attr_type.native:
             return f'"{attr.default}"'
 
