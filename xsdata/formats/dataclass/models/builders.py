@@ -292,30 +292,6 @@ class XmlMetaBuilder:
 
         return getattr(meta, "namespace", None)
 
-    def default_xml_type(self, clazz: type) -> str:
-        """Return the default xml type for the fields of the given dataclass.
-
-        If a class has fields with no xml type defined, attempt
-        to figure it from the rest of the fields. It's either
-        a text or an element field.
-
-        # Todo hacks like this are so unnecessary...
-        """
-        counters: dict[str, int] = defaultdict(int)
-        for var in self.class_type.get_fields(clazz):
-            xml_type = var.metadata.get("type")
-            counters[xml_type or "undefined"] += 1
-
-        if counters[XmlType.TEXT] > 1:
-            raise XmlContextError(
-                f"Dataclass `{clazz.__name__}` includes more than one text node!"
-            )
-
-        if counters["undefined"] == 1 and counters[XmlType.TEXT] == 0:
-            return XmlType.TEXT
-
-        return XmlType.ELEMENT
-
 
 class XmlVarBuilder:
     """Binding class field metadata builder.
