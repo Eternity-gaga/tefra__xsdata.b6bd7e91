@@ -44,8 +44,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             target: The target class instance
             attr: The attr instance
         """
-        if self.container.config.output.ignore_patterns:
-            attr.restrictions.pattern = None
 
         for attr_type in attr.types.copy():
             self.process_type(target, attr, attr_type)
