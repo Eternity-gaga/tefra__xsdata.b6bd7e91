@@ -454,14 +454,17 @@ class XmlMeta(MetaMixin):
         self.wrappers = wrappers
 
     @property
-    def element_types(self) -> set[type]:
+    def element_types(self) ->set[type]:
         """Return a unique list of all elements types."""
-        return {
-            tp
-            for elements in self.elements.values()
-            for element in elements
-            for tp in element.types
-        }
+        types = set()
+        for var in itertools.chain(
+            self.wildcards,
+            self.choices,
+            *self.elements.values(),
+            [self.text] if self.text else []
+        ):
+            types.update(var.types)
+        return types
 
     def get_element_vars(self) -> list[XmlVar]:
         """Return a sorted list of the class element variables."""
