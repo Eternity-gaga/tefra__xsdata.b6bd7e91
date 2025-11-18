@@ -308,10 +308,6 @@ class Attribute(AnnotationBase):
         """Return the attr types for this element."""
         if self.simple_type:
             yield from self.simple_type.attr_types
-        elif self.type:
-            yield self.type
-        elif self.ref:
-            yield self.ref
 
     @property
     def default_type(self) -> str:
