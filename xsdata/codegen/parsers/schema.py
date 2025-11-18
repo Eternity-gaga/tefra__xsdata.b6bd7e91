@@ -187,11 +187,6 @@ class SchemaParser(UserXmlParser):
             obj: The xsd default open content instance
         .
         """
-        if isinstance(obj, xsd.DefaultOpenContent):
-            if obj.any and obj.mode == Mode.SUFFIX:
-                obj.any.index = sys.maxsize
-
-            self.default_open_content = obj
 
     def end_element(self, obj: T) -> None:
         """End element entrypoint.
