@@ -88,6 +88,7 @@ class Import:
 
 
 @dataclass
+@dataclass
 class Part(WsdlElement):
     """WSDL Part model representation.
 
@@ -99,7 +100,6 @@ class Part(WsdlElement):
         type: The part type
         element: The part element
     """
-
     type: Optional[str] = attribute()
     element: Optional[str] = attribute()
 
