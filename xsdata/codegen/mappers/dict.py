@@ -48,13 +48,6 @@ class DictMapper(RawDocumentMapper):
 
     @classmethod
     def build_class_attribute(cls, target: Class, name: str, value: Any):
-        """Build a class attr.
-
-        Args:
-            target: The target class instance
-            name: The attr name
-            value: The data value to extract types and restrictions.
-        """
         if isinstance(value, list):
             if not value:
                 cls.build_class_attribute(target, name, None)
@@ -73,3 +66,10 @@ class DictMapper(RawDocumentMapper):
                 attr_type = cls.build_attr_type(name, value)
 
             cls.build_attr(target, name, attr_type, value=value)
+        """Build a class attr.
+
+        Args:
+            target: The target class instance
+            name: The attr name
+            value: The data value to extract types and restrictions.
+        """
