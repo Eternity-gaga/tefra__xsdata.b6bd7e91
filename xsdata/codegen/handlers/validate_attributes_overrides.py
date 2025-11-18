@@ -61,32 +61,6 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
                 target.attrs.insert(0, attr_restricted)
 
     @classmethod
-    def validate_attrs(cls, target: Class, base_attrs_map: dict[str, list[Attr]]):
-        """Validate overriding attrs.
-
-        Cases:
-            - Overriding attr, either remove it or update parent attr
-            - Duplicate names, resolve conflicts
-            - Remove prohibited attrs.
-
-
-        Args:
-            target: The target class instance
-            base_attrs_map: A mapping of qualified names to lists of parent attrs
-        """
-        for attr in target.attrs.copy():
-            base_attrs = base_attrs_map.get(attr.slug)
-
-            if base_attrs:
-                base_attr = base_attrs[0]
-                if cls.overrides(attr, base_attr):
-                    cls.validate_override(target, attr, base_attr)
-                else:
-                    cls.resolve_conflict(attr, base_attr)
-            elif attr.is_prohibited:
-                cls.remove_attribute(target, attr)
-
-    @classmethod
     def overrides(cls, a: Attr, b: Attr) -> bool:
         """Override attrs must belong to the same xml type and namespace.
 
@@ -187,16 +161,6 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
         """
         ClassUtils.remove_attribute(target, attr)
         ClassUtils.clean_inner_classes(target)
-
-    @classmethod
-    def resolve_conflict(cls, child_attr: Attr, parent_attr: Attr):
-        """Rename the child or parent attr.
-
-        Args:
-            child_attr: The child attr instance
-            parent_attr: The  parent attr instance
-        """
-        ClassUtils.rename_attribute_by_preference(child_attr, parent_attr)
 
 
 def _bool_eq(a: Optional[bool], b: Optional[bool]) -> bool:
