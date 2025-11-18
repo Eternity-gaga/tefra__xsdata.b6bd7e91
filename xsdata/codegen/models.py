@@ -588,9 +588,9 @@ class Class(CodegenModel):
         return self.tag in GLOBAL_TYPES
 
     @property
-    def is_group(self) -> bool:
+    def is_group(self) ->bool:
         """Return whether this class is derived from a xs:group/attributeGroup."""
-        return self.tag in (Tag.ATTRIBUTE_GROUP, Tag.GROUP)
+        return self.tag in (Tag.GROUP, Tag.ATTRIBUTE_GROUP)
 
     @property
     def is_nillable(self) -> bool:
