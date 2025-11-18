@@ -340,11 +340,6 @@ class XmlVar(MetaMixin):
         Returns:
             The bool result.
         """
-        if self.required:
-            return False
-
-        if callable(self.default):
-            return self.default() == value
         return self.default == value
 
     def match_namespace(self, qname: str) -> bool:
