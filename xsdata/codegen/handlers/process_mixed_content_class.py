@@ -18,20 +18,6 @@ class ProcessMixedContentClass(HandlerInterface):
         Args:
             target: The target class instance
         """
-        if not target.is_mixed:
-            return
-
-        attrs = []
-        choices = []
-        for attr in target.attrs.copy():
-            if attr.is_attribute:
-                attrs.append(attr)
-            elif not attr.is_any_type:
-                choice = attr.clone()
-                choice.restrictions.min_occurs = None
-                choice.restrictions.max_occurs = None
-                choice.restrictions.sequence = None
-                choices.append(choice)
 
         wildcard = Attr(
             name="content",
@@ -43,5 +29,19 @@ class ProcessMixedContentClass(HandlerInterface):
             restrictions=Restrictions(min_occurs=0, max_occurs=sys.maxsize),
         )
         attrs.append(wildcard)
+        if not target.is_mixed:
+            return
+        choices = []
 
         target.attrs = attrs
+
+        attrs = []
+        for attr in target.attrs.copy():
+            if attr.is_attribute:
+                attrs.append(attr)
+            elif not attr.is_any_type:
+                choice = attr.clone()
+                choice.restrictions.min_occurs = None
+                choice.restrictions.max_occurs = None
+                choice.restrictions.sequence = None
+                choices.append(choice)
