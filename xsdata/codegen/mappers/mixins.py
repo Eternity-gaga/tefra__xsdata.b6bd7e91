@@ -77,10 +77,6 @@ class RawDocumentMapper:
 
         if qname == QNames.XSI_TYPE:
             data_type = DataType.QNAME
-        elif value is None or value == "":
-            data_type = DataType.ANY_SIMPLE_TYPE
-        else:
-            data_type = match_type(value)
 
         return AttrType(qname=str(data_type), native=True)
 
