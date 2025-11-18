@@ -78,8 +78,6 @@ class ClassValidator:
             if len(items) == 1:
                 continue
 
-            index = cls.select_winner(items.copy())
-
             if index == -1:
                 logger.warning(
                     "Duplicate type %s, will keep the last defined",
