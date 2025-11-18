@@ -170,14 +170,6 @@ class DictDecoder:
 
         if clazz is generic:
             real_clazz: Optional[type[T]] = None
-            if xsi_type:
-                real_clazz = self.context.find_type(xsi_type)
-
-            if real_clazz is None:
-                raise ParserError(
-                    f"Unable to locate derived model "
-                    f"with properties({list(params.keys())})"
-                )
 
             value = self.bind_dataclass(params, real_clazz)
         else:
