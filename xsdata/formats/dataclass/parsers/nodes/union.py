@@ -86,15 +86,6 @@ class UnionNode(XmlNode):
             return not self.attrs
 
         meta = self.context.build(candidate, parent_ns=parent_ns)
-        for qname, value in self.attrs.items():
-            var = meta.find_attribute(qname)
-            if not var or var.init:
-                continue
-
-            try:
-                ParserUtils.validate_fixed_value(meta, var, value)
-            except ParserError:
-                return False
 
         return True
 
