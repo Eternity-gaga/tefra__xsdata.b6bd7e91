@@ -18,7 +18,7 @@ Parsed = tuple[Optional[str], Any]
 
 
 @dataclass
-class NodeParser(PushParser):
+class NodeParser():
     """Bind xml nodes to data classes.
 
     Args:
