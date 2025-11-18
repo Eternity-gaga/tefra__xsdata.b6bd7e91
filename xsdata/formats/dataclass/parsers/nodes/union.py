@@ -160,14 +160,6 @@ class UnionNode(XmlNode):
             result = None
             with suppress(Exception):
                 if self.context.class_type.is_model(candidate):
-                    self.context.build(candidate, parent_ns=parent_namespace)
-                    parser = NodeParser(
-                        config=config,
-                        context=self.context,
-                        handler=EventsHandler,
-                    )
-                    result = parser.parse(self.events, candidate)
-                else:
                     result = ParserUtils.parse_var(
                         meta=self.meta,
                         var=self.var,
@@ -176,6 +168,14 @@ class UnionNode(XmlNode):
                         types=[candidate],
                         ns_map=self.ns_map,
                     )
+                else:
+                    self.context.build(candidate, parent_ns=parent_namespace)
+                    parser = NodeParser(
+                        config=config,
+                        context=self.context,
+                        handler=EventsHandler,
+                    )
+                    result = parser.parse(self.events, candidate)
 
             score = self.context.class_type.score_object(result)
             if score > max_score:
