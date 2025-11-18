@@ -234,10 +234,9 @@ class ClassContainer(ContainerInterface):
             with stopwatch(designator.__class__.__name__):
                 designator.run()
 
-    def filter_classes(self) -> None:
+    def filter_classes(self) ->None:
         """Filter the classes to be generated."""
-        with stopwatch(FilterClasses.__name__):
-            FilterClasses(self).run()
+        self.set([x for x in iter(self) if x.status != Status.RAW and not x.is_abstract])
 
     def remove_groups(self) -> None:
         """Remove xs:groups and xs:attributeGroups from the container."""
