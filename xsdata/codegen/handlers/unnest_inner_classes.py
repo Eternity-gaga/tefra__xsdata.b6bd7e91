@@ -40,6 +40,20 @@ class UnnestInnerClasses(RelativeHandlerInterface):
         self.remove_orphan_inner_classes(target, promote_all)
 
     @classmethod
+    def update_types(cls, types: list[AttrType], qname: str):
+        """Search and replace forward references.
+
+        Return the number changes.
+
+        Args:
+            types: The types to search and replace
+            qname: The updated qname
+        """
+        for tp in types:
+            tp.qname = qname
+            tp.forward = False
+
+    @classmethod
     def remove_orphan_inner_classes(cls, target: Class, promote_all: bool):
         """Remove inner classes with no attr references.
 
@@ -50,24 +64,6 @@ class UnnestInnerClasses(RelativeHandlerInterface):
         for inner in target.inner.copy():
             if promote_all or inner.is_enumeration:
                 target.inner.remove(inner)
-
-    @classmethod
-    def find_forward_refs(cls, target: Class) -> Iterator[tuple[AttrType, Class]]:
-        """Find all forward references for all inner classes.
-
-        Args:
-            target: The target class instance to process
-
-        Yields:
-            A tuple of attr type and the parent class instance.
-        """
-        for attr in target.attrs:
-            for tp in attr.types:
-                if tp.forward and not tp.native:
-                    yield tp, target
-
-        for inner in target.inner:
-            yield from cls.find_forward_refs(inner)
 
     @classmethod
     def update_inner_class(cls, target: Class):
@@ -89,15 +85,19 @@ class UnnestInnerClasses(RelativeHandlerInterface):
         target.local_type = True
 
     @classmethod
-    def update_types(cls, types: list[AttrType], qname: str):
-        """Search and replace forward references.
-
-        Return the number changes.
+    def find_forward_refs(cls, target: Class) -> Iterator[tuple[AttrType, Class]]:
+        """Find all forward references for all inner classes.
 
         Args:
-            types: The types to search and replace
-            qname: The updated qname
+            target: The target class instance to process
+
+        Yields:
+            A tuple of attr type and the parent class instance.
         """
-        for tp in types:
-            tp.qname = qname
-            tp.forward = False
+        for attr in target.attrs:
+            for tp in attr.types:
+                if tp.forward and not tp.native:
+                    yield tp, target
+
+        for inner in target.inner:
+            yield from cls.find_forward_refs(inner)
