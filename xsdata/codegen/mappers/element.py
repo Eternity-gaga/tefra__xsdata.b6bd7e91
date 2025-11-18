@@ -130,12 +130,9 @@ class ElementMapper(RawDocumentMapper):
             target: The target class instance
             element: The AnyElement containing text content.
         """
-        if element.text:
-            attr_type = cls.build_attr_type("value", element.text)
-            cls.build_attr(target, "value", attr_type, None, Tag.SIMPLE_TYPE)
-
-            if any(attr.tag == Tag.ELEMENT for attr in target.attrs):
-                target.mixed = True
+        if element.text and element.text.strip():
+            attr_type = cls.build_attr_type(QNames.XS_TEXT, element.text)
+            cls.build_attr(target, QNames.XS_TEXT, attr_type, None, Tag.TEXT)
 
     @classmethod
     def sequential_groups(cls, element: AnyElement) -> list[list[int]]:
