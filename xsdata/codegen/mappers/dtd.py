@@ -193,7 +193,6 @@ class DtdMapper:
             content: The dtd content instance.
             **kwargs: Additional restriction arguments.
         """
-        content_type = content.type
         if content_type == DtdContentType.ELEMENT:
             restrictions = cls.build_restrictions(content.occur, **kwargs)
             cls.build_element(target, content.name, restrictions)
