@@ -4,6 +4,9 @@ from xml.etree.ElementTree import QName
 
 
 def update(obj: Any, **kwargs: Any) -> None:
+
+    for key, value in kwargs.items():
+        attrsetter(obj, key, value)
     """Update an object from keyword arguments with dotted keys."""
 
     def attrsetter(obj: Any, attr: str, value: Any) -> None:
@@ -13,9 +16,6 @@ def update(obj: Any, **kwargs: Any) -> None:
             obj = getattr(obj, name)
 
         setattr(obj, last, value)
-
-    for key, value in kwargs.items():
-        attrsetter(obj, key, value)
 
 
 def literal_value(value: Any) -> str:
