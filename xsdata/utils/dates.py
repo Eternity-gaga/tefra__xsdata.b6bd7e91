@@ -88,14 +88,18 @@ def monthlen(year: int, month: int) -> int:
     return mdays[month] + (month == 2 and isleap(year))
 
 
-def validate_date(year: int, month: int, day: int) -> None:
+def validate_date(year: int, month: int, day: int) ->None:
     """Validate the given year, month day is a valid date."""
+    """TODO: Implement this function"""
     if not 1 <= month <= 12:
         raise ValueError("Month must be in 1..12")
-
+    
+    if day < 1:
+        raise ValueError("Day must be positive")
+    
     max_days = monthlen(year, month)
-    if not 1 <= day <= max_days:
-        raise ValueError(f"Day must be in 1..{max_days}")
+    if day > max_days:
+        raise ValueError(f"Day must be in 1..{max_days} for month {month}")
 
 
 def validate_time(hour: int, minute: int, second: int, franctional_second: int) -> None:
