@@ -151,14 +151,8 @@ class NodeParser(PushParser):
         item = queue.pop()
         return item.bind(qname, text, tail, objects)
 
-    def find_root_clazz(
-        self,
-        clazz: Optional[type],
-        qname: str,
-        attrs: dict,
-        ns_map: dict,
-        xsi_type: Optional[str],
-    ) -> Optional[type]:
+    def find_root_clazz(self, clazz: Optional[type], qname: str, attrs: dict,
+        ns_map: dict, xsi_type: Optional[str]) ->Optional[type]:
         """Obtain the root clazz, maybe from the provided clazz.
 
         Args:
@@ -170,15 +164,10 @@ class NodeParser(PushParser):
         Returns:
             The root class.
         """
-        # Match element qname directly
-        if clazz is None:
-            clazz = self.context.find_type(qname)
-
-        # Root is xs:anyType try xsi:type
-        if clazz is None and xsi_type:
-            clazz = self.context.find_type(xsi_type)
-
-        return clazz
+        if clazz is not None:
+            return clazz
+        
+        return self.context.find_class(qname, xsi_type, ns_map)
 
 
 @dataclass
