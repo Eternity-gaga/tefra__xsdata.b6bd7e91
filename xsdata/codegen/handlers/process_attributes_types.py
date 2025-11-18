@@ -263,9 +263,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         restrictions.min_occurs = attr.restrictions.min_occurs
         restrictions.max_occurs = attr.restrictions.max_occurs
 
-        if source.nillable:
-            restrictions.nillable = True
-
         attr.restrictions = restrictions
         attr.help = attr.help or source_attr.help
         attr.fixed = attr.fixed or source_attr.fixed
