@@ -118,20 +118,28 @@ class DesignateClassPackages(ContainerHandlerInterface):
             module = classes[0].name
             self.assign(classes, package, module)
 
-    def group_by_namespace_clusters(self) -> None:
+    def group_by_namespace_clusters(self) ->None:
         """Group strongly connected classes together by namespaces."""
-        for group in self.strongly_connected_classes():
-            classes = self.sort_classes(group)
-            namespaces = set(map(get_target_namespace, classes))
-            if len(namespaces) > 1:
-                raise CodegenError(
-                    "Found strongly connected types from different namespaces",
-                    namespaces=namespaces,
-                )
-
-            parts = self.combine_ns_package(classes[0].target_namespace)
-            module = classes[0].name
-            self.assign(classes, ".".join(parts), module)
+        namespace_groups = collections.group_by(self.container, key=get_target_namespace)
+    
+        for namespace, classes in namespace_groups.items():
+            # Create a temporary container with just this namespace's classes
+            temp_container = list(classes)
+        
+            # Find strongly connected components within this namespace
+            edges = {obj.qname: list(set(obj.dependencies(True))) for obj in temp_container}
+            components = strongly_connected_components(edges)
+        
+            # Get package parts from namespace
+            package_parts = self.combine_ns_package(namespace)
+            base_package = ".".join(package_parts[:-1])
+            base_module = package_parts[-1]
+        
+            # Assign each component to its own module within the namespace package
+            for component in components:
+                sorted_classes = self.sort_classes(component)
+                module = sorted_classes[0].name
+                self.assign(sorted_classes, base_package, f"{base_module}_{module}")
 
     def sort_classes(self, qnames: set[str]) -> list[Class]:
         """Sort classes by their dependencies graph.
