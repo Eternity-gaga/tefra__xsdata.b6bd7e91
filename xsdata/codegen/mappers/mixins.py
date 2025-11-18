@@ -42,9 +42,6 @@ class RawDocumentMapper:
         attr = Attr(index=index, name=name, tag=tag, namespace=namespace)
         attr.types.append(attr_type)
 
-        if sequence:
-            attr.restrictions.path.append(("s", sequence, 1, sys.maxsize))
-
         attr.restrictions.min_occurs = 1
         attr.restrictions.max_occurs = 1
 
