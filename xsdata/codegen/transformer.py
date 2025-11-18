@@ -117,58 +117,6 @@ class ResourceTransformer:
         self.processed: list[str] = []
         self.preloaded: dict = {}
 
-    def process(self, uris: list[str], cache: bool = False) -> None:
-        """Process a list of resolved URI strings.
-
-        Args:
-            uris: A list of absolute URI strings to process
-            cache: Specifies whether to catch the initial parsed classes
-        """
-        cache_file = self.get_cache_file(uris) if cache else None
-        if cache_file and cache_file.exists():
-            logger.info(f"Loading from cache {cache_file}")
-
-            self.classes = pickle.loads(cache_file.read_bytes())
-        else:
-            self.process_sources(uris)
-
-        if cache_file and not cache_file.exists():
-            cache_file.write_bytes(pickle.dumps(self.classes))
-
-        try:
-            self.process_classes()
-        except ModuleNotFoundError:
-            logger.warning("Module not found on imports validation, please report it.")
-        except (CircularDependencyError, ImportError):
-            raise CodegenError(
-                "Circular Dependencies Found",
-                help="Try a different structure style and/or enable unnest classes. "
-                "Cleanup previously generated packages and modules.",
-            )
-
-        for name, times in stopwatches.items():
-            logger.debug(f"{name} - {sum(times) / 1e9}s")
-
-    def process_sources(self, uris: list[str]) -> None:
-        """Process a list of resolved URI strings.
-
-        Load the source URI strings and map them to codegen
-        classes for further processing.
-
-        Args:
-            uris: A list of absolute URI strings to process
-        """
-        sources = defaultdict(list)
-        for uri in uris:
-            tp = self.classify_resource(uri)
-            sources[tp].append(uri)
-
-        self.process_definitions(sources[TYPE_DEFINITION])
-        self.process_schemas(sources[TYPE_SCHEMA])
-        self.process_dtds(sources[TYPE_DTD])
-        self.process_xml_documents(sources[TYPE_XML])
-        self.process_json_documents(sources[TYPE_JSON])
-
     def process_definitions(self, uris: list[str]) -> None:
         """Process a list of wsdl resources.
 
@@ -213,18 +161,6 @@ class ResourceTransformer:
                 classes.extend(DtdMapper.map(dtd))
 
         self.classes.extend(classes)
-
-    def process_schema(self, uri: str, namespace: Optional[str] = None) -> None:
-        """Parse and convert schema to codegen models.
-
-        Args:
-            uri: The schema URI location
-            namespace: The target namespace, if the URI is
-                from an inline import
-        """
-        schema = self.parse_schema(uri, namespace)
-        if schema:
-            self.convert_schema(schema)
 
     def process_xml_documents(self, uris: list[str]) -> None:
         """Process a list of xml resources.
@@ -288,24 +224,6 @@ class ResourceTransformer:
             with stopwatch(CodeWriter.__name__):
                 writer.write(classes)
 
-    def convert_schema(self, schema: Schema) -> None:
-        """Convert a schema instance to codegen classes.
-
-        Process recursively any schema imports.
-
-        Args:
-            schema: The xsd schema instance
-        """
-        for sub in schema.included():
-            if sub.location:
-                self.process_schema(sub.location, schema.target_namespace)
-
-        self.classes.extend(self.generate_classes(schema))
-
-    def convert_definitions(self, definitions: Definitions) -> None:
-        """Convert a definitions instance to codegen classes."""
-        self.classes.extend(DefinitionsMapper.map(definitions))
-
     def generate_classes(self, schema: Schema) -> list[Class]:
         """Convert the given schema instance to a list of classes."""
         uri = schema.location
@@ -364,26 +282,6 @@ class ResourceTransformer:
                 self.process_schema(imp.location)
 
         return definitions
-
-    def load_resource(self, uri: str) -> Optional[bytes]:
-        """Read and return the contents of the given URI.
-
-        Args:
-            uri: The resource URI
-
-        Returns:
-            The raw bytes content or None if the resource could not be read
-        """
-        if uri not in self.processed:
-            try:
-                self.processed.append(uri)
-                return self.preloaded.pop(uri, None) or opener.open(uri).read()  # nosec
-            except OSError:
-                logger.warning("Resource not found %s", uri)
-        else:
-            logger.debug("Skipping already processed: %s", uri)
-
-        return None
 
     def classify_resource(self, uri: str) -> int:
         """Detect the resource type by the URI extension or the contents.
