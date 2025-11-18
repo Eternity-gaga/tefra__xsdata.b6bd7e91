@@ -35,29 +35,6 @@ class DtdMapper:
             yield cls.build_class(element, dtd.location)
 
     @classmethod
-    def build_class(cls, element: DtdElement, location: str) -> Class:
-        """Build a class for the given element.
-
-        Args:
-            element: The dtd element to be mapped
-            location: The location of dtd resource
-
-        Returns:
-            The mapped class instance.
-        """
-        target = Class(
-            qname=element.qname,
-            ns_map=element.ns_map,
-            tag=Tag.ELEMENT,
-            location=location,
-        )
-
-        cls.build_attributes(target, element)
-        cls.build_elements(target, element)
-
-        return target
-
-    @classmethod
     def build_attributes(cls, target: Class, element: DtdElement):
         """Build attributes from the dtd element attributes.
 
@@ -119,23 +96,6 @@ class DtdMapper:
             attr.default = default_value
         else:
             attr.restrictions.min_occurs = 0
-
-    @classmethod
-    def build_attribute_type(cls, target: Class, attribute: DtdAttribute) -> AttrType:
-        """Build attribute type based on the dtd attribute.
-
-        Args:
-            target: The target class instance
-            attribute: The dtd attribute to be mapped
-
-        Returns:
-            The mapped attr type instance.
-        """
-        if attribute.type == DtdAttributeType.ENUMERATION:
-            cls.build_enumeration(target, attribute.name, attribute.values)
-            return AttrType(qname=attribute.name, forward=True)
-
-        return AttrType(qname=str(attribute.data_type), native=True)
 
     @classmethod
     def build_elements(cls, target: Class, element: DtdElement):
@@ -257,22 +217,6 @@ class DtdMapper:
         }
 
     @classmethod
-    def build_restrictions(cls, occur: DtdContentOccur, **kwargs: Any) -> Restrictions:
-        """Map the dtd content occur instance to a restriction instance.
-
-        Args:
-            occur: The DtdContentOccur to be mapped
-            **kwargs: Additional restriction arguments
-
-        Returns:
-            The mapped restrictions instance.
-        """
-        params = cls.build_occurs(occur)
-        params.update(kwargs)
-
-        return Restrictions(**params)
-
-    @classmethod
     def build_element(cls, target: Class, name: str, restrictions: Restrictions):
         """Build an element attr for the target class instance.
 
@@ -305,28 +249,3 @@ class DtdMapper:
         )
         attr.index = len(target.attrs)
         target.attrs.append(attr)
-
-    @classmethod
-    def build_enumeration(cls, target: Class, name: str, values: list[str]):
-        """Build a nested enumeration class from the given values list.
-
-        Args:
-            target: The target class instance
-            name: The attr/enum class name
-            values: The enumeration values
-        """
-        inner = Class(qname=name, tag=Tag.SIMPLE_TYPE, location=target.location)
-        attr_type = AttrType(qname=str(DataType.STRING), native=True)
-
-        for value in values:
-            inner.attrs.append(
-                Attr(
-                    fixed=True,
-                    default=value,
-                    name=value,
-                    tag=Tag.ENUMERATION,
-                    types=[attr_type.clone()],
-                )
-            )
-        inner.parent = target
-        target.inner.append(inner)
