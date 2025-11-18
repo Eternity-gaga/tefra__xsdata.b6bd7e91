@@ -199,7 +199,7 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
         return list(groups.values())
 
-    def combine_ns_package(self, namespace: Optional[str]) -> list[str]:
+    def combine_ns_package(self, namespace: Optional[str]) ->list[str]:
         """Combine the output package with a namespace.
 
         You can add aliases to namespace uri with the
@@ -214,21 +214,19 @@ class DesignateClassPackages(ContainerHandlerInterface):
         Returns:
             The package path as a list of strings.
         """
-        result = self.container.config.output.package.split(".")
-
-        if namespace:
-            substitution = collections.first(
-                re.sub(sub.search, sub.replace, namespace)
-                for sub in self.container.config.substitutions.substitution
-                if sub.type == ObjectType.PACKAGE
-                and re.fullmatch(sub.search, namespace) is not None
-            )
-        else:
-            substitution = None
-
-        if substitution:
-            result.extend(substitution.split("."))
-        else:
-            result.extend(to_package_name(namespace).split("."))
-
-        return list(filter(None, result))
+        package = self.container.config.output.package
+        if not namespace:
+            return package.split(".")
+    
+        # Check for namespace substitutions
+        substitutions = self.container.config.output.substitutions
+        ns_key = namespace.rstrip("/")
+        if substitutions and ns_key in substitutions:
+            namespace = substitutions[ns_key]
+    
+        # Convert namespace to package name parts
+        ns_parts = to_package_name(namespace).split(".")
+    
+        # Combine package and namespace parts
+        package_parts = package.split(".")
+        return package_parts + ns_parts[::-1]
