@@ -105,7 +105,7 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         new_qname = f"{target.qname}_abstract"
         self.rename_class(target, new_qname)
 
-    def add_numeric_suffix(self, target: Class) -> None:
+    def add_numeric_suffix(self, target: Class) ->None:
         """Find the next available class name.
 
         Save the original name in the class metadata and update
