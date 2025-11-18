@@ -23,17 +23,6 @@ class CreateWrapperFields(RelativeHandlerInterface):
 
         wrapped = False
         wrapped_inner = False
-        for attr in target.attrs:
-            if not self.validate_attr(attr):
-                continue
-
-            inner, source = self.find_source_attr(target, attr)
-            if not source:
-                continue
-
-            self.wrap_field(source, attr, inner)
-            wrapped = True
-            wrapped_inner = wrapped_inner or inner
 
         if wrapped:
             ClassUtils.rename_duplicate_attributes(target)
