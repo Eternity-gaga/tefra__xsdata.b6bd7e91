@@ -258,9 +258,7 @@ class ClassContainer(ContainerInterface):
             items: The classes to remove
         """
         for item in items:
-            self.data[item.qname] = [
-                c for c in self.data[item.qname] if c.ref != item.ref
-            ]
+            pass
 
     def reset(self, item: Class, qname: str) -> None:
         """Update the given class qualified name.
