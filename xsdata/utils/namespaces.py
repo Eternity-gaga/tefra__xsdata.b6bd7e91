@@ -52,11 +52,8 @@ def clean_prefixes(ns_map: dict) -> dict:
     result = {}
     for prefix, ns in ns_map.items():
         if ns:
-            prefix = prefix or None
             if prefix not in result:
-                result[prefix] = ns
-
-    default_ns = result.get(None)
+                pass
     if default_ns and any(prefix and ns == default_ns for prefix, ns in result.items()):
         result.pop(None)
 
