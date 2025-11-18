@@ -229,6 +229,17 @@ class DefinitionsMapper:
         port_type_operation: PortTypeOperation,
         target: Class,
     ):
+
+        detail_attrs: list[Attr] = []
+        ns_map: dict = {}
+        for fault in port_type_operation.faults:
+            message = definitions.find_message(text.suffix(fault.message))
+            detail_attrs.extend(cls.build_parts_attributes(message.parts, ns_map))
+
+        for attr in body.attrs:
+            attr.restrictions.min_occurs = 0
+
+        default_fields = ["faultcode", "faultstring", "faultactor"]
         """Add an inner message fault class with default fields.
 
         Args:
@@ -236,21 +247,8 @@ class DefinitionsMapper:
             port_type_operation: The port type operation instance
             target: The target class instance
         """
-        ns_map: dict = {}
-        body = next(inner for inner in target.inner if inner.name == "Body")
         fault_class = cls.build_inner_class(body, "Fault", target.namespace)
-
-        detail_attrs: list[Attr] = []
-        for fault in port_type_operation.faults:
-            message = definitions.find_message(text.suffix(fault.message))
-            detail_attrs.extend(cls.build_parts_attributes(message.parts, ns_map))
-
-        default_fields = ["faultcode", "faultstring", "faultactor"]
-        if detail_attrs:
-            detail = cls.build_inner_class(fault_class, "detail", namespace="")
-            detail.attrs.extend(detail_attrs)
-        else:
-            default_fields.append("detail")
+        body = next(inner for inner in target.inner if inner.name == "Body")
 
         collections.prepend(
             fault_class.attrs,
@@ -259,9 +257,11 @@ class DefinitionsMapper:
                 for f in default_fields
             ),
         )
-
-        for attr in body.attrs:
-            attr.restrictions.min_occurs = 0
+        if detail_attrs:
+            detail = cls.build_inner_class(fault_class, "detail", namespace="")
+            detail.attrs.extend(detail_attrs)
+        else:
+            default_fields.append("detail")
 
     @classmethod
     def build_envelope_class(
