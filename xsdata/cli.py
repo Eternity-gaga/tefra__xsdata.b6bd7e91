@@ -39,14 +39,22 @@ logging.captureWarnings(True)
 class DeprecatedDefaultGroup(DefaultGroup):
     """Deprecated default group."""
 
-    def get_command(self, ctx: click.Context, cmd_name: str) -> click.Command:
+    def get_command(self, ctx: click.Context, cmd_name: str) ->click.Command:
         """Override to deprecate xsdata <source> shorthand."""
-        if cmd_name not in self.commands:
-            logger.warning(
-                "`xsdata <SOURCE>` is deprecated. "
-                "Use `xsdata generate <SOURCE>` instead."
-            )
-        return super().get_command(ctx, cmd_name)
+        cmd = super().get_command(ctx, cmd_name)
+        if cmd is None:
+            # Check if this is the old shorthand syntax (just a source path)
+            if not cmd_name.startswith("-") and "://" not in cmd_name:
+                warnings.warn(
+                    "The shorthand syntax 'xsdata <source>' is deprecated. "
+                    "Please use 'xsdata generate <source>' instead.",
+                    DeprecationWarning,
+                    stacklevel=2,
+                )
+                # Return the generate command with the source as argument
+                ctx.args = [cmd_name] + ctx.args
+                cmd = super().get_command(ctx, "generate")
+        return cmd
 
 
 @click.group(cls=DeprecatedDefaultGroup, default="generate", default_if_no_args=False)
