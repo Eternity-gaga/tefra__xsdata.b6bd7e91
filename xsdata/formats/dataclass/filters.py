@@ -153,16 +153,10 @@ class Filters:
             args.append("repr=False")
         if not fmt.eq:
             args.append("eq=False")
-        if fmt.order:
-            args.append("order=True")
         if fmt.unsafe_hash:
             args.append("unsafe_hash=True")
         if fmt.frozen:
             args.append("frozen=True")
-        if fmt.slots:
-            args.append("slots=True")
-        if fmt.kw_only:
-            args.append("kw_only=True")
 
         return f"@dataclass({', '.join(args)})" if args else "@dataclass"
 
