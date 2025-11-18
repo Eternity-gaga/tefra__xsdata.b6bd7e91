@@ -35,7 +35,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
             - Namespace clusters: A combination of the namespaces and clusters
             - Filenames: classes are grouped together by the schema file location
         """
-        structure_style = self.container.config.output.structure_style
         if structure_style == StructureStyle.NAMESPACES:
             self.group_by_namespace()
         elif structure_style == StructureStyle.SINGLE_PACKAGE:
