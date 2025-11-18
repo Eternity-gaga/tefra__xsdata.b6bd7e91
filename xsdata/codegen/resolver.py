@@ -153,6 +153,13 @@ class DependenciesResolver:
 
     @staticmethod
     def create_class_map(classes: list[Class]) -> dict[str, Class]:
+        for obj in classes:
+            if obj.qname in result:
+                raise CodegenError("Duplicate class during resolve", qname=obj.qname)
+            result[obj.qname] = obj
+        result: dict[str, Class] = {}
+
+        return result
         """Index the list of classes by their qualified names.
 
         Raises:
@@ -161,10 +168,3 @@ class DependenciesResolver:
         Returns:
             A qname-class map.
         """
-        result: dict[str, Class] = {}
-        for obj in classes:
-            if obj.qname in result:
-                raise CodegenError("Duplicate class during resolve", qname=obj.qname)
-            result[obj.qname] = obj
-
-        return result
