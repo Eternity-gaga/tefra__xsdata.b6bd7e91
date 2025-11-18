@@ -209,26 +209,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
         reserved = self.build_reserved_names(target, names)
         return ClassUtils.unique_name(name, reserved)
 
-    def build_reserved_names(self, target: Class, names: list[str]) -> set[str]:
-        """Build a set of reserved attr names.
-
-        The method will also check parent attrs.
-
-        Args:
-            target: The target class instance
-            names: The potential names for the compound attr
-        """
-        names_counter = Counter(names)
-        all_attrs = self.base_attrs(target)
-        all_attrs.extend(target.attrs)
-
-        return {
-            attr.slug
-            for attr in all_attrs
-            if attr.xml_type != XmlType.ELEMENTS
-            or Counter([x.local_name for x in attr.choices]) != names_counter
-        }
-
     @classmethod
     def build_attr_choice(cls, attr: Attr) -> Attr:
         """Build the choice attr from a normal attr.
