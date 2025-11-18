@@ -37,20 +37,26 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             self.process_types(target, attr)
             self.cascade_properties(target, attr)
 
-    def process_types(self, target: Class, attr: Attr) -> None:
+    def process_types(self, target: Class, attr: Attr) ->None:
         """Process every attr type and filter out duplicates.
 
         Args:
             target: The target class instance
             attr: The attr instance
         """
-        if self.container.config.output.ignore_patterns:
-            attr.restrictions.pattern = None
-
         for attr_type in attr.types.copy():
             self.process_type(target, attr, attr_type)
 
-        attr.types = ClassUtils.filter_types(attr.types)
+        # Filter out duplicate types while maintaining order
+        seen = set()
+        unique_types = []
+        for attr_type in attr.types:
+            key = (attr_type.qname, attr_type.native, attr_type.forward, attr_type.circular)
+            if key not in seen:
+                seen.add(key)
+                unique_types.append(attr_type)
+    
+        attr.types = unique_types
 
     @classmethod
     def cascade_properties(cls, target: Class, attr: Attr):
