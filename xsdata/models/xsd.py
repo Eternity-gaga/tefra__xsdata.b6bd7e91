@@ -93,12 +93,12 @@ class Appinfo(ElementBase):
 
 
 @dataclass
+@dataclass
 class Annotation(ElementBase):
     """XSD Annotation model representation."""
-
-    app_infos: list[Appinfo] = array_element(name="appinfo")
-    documentations: list[Documentation] = array_element(name="documentation")
-    any_attribute: Optional["AnyAttribute"] = element(name="anyAttribute")
+    app_infos: list[Appinfo] = array_element(name='appinfo')
+    documentations: list[Documentation] = array_element(name='documentation')
+    any_attribute: Optional['AnyAttribute'] = element(name='anyAttribute')
 
 
 @dataclass
