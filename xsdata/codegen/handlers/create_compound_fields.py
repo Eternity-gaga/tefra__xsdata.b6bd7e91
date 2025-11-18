@@ -218,7 +218,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
             target: The target class instance
             names: The potential names for the compound attr
         """
-        names_counter = Counter(names)
         all_attrs = self.base_attrs(target)
         all_attrs.extend(target.attrs)
 
