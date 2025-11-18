@@ -256,8 +256,6 @@ class EventHandler(abc.ABC):
 
         self.start_element(self.pending_tag, "", self.attrs)
         self.attrs = {}
-        self.in_tail = False
-        self.pending_tag = None
 
     def start_namespaces(self) -> None:
         """Send the current namespace prefix-URI map to the content handler.
