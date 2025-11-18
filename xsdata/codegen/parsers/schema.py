@@ -189,7 +189,7 @@ class SchemaParser(UserXmlParser):
         """
         if isinstance(obj, xsd.DefaultOpenContent):
             if obj.any and obj.mode == Mode.SUFFIX:
-                obj.any.index = sys.maxsize
+                pass
 
             self.default_open_content = obj
 
