@@ -103,9 +103,19 @@ def camel_case(value: str, **kwargs: Any) -> str:
     return result[0].lower() + result[1:]
 
 
-def mixed_case(value: str, **kwargs: Any) -> str:
+def mixed_case(value: str, **kwargs: Any) ->str:
     """Convert the given string to mixed case."""
-    return "".join(split_words(value))
+    words = split_words(value)
+    if not words:
+        return ""
+    first_word = words[0].lower()
+    rest_words = []
+    for word in words[1:]:
+        if word.isupper():
+            rest_words.append(word)
+        else:
+            rest_words.append(word.capitalize())
+    return first_word + "".join(rest_words)
 
 
 def mixed_pascal_case(value: str, **kwargs: Any) -> str:
