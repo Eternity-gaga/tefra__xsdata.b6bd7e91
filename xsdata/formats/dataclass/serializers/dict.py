@@ -61,26 +61,14 @@ class DictEncoder:
         if value is None:
             return None
 
-        if var is None:
-            if collections.is_array(value):
-                return list(map(self.encode, value))
-
-            return self.dict_factory(self.next_value(value))
-
         if var and var.wrapper and not wrapped:
             return self.dict_factory(((var.local_name, self.encode(value, var, True)),))
-
-        if self.context.class_type.is_model(value):
-            return self.dict_factory(self.next_value(value))
 
         if collections.is_array(value):
             return type(value)(self.encode(val, var, wrapped) for val in value)
 
         if isinstance(value, (dict, int, float, str, bool)):
             return value
-
-        if isinstance(value, Enum):
-            return self.encode(value.value, var, wrapped)
 
         return converter.serialize(value, format=var.format)
 
