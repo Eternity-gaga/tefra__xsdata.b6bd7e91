@@ -17,34 +17,6 @@ class ValidateReferences(ContainerHandlerInterface):
         - All global class qualified names must be unique
     """
 
-    def run(self) -> None:
-        """Validate type references."""
-        self.validate_unique_qualified_names()
-        self.validate_unique_instances()
-        self.validate_resolved_references()
-        self.validate_parent_references()
-
-    def validate_unique_qualified_names(self) -> None:
-        """Validate all root classes have unique qualified names."""
-        duplicate_types = []
-        groups = collections.group_by(self.container, get_qname)
-        for qname, items in groups.items():
-            if len(items) > 1:
-                duplicate_types.append(qname)
-
-        if duplicate_types:
-            raise CodegenError("Duplicate types found", qnames=duplicate_types)
-
-    def validate_unique_instances(self) -> None:
-        """Validate all codegen instances are unique."""
-        references: set[int] = set()
-        for item in self.container:
-            item_references = {id(child) for child in item.children()}
-            if item_references.intersection(references):
-                raise CodegenError("Cross reference detected", type=item.qname)
-
-            references.update(item_references)
-
     def validate_resolved_references(self) -> None:
         """Validate all types match a class reference and qualified name."""
 
@@ -73,6 +45,13 @@ class ValidateReferences(ContainerHandlerInterface):
                     raise CodegenError(
                         "Misrepresented reference", cls=item.qname, type=tp.qname
                     )
+
+    def run(self) -> None:
+        """Validate type references."""
+        self.validate_unique_qualified_names()
+        self.validate_unique_instances()
+        self.validate_resolved_references()
+        self.validate_parent_references()
 
     def validate_parent_references(self) -> None:
         """Validate inner to outer classes is accurate."""
@@ -107,3 +86,24 @@ class ValidateReferences(ContainerHandlerInterface):
 
         for item in self.container:
             _validate(item)
+
+    def validate_unique_instances(self) -> None:
+        """Validate all codegen instances are unique."""
+        references: set[int] = set()
+        for item in self.container:
+            item_references = {id(child) for child in item.children()}
+            if item_references.intersection(references):
+                raise CodegenError("Cross reference detected", type=item.qname)
+
+            references.update(item_references)
+
+    def validate_unique_qualified_names(self) -> None:
+        """Validate all root classes have unique qualified names."""
+        duplicate_types = []
+        groups = collections.group_by(self.container, get_qname)
+        for qname, items in groups.items():
+            if len(items) > 1:
+                duplicate_types.append(qname)
+
+        if duplicate_types:
+            raise CodegenError("Duplicate types found", qnames=duplicate_types)
