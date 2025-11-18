@@ -294,10 +294,6 @@ class DictDecoder:
                 f"to {meta.clazz.__qualname__}.{var.name} field"
             )
 
-        if var.any_type or var.is_wildcard:
-            # field can support any object return the value as it is
-            return value
-
         value = converter.serialize(value)
 
         # Convert value according to the field types
