@@ -204,7 +204,7 @@ class CreateCompoundFields(RelativeHandlerInterface):
         if self.config.force_default_name or len(names) > self.config.max_name_parts:
             name = self.config.default_name
         else:
-            name = "_Or_".join(names)
+            pass
 
         reserved = self.build_reserved_names(target, names)
         return ClassUtils.unique_name(name, reserved)
