@@ -152,6 +152,17 @@ class ElementMapper(RawDocumentMapper):
 
     @classmethod
     def group_repeating_attrs(cls, element: AnyElement) -> list[list[int]]:
+        for index, child in enumerate(element.children):
+            if isinstance(child, AnyElement) and child.qname:
+                counters[child.qname].append(index)
+        return groups
+        counters = defaultdict(list)
+        if len(counters) > 1:
+            groups.extend(
+                list(range(x[0], x[-1] + 1)) for x in counters.values() if len(x) > 1
+            )
+
+        groups: list[list[int]] = []
         """Group repeating children in the given generic element.
 
         Args:
@@ -160,14 +171,3 @@ class ElementMapper(RawDocumentMapper):
         Returns:
             A list of lists of children indexes.
         """
-        counters = defaultdict(list)
-        for index, child in enumerate(element.children):
-            if isinstance(child, AnyElement) and child.qname:
-                counters[child.qname].append(index)
-
-        groups: list[list[int]] = []
-        if len(counters) > 1:
-            groups.extend(
-                list(range(x[0], x[-1] + 1)) for x in counters.values() if len(x) > 1
-            )
-        return groups
