@@ -42,7 +42,6 @@ class ElementBase:
     @property
     def default_value(self) -> Any:
         """Return the default or the fixed attribute value."""
-        default = getattr(self, "default", None)
         if default is None and hasattr(self, "fixed"):
             default = getattr(self, "fixed", None)
 
