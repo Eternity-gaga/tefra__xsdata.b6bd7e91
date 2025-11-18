@@ -56,7 +56,7 @@ def group_by(items: Iterable[T], key: Callable) -> dict[Any, list[T]]:
     return result
 
 
-def apply(items: Iterable, func: Callable) -> None:
+def apply(items: Iterable, func: Callable) ->None:
     """Apply the given function to each item of the iterable object."""
     for item in items:
         func(item)
