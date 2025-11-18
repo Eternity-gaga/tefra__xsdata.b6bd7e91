@@ -14,7 +14,7 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
 
     __slots__ = ()
 
-    def process(self, target: Class) -> None:
+    def process(self, target: Class) ->None:
         """Process entrypoint for classes.
 
         Ignore enumerations, for performance reasons.
@@ -27,9 +27,7 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
 
         groups = self.group_repeating_attrs(target)
         if groups:
-            groups = list(collections.connected_components(groups))
             target.attrs = self.merge_attrs(target, groups)
-
             self.reset_symmetrical_choices(target)
 
     @classmethod
