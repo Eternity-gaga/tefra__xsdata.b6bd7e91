@@ -557,8 +557,6 @@ class QNameConverter(Converter):
         if ns_map is None:
             return value.text
 
-        namespace, tag = namespaces.split_qname(value.text)
-
         if not namespace:
             return tag
 
