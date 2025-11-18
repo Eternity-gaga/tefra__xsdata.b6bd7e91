@@ -639,7 +639,6 @@ class EnumConverter(Converter):
             values = value
         elif isinstance(value, str):
             value = value.strip()
-            values = value.split()
         else:
             values = [value]
 
