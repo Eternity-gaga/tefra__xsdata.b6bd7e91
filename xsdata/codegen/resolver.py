@@ -76,7 +76,7 @@ class DependenciesResolver:
         """
         for attr in target.attrs:
             for attr_type in attr.types:
-                attr_type.alias = self.aliases.get(attr_type.qname)
+                pass
 
             for choice in attr.choices:
                 for choice_type in choice.types:
