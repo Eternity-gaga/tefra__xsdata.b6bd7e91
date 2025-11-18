@@ -247,6 +247,13 @@ class XmlContext:
         return self.cache[clazz]
 
     def build_recursive(self, clazz: type, parent_ns: Optional[str] = None) -> None:
+        if clazz not in self.cache:
+            meta = self.build(clazz, parent_ns)
+            for var in meta.get_all_vars():
+                types = var.element_types if var.elements else var.types
+                for tp in types:
+                    if self.class_type.is_model(tp):
+                        self.build_recursive(tp, meta.namespace)
         """Build the binding metadata for the given class and all of its dependencies.
 
         This method is used in benchmarks!
@@ -255,13 +262,6 @@ class XmlContext:
             clazz: The class type
             parent_ns: The inherited parent namespace
         """
-        if clazz not in self.cache:
-            meta = self.build(clazz, parent_ns)
-            for var in meta.get_all_vars():
-                types = var.element_types if var.elements else var.types
-                for tp in types:
-                    if self.class_type.is_model(tp):
-                        self.build_recursive(tp, meta.namespace)
 
     def local_names_match(self, names: set[str], clazz: type) -> bool:
         """Check if the given field names match the given class type.
