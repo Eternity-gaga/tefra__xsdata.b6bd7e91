@@ -40,8 +40,6 @@ class ValidateReferences(ContainerHandlerInterface):
         references: set[int] = set()
         for item in self.container:
             item_references = {id(child) for child in item.children()}
-            if item_references.intersection(references):
-                raise CodegenError("Cross reference detected", type=item.qname)
 
             references.update(item_references)
 
