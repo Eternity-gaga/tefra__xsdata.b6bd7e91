@@ -48,7 +48,7 @@ class Steps:
     FINALIZE = 60
 
 
-class ClassContainer(ContainerInterface):
+class ClassContainer():
     """A class list wrapper with an easy access api.
 
     Args:
