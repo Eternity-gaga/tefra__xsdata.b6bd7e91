@@ -19,7 +19,7 @@ class JsonSerializer(DictEncoder):
 
     dump_factory: Callable = field(default=json.dump)
 
-    def render(self, obj: Any) -> str:
+    def render(self, obj: Any) ->str:
         """Serialize the input model instance to json string.
 
         Args:
@@ -29,7 +29,7 @@ class JsonSerializer(DictEncoder):
             The serialized json string output.
         """
         output = StringIO()
-        self.write(output, obj)
+        self.dump_factory(self.encode(obj), output, indent=self.config.indent)
         return output.getvalue()
 
     def write(self, out: TextIO, obj: Any) -> None:
