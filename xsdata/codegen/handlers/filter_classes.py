@@ -8,7 +8,7 @@ class FilterClasses(ContainerHandlerInterface):
 
     __slots__ = ()
 
-    def run(self) -> None:
+    def run(self) ->None:
         """Main entrypoint to filter the class container.
 
         In order for a class to be considered global it has
@@ -17,11 +17,9 @@ class FilterClasses(ContainerHandlerInterface):
 
         If no global types exist, all classes will be generated.
         """
-        classes = self.filter_all_globals()
-        if classes:
-            self.container.set(classes)
-        else:
-            logger.warning("No global types exist, will generate all types.")
+        has_globals = any(obj.is_complex_type or obj.is_element for obj in self.container)
+        if has_globals:
+            self.container.data = self.filter_all_globals()
 
     def filter_all_globals(self) -> list[Class]:
         """Filter all globals and any referenced types.
