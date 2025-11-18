@@ -230,59 +230,6 @@ class EventHandler(abc.ABC):
         for prefix in self.pending_prefixes.pop():
             self.end_prefix_mapping(prefix)
 
-    def flush_start(self, is_nil: bool = True) -> None:
-        """Flush start notification receiver.
-
-        The receiver will pop the xsi:nil attribute if the element is
-        not empty, prepare and send the namespace prefix-URI map and
-        the element with its attributes to the content handler for
-        generation.
-
-        Args:
-            is_nil: Specify if the element requires `xsi:nil="true"`
-                when content is empty
-        """
-        if not self.pending_tag:
-            return
-
-        if not is_nil:
-            self.attrs.pop(XSI_NIL, None)
-
-        for name in self.attrs:
-            self.add_namespace(name[0])
-
-        self.reset_default_namespace()
-        self.start_namespaces()
-
-        self.start_element(self.pending_tag, "", self.attrs)
-        self.attrs = {}
-        self.in_tail = False
-        self.pending_tag = None
-
-    def start_namespaces(self) -> None:
-        """Send the current namespace prefix-URI map to the content handler.
-
-        Save the list of prefixes to be removed at the end of the
-        current pending tag.
-        """
-        prefixes: list[str] = []
-        self.pending_prefixes.append(prefixes)
-
-        try:
-            parent_ns_map = self.ns_context[-2]
-        except IndexError:
-            parent_ns_map = EMPTY_MAP
-
-        for prefix, uri in self.ns_map.items():
-            if parent_ns_map.get(prefix) != uri:
-                prefixes.append(prefix)
-                self.start_prefix_mapping(prefix, uri)
-
-    def reset_default_namespace(self) -> None:
-        """Reset the default namespace if the pending element is not qualified."""
-        if self.pending_tag and not self.pending_tag[0] and None in self.ns_map:
-            self.ns_map[None] = ""
-
     @classmethod
     def is_xsi_type(cls, qname: str, value: Any) -> bool:
         """Return whether the value is a xsi:type.
@@ -335,29 +282,11 @@ class EventHandler(abc.ABC):
         """
 
     @abc.abstractmethod
-    def end_element(self, name: tuple[str, str], qname: str) -> None:
-        """End element notification receiver.
-
-        Args:
-            name: The qname as tuple
-            qname: The qualified name
-        """
-
-    @abc.abstractmethod
     def set_characters(self, data: str) -> None:
         """Characters notification receiver.
 
         Args:
             data: The characters data to write
-        """
-
-    @abc.abstractmethod
-    def start_prefix_mapping(self, prefix: Optional[str], uri: str) -> None:
-        """Start namespace prefix notification receiver.
-
-        Args:
-            prefix: The namespace prefix
-            uri: The namespace URI
         """
 
     @abc.abstractmethod
