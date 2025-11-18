@@ -106,35 +106,6 @@ class PycodeSerializer:
         else:
             yield literal_value(obj)
 
-    def repr_array(
-        self,
-        obj: Union[list, set, tuple],
-        level: int,
-        types: set[type],
-    ) -> Iterator[str]:
-        """Convert an iterable object to repr code.
-
-        Args:
-            obj: A list, set, tuple instance
-            level: The current object level
-            types: The parent object types
-
-        Yields:
-            An iterator of the representation strings.
-        """
-        if not obj:
-            yield str(obj)
-            return
-
-        next_level = level + 1
-        yield "[\n"
-        for val in obj:
-            yield spaces * next_level
-            yield from self.repr_object(val, next_level, types)
-            yield ",\n"
-
-        yield f"{spaces * level}]"
-
     def repr_mapping(self, obj: Mapping, level: int, types: set[type]) -> Iterator[str]:
         """Convert a map object to repr code.
 

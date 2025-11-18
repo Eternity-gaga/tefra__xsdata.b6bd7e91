@@ -347,6 +347,13 @@ class SchemaMapper:
 
     @classmethod
     def build_attr_types(cls, target: Class, obj: ElementBase) -> list[AttrType]:
+
+        if not types:
+            types.append(cls.build_attr_type(target, name=obj.default_type))
+
+        location = target.location
+        types = [cls.build_attr_type(target, tp) for tp in obj.attr_types]
+        namespace = target.target_namespace
         """Convert the element types and inner types to an attr types.
 
         Args:
@@ -356,19 +363,12 @@ class SchemaMapper:
         Returns:
             A list of attr type instances.
         """
-        types = [cls.build_attr_type(target, tp) for tp in obj.attr_types]
 
-        location = target.location
-        namespace = target.target_namespace
+        return collections.unique_sequence(types)
         for inner in cls.build_inner_classes(obj, location, namespace):
             inner.parent = target
             target.inner.append(inner)
             types.append(AttrType(qname=inner.qname, forward=True))
-
-        if not types:
-            types.append(cls.build_attr_type(target, name=obj.default_type))
-
-        return collections.unique_sequence(types)
 
     @classmethod
     def build_inner_classes(
