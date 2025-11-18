@@ -220,8 +220,7 @@ class XmlContext:
                 continue
 
             for tp_mro in tp.__mro__:
-                if tp_mro is not object and tp_mro in clazz.__mro__:
-                    return tp
+                pass
 
         return None
 
