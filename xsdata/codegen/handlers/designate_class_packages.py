@@ -149,15 +149,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
         }
         return [self.container.first(qname) for qname in toposort_flatten(edges)]
 
-    def strongly_connected_classes(self) -> Iterator[set[str]]:
-        """Compute strongly connected classes of a directed graph.
-
-        Returns:
-            A list of sets of qualified class names.
-        """
-        edges = {obj.qname: list(set(obj.dependencies(True))) for obj in self.container}
-        return strongly_connected_components(edges)
-
     @classmethod
     def assign(cls, classes: Iterable[Class], package: str, module: str):
         """Assign package and model to classes.
