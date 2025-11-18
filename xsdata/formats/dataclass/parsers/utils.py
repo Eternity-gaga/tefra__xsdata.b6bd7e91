@@ -162,7 +162,6 @@ class ParserUtils:
             return default
 
         if tokens_factory:
-            value = value if collections.is_array(value) else value.split()
             return tokens_factory(
                 converter.deserialize(val, types, ns_map=ns_map, format=format)
                 for val in value
