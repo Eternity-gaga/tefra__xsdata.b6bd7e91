@@ -55,12 +55,6 @@ class LxmlEventWriter(XmlWriter):
         if self.config.indent:
             etree.indent(self.handler.etree, self.config.indent)
 
-        xml = etree.tostring(
-            self.handler.etree,
-            encoding=self.config.encoding,
-            xml_declaration=False,
-        ).decode(self.config.encoding)
-
         self.output.write(xml)
 
         if self.config.indent:
