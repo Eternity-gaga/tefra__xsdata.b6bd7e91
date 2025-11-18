@@ -142,25 +142,14 @@ class DateTimeParser:
         self.vidx = 0
         self.fidx = 0
 
-    def parse(self) -> Iterator[Optional[int]]:
+    def parse(self) ->Iterator[Optional[int]]:
         """Yield the parsed datetime string arguments."""
-        try:
-            while self.fidx < self.flen:
-                char = self.next_format_char()
-
-                if char != "%":
-                    self.skip(char)
-                else:
-                    var = self.next_format_char()
-                    yield from self.parse_var(var)
-
-            if self.vidx != self.vlen:
-                raise ValueError
-
-        except Exception:
-            raise ValueError(
-                f"String '{self.value}' does not match format '{self.format}'"
-            )
+        while self.fidx < self.flen and self.has_more():
+            char = self.next_format_char()
+            if char in {'Y', 'm', 'd', 'H', 'M', 'S', 'z'}:
+                yield from self.parse_var(char)
+            else:
+                self.skip(char)
 
     def next_format_char(self) -> str:
         """Return the next format character to evaluate."""
