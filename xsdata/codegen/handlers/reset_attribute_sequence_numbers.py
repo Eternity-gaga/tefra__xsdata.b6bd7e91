@@ -30,11 +30,6 @@ class ResetAttributeSequenceNumbers(RelativeHandlerInterface):
 
         if groups:
             next_sequence_number = self.find_next_sequence_number(target)
-            for attrs in groups.values():
-                for attr in attrs:
-                    attr.restrictions.sequence = next_sequence_number
-
-                next_sequence_number += 1
 
     def find_next_sequence_number(self, target: Class) -> int:
         """Calculate the next sequence number from the base classes.
