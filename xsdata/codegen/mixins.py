@@ -30,7 +30,7 @@ class ContainerInterface(abc.ABC):
         """Run the processor and filter steps."""
 
     @abc.abstractmethod
-    def find(self, qname: str, condition: Callable = return_true) -> Optional[Class]:
+    def find(self, qname: str, condition: Callable=return_true) ->Optional[Class]:
         """Find class that matches the given qualified name and condition callable.
 
         Classes are allowed to have the same qualified name, e.g. xsd:Element
@@ -44,6 +44,11 @@ class ContainerInterface(abc.ABC):
         Returns:
             A class instance or None if no match found.
         """
+        if qname in self.data:
+            for cls in self.data[qname]:
+                if condition(cls):
+                    return cls
+        return None
 
     @abc.abstractmethod
     def find_inner(self, source: Class, qname: str) -> Class:
