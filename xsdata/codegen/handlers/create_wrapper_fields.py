@@ -18,8 +18,6 @@ class CreateWrapperFields(RelativeHandlerInterface):
         Args:
             target: The target class instance
         """
-        if not self.container.config.output.wrapper_fields:
-            return
 
         wrapped = False
         wrapped_inner = False
