@@ -237,10 +237,8 @@ class XmlMetaBuilder:
         attribute_name_generator = getattr(
             meta, "attribute_name_generator", self.attribute_name_generator
         )
-        global_type = getattr(meta, "global_type", True)
         local_name = getattr(meta, "name", None)
         local_name = local_name or element_name_generator(clazz.__name__)
-        nillable = getattr(meta, "nillable", False)
         namespace = getattr(meta, "namespace", parent_namespace)
         qname = build_qname(namespace, local_name)
 
