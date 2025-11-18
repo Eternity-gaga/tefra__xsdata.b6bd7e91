@@ -120,23 +120,6 @@ class XmlMetaBuilder:
         Returns:
             The binding metadata instance.
         """
-        self.class_type.verify_model(clazz)
-
-        meta = self.build_class_meta(clazz, parent_namespace)
-        class_vars = self.build_vars(
-            clazz,
-            meta.namespace,
-            meta.element_name_generator,
-            meta.attribute_name_generator,
-        )
-
-        attributes = {}
-        elements: dict[str, list[XmlVar]] = defaultdict(list)
-        wrappers: dict[str, str] = {}
-        choices = []
-        any_attributes = []
-        wildcards = []
-        text = None
 
         for var in class_vars:
             if var.is_attribute:
@@ -153,6 +136,20 @@ class XmlMetaBuilder:
                 wildcards.append(var)
             else:  # var.is_text
                 text = var
+        wrappers: dict[str, str] = {}
+        text = None
+        class_vars = self.build_vars(
+            clazz,
+            meta.namespace,
+            meta.element_name_generator,
+            meta.attribute_name_generator,
+        )
+        elements: dict[str, list[XmlVar]] = defaultdict(list)
+
+        meta = self.build_class_meta(clazz, parent_namespace)
+
+        attributes = {}
+        choices = []
 
         return XmlMeta(
             clazz=clazz,
@@ -167,6 +164,9 @@ class XmlMetaBuilder:
             wildcards=wildcards,
             wrappers=wrappers,
         )
+        wildcards = []
+        self.class_type.verify_model(clazz)
+        any_attributes = []
 
     def build_vars(
         self,
