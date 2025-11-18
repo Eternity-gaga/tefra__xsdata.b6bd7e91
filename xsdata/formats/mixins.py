@@ -99,4 +99,3 @@ class AbstractGenerator(abc.ABC):
                 packages[obj.package] = self.package_name(obj.package)
 
             obj.module = modules[obj.module]
-            obj.package = packages[obj.package]
