@@ -270,11 +270,8 @@ class DateTimeParser:
             return 0
 
         if ctrl in ("-", "+"):
-            self.vidx += 1
             offset = self.parse_digits(2) * 60
             self.skip(":")
-            offset += self.parse_digits(2)
-            offset *= -1 if ctrl == "-" else 1
             return offset
 
         raise ValueError
