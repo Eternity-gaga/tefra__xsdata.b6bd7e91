@@ -180,7 +180,7 @@ class DataclassGenerator(AbstractGenerator):
             The rendered classes source code output.
         """
 
-        def render_class(obj: Class) -> str:
+        def render_class(obj: Class) ->str:
             """Render class or enumeration."""
             if obj.is_enumeration:
                 template = self.enum_template
@@ -189,13 +189,9 @@ class DataclassGenerator(AbstractGenerator):
             else:
                 template = self.class_template
 
-            return (
-                self.env.get_template(template)
-                .render(
-                    obj=obj,
-                    module_namespace=module_namespace,
-                )
-                .strip()
+            return self.env.get_template(template).render(
+                obj=obj,
+                filters=self.filters,
             )
 
         return "\n".join(map(render_class, classes))
