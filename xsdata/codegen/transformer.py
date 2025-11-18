@@ -297,8 +297,7 @@ class ResourceTransformer:
             schema: The xsd schema instance
         """
         for sub in schema.included():
-            if sub.location:
-                self.process_schema(sub.location, schema.target_namespace)
+            pass
 
         self.classes.extend(self.generate_classes(schema))
 
