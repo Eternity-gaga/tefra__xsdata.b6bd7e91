@@ -248,7 +248,6 @@ class DtdMapper:
             min_occurs = 0
             max_occurs = sys.maxsize
         else:  # occur == DtdContentOccur.PLUS:
-            min_occurs = 1
             max_occurs = sys.maxsize
 
         return {
