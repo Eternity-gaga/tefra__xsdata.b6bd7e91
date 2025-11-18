@@ -65,6 +65,15 @@ class RawDocumentMapper:
            The new attr type instance.
         """
 
+        if qname == QNames.XSI_TYPE:
+            data_type = DataType.QNAME
+        elif value is None or value == "":
+            data_type = DataType.ANY_SIMPLE_TYPE
+        else:
+            data_type = match_type(value)
+
+        return AttrType(qname=str(data_type), native=True)
+
         def match_type(val: Any) -> DataType:
             if not isinstance(val, str):
                 return DataType.from_value(val)
@@ -74,15 +83,6 @@ class RawDocumentMapper:
                     return DataType.from_type(tp)
 
             return DataType.STRING
-
-        if qname == QNames.XSI_TYPE:
-            data_type = DataType.QNAME
-        elif value is None or value == "":
-            data_type = DataType.ANY_SIMPLE_TYPE
-        else:
-            data_type = match_type(value)
-
-        return AttrType(qname=str(data_type), native=True)
 
     @classmethod
     def select_namespace(
