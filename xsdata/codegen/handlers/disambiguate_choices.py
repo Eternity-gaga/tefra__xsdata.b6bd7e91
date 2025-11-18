@@ -41,28 +41,6 @@ class DisambiguateChoices(RelativeHandlerInterface):
             if attr.choices:
                 self.process_compound_field(target, attr)
 
-    def process_compound_field(self, target: Class, attr: Attr) -> None:
-        """Process a compound field.
-
-        A compound field can be created by a mixed wildcard with
-        explicit children, or because we enabled the configuration
-        to group repeatable choices.
-
-        Steps:
-            1. Merge choices derived from xs:any elements
-            2. Find ambiguous choices and create intermediate classes
-            3. Reset the attr types if it's not a mixed wildcard.
-
-
-        Args:
-            target: The target class instance
-            attr: An attr instance that contains choices
-        """
-        self.merge_wildcard_choices(attr)
-
-        for choice in self.find_ambiguous_choices(attr):
-            self.disambiguate_choice(target, choice)
-
     @classmethod
     def merge_wildcard_choices(cls, attr: Attr):
         """Merge choices derived from xs:any elements.
@@ -104,35 +82,6 @@ class DisambiguateChoices(RelativeHandlerInterface):
                     ),
                 )
             )
-
-    @classmethod
-    def find_ambiguous_choices(cls, attr: Attr) -> Iterator[Attr]:
-        """Find choices with the same types.
-
-        Args:
-            attr: The attr instance with the choices.
-
-        Yields:
-            An iterator of the ambiguous choices, except wildcards.
-        """
-        groups = defaultdict(list)
-        for index, choice in enumerate(attr.choices):
-            for tp in choice.types:
-                dt = tp.datatype
-                if dt:
-                    groups[dt.type.__name__].append(index)
-                else:
-                    groups[tp.qname].append(index)
-
-        ambiguous = set()
-        for indexes in groups.values():
-            if len(indexes) > 1:
-                ambiguous.update(indexes)
-
-        for index in ambiguous:
-            choice = attr.choices[index]
-            if not choice.is_wildcard:
-                yield choice
 
     def disambiguate_choice(self, target: Class, choice: Attr) -> None:
         """Create intermediate class for the given choice.
