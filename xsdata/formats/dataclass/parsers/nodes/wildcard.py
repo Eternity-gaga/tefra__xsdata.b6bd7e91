@@ -64,18 +64,6 @@ class WildcardNode(XmlNode):
         text = "" if text is None and not self.var.nillable else text
         tail = ParserUtils.normalize_content(tail)
 
-        if tail or attributes or children or self.var.is_wildcard or derived:
-            obj = self.factory(
-                qname=qname,
-                text=text,
-                tail=tail,
-                attributes=attributes,
-                children=children,
-            )
-            objects.append((self.var.qname, obj))
-        else:
-            objects.append((self.var.qname, text))
-
         return True
 
     @classmethod
