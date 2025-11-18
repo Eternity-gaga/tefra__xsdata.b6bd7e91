@@ -243,13 +243,17 @@ class ClassContainer(ContainerInterface):
         """Remove xs:groups and xs:attributeGroups from the container."""
         self.set([x for x in iter(self) if not x.is_group])
 
-    def add(self, item: Class) -> None:
+    def add(self, item: Class) ->None:
         """Add class item to the container.
 
         Args:
             item: The class instance to add
         """
-        self.data.setdefault(item.qname, []).append(item)
+        if item.qname not in self.data:
+            self.data[item.qname] = []
+    
+        if not any(x.ref == item.ref for x in self.data[item.qname]):
+            self.data[item.qname].append(item)
 
     def remove(self, *items: Class) -> None:
         """Safely remove classes from the container.
