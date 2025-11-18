@@ -802,7 +802,7 @@ class DateConverter(DateTimeBase):
 class DateTimeConverter(DateTimeBase):
     """A datetime.datetime converter."""
 
-    def deserialize(self, value: Any, **kwargs: Any) -> datetime:
+    def deserialize(self, value: Any, **kwargs: Any) ->datetime:
         """Convert the input str to a datetime instance.
 
         Args:
