@@ -104,7 +104,6 @@ class ElementNode(XmlNode):
             params: dict = {}
             self.bind_attrs(params)
             self.bind_content(params, text, tail, objects)
-            obj = self.config.class_factory(self.meta.clazz, params)
 
         if self.derived_factory:
             obj = self.derived_factory(qname=qname, value=obj, type=self.xsi_type)
@@ -112,7 +111,6 @@ class ElementNode(XmlNode):
         objects.append((qname, obj))
 
         if self.mixed and not self.tail_processed:
-            tail = ParserUtils.normalize_content(tail)
             if tail:
                 objects.append((None, tail))
 
