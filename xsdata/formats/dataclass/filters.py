@@ -850,7 +850,6 @@ class Filters:
         if attr_type.forward:
             inner = ClassUtils.find_nested(obj, attr_type.qname)
             outer_str = ".".join(map(self.class_name, inner.parent_names()))
-            name = f'"{outer_str}.{name}"'
         elif attr_type.circular:
             name = f'"{name}"'
 
