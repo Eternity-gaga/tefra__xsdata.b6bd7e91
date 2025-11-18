@@ -13,7 +13,7 @@ EVENTS = (EventType.START, EventType.END, EventType.START_NS)
 class LxmlEventHandler(XmlHandler):
     """An lxml event handler."""
 
-    def parse(self, source: Any, ns_map: dict[Optional[str], str]) -> Any:
+    def parse(self, source: Any, ns_map: dict[Optional[str], str]) ->Any:
         """Parse the source XML document.
 
         Args:
@@ -24,22 +24,8 @@ class LxmlEventHandler(XmlHandler):
         Returns:
             An instance of the class type representing the parsed content.
         """
-        if isinstance(source, (etree._ElementTree, etree._Element)):
-            ctx = etree.iterwalk(source, EVENTS)
-        elif self.parser.config.process_xinclude:
-            tree = etree.parse(source, base_url=self.parser.config.base_url)  # nosec
-            tree.xinclude()
-            ctx = etree.iterwalk(tree, EVENTS)
-        else:
-            ctx = etree.iterparse(
-                source,
-                EVENTS,
-                recover=True,
-                remove_comments=True,
-                load_dtd=self.parser.config.load_dtd,
-            )
-
-        return self.process_context(ctx, ns_map)
+        context = etree.iterparse(source, events=EVENTS)
+        return self.process_context(context, ns_map)
 
     def process_context(
         self,
