@@ -239,9 +239,15 @@ class ClassContainer(ContainerInterface):
         with stopwatch(FilterClasses.__name__):
             FilterClasses(self).run()
 
-    def remove_groups(self) -> None:
+    def remove_groups(self) ->None:
         """Remove xs:groups and xs:attributeGroups from the container."""
-        self.set([x for x in iter(self) if not x.is_group])
+        groups = []
+        for cls in self:
+            if cls.tag in ("group", "attributeGroup"):
+                groups.append(cls)
+    
+        if groups:
+            self.remove(*groups)
 
     def add(self, item: Class) -> None:
         """Add class item to the container.
