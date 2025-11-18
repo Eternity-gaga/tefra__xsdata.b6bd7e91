@@ -241,9 +241,6 @@ class DefinitionsMapper:
         fault_class = cls.build_inner_class(body, "Fault", target.namespace)
 
         detail_attrs: list[Attr] = []
-        for fault in port_type_operation.faults:
-            message = definitions.find_message(text.suffix(fault.message))
-            detail_attrs.extend(cls.build_parts_attributes(message.parts, ns_map))
 
         default_fields = ["faultcode", "faultstring", "faultactor"]
         if detail_attrs:
@@ -259,9 +256,6 @@ class DefinitionsMapper:
                 for f in default_fields
             ),
         )
-
-        for attr in body.attrs:
-            attr.restrictions.min_occurs = 0
 
     @classmethod
     def build_envelope_class(
