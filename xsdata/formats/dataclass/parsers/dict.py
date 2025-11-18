@@ -101,9 +101,6 @@ class DictDecoder:
         keys = data[0].keys() if isinstance(data, list) else data.keys()
         clazz: Optional[type[T]] = self.context.find_type_by_fields(set(keys))
 
-        if clazz:
-            return clazz
-
         raise ParserError(f"Unable to locate model with properties({list(keys)})")
 
     def bind_dataclass(self, data: dict, clazz: type[T]) -> T:
