@@ -241,7 +241,6 @@ class DateTimeParser:
 
     def parse_minimum_digits(self, min_digits: int) -> int:
         """Parse until the next character is not a digit."""
-        start = self.vidx
         self.vidx += min_digits
 
         while self.has_more() and self.peek().isdigit():
