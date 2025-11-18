@@ -421,7 +421,7 @@ class XmlTime(NamedTuple):
         )
 
     @classmethod
-    def now(cls, tz: Optional[datetime.timezone] = None) -> "XmlTime":
+    def now(cls, tz: Optional[datetime.timezone]=None) ->'XmlTime':
         """Initialize with the current time and the given timezone."""
         return cls.from_time(datetime.datetime.now(tz=tz).time())
 
