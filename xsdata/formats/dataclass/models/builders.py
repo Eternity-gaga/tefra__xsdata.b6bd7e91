@@ -477,43 +477,6 @@ class XmlVarBuilder:
         """
         existing_types: set[type] = set()
 
-        for choice in choices:
-            default_value = self.class_type.default_choice_value(choice)
-
-            metadata = choice.copy()
-            metadata["name"] = choice.get("name", "any")
-            type_hint = metadata["type"]
-
-            if choice.get("wildcard"):
-                metadata["type"] = XmlType.WILDCARD
-            else:
-                metadata["type"] = XmlType.ELEMENT
-
-            var = self.build(
-                model,
-                name,
-                type_hint,
-                metadata,
-                True,
-                parent_namespace,
-                default_value,
-                globalns,
-                factory,
-            )
-
-            # It's impossible for choice elements to be ignorable, read above!
-            assert var is not None
-
-            if any(True for tp in var.types if tp in existing_types):
-                raise XmlContextError(
-                    f"Error on {model.__qualname__}::{name}: "
-                    f"Compound field contains ambiguous types"
-                )
-
-            existing_types.update(var.types)
-
-            yield var
-
     def build_local_name(self, xml_type: str, name: str) -> str:
         """Transform the name for serialization by the target xml type.
 
