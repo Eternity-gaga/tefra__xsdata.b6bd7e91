@@ -13,16 +13,8 @@ class CreateWrapperFields(RelativeHandlerInterface):
     """
 
     def process(self, target: Class) -> None:
-        """Process the given class attrs and choices.
-
-        Args:
-            target: The target class instance
-        """
         if not self.container.config.output.wrapper_fields:
             return
-
-        wrapped = False
-        wrapped_inner = False
         for attr in target.attrs:
             if not self.validate_attr(attr):
                 continue
@@ -34,6 +26,14 @@ class CreateWrapperFields(RelativeHandlerInterface):
             self.wrap_field(source, attr, inner)
             wrapped = True
             wrapped_inner = wrapped_inner or inner
+        """Process the given class attrs and choices.
+
+        Args:
+            target: The target class instance
+        """
+
+        wrapped = False
+        wrapped_inner = False
 
         if wrapped:
             ClassUtils.rename_duplicate_attributes(target)
