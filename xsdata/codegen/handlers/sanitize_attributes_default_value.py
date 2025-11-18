@@ -32,32 +32,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
             for choice in attr.choices:
                 self.process_attribute(target, choice)
 
-    def process_attribute(self, target: Class, attr: Attr) -> None:
-        """Process entrypoint for attrs.
-
-        Cases:
-            - Reset min_occurs
-            - Reset default value
-            - Validate default value against types
-            - Set empty string as default value for string text nodes.
-
-        Args:
-            target: The target class instance
-            attr: The attr instance
-        """
-        if self.should_reset_required(attr):
-            attr.restrictions.min_occurs = 0
-
-        if self.should_reset_default(attr):
-            attr.fixed = False
-            attr.default = None
-
-        if attr.default is not None:
-            self.process_types(target, attr)
-        elif attr.xml_type is None and str in attr.native_types:
-            # String text nodes get an empty string as default!
-            attr.default = ""
-
     def process_types(self, target: Class, attr: Attr) -> None:
         """Reset attr types if default value doesn't pass validation.
 
@@ -247,35 +221,3 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
             and object in attr.native_types
             and not attr.is_list
         )
-
-    @classmethod
-    def should_reset_default(cls, attr: Attr) -> bool:
-        """Return whether the default value needs to be reset.
-
-        Cases:
-            - Attr is xsi:type (ignorable)
-            - Attr has max_occurs > 1
-            - Attr is not derived from xs:attribute and has min_occurs=0
-
-        Args:
-            attr: The attr instance
-
-        Returns:
-            The bool result.
-        """
-        return attr.default is not None and (
-            attr.is_xsi_type
-            or attr.is_list
-            or (not attr.is_attribute and attr.is_optional)
-        )
-
-    @classmethod
-    def reset_attribute_types(cls, attr: Attr):
-        """Reset the attribute type to string.
-
-        Args:
-            attr: The attr instance
-        """
-        attr.types.clear()
-        attr.types.append(AttrType(qname=str(DataType.STRING), native=True))
-        attr.restrictions.format = None
