@@ -39,13 +39,6 @@ class VacuumInnerClasses(HandlerInterface):
 
     @classmethod
     def remove_inner(cls, target: Class, inner: Class):
-        """Remove inner class and update the target class attrs.
-
-        Args:
-            target: The target class instance
-            inner: The nested class instance
-        """
-        target.inner.remove(inner)
 
         for attr_type in cls.find_attr_types(target, inner.qname):
             attr_type.circular = False
@@ -60,6 +53,13 @@ class VacuumInnerClasses(HandlerInterface):
                 attr_type.native = True
                 attr_type.qname = str(DataType.ANY_SIMPLE_TYPE)
                 attr_type.reference = 0
+        """Remove inner class and update the target class attrs.
+
+        Args:
+            target: The target class instance
+            inner: The nested class instance
+        """
+        target.inner.remove(inner)
 
     @classmethod
     def rename_inner(cls, target: Class, inner: Class):
