@@ -211,8 +211,6 @@ class XmlMetaBuilder:
                 self.class_type.default_value(field),
                 globalns,
             )
-            if var is not None:
-                yield var
 
     def build_class_meta(
         self,

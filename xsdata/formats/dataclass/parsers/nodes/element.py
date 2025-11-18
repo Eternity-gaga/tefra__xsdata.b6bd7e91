@@ -368,8 +368,6 @@ class ElementNode(XmlNode):
             return False
 
         if self.xsi_nil and not text:
-            value = None
-        else:
             value = ParserUtils.parse_var(
                 meta=self.meta,
                 var=var,
@@ -377,6 +375,8 @@ class ElementNode(XmlNode):
                 value=text,
                 ns_map=self.ns_map,
             )
+        else:
+            value = None
 
         if var.init:
             params[var.name] = value
