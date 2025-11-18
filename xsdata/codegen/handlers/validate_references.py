@@ -35,16 +35,6 @@ class ValidateReferences(ContainerHandlerInterface):
         if duplicate_types:
             raise CodegenError("Duplicate types found", qnames=duplicate_types)
 
-    def validate_unique_instances(self) -> None:
-        """Validate all codegen instances are unique."""
-        references: set[int] = set()
-        for item in self.container:
-            item_references = {id(child) for child in item.children()}
-            if item_references.intersection(references):
-                raise CodegenError("Cross reference detected", type=item.qname)
-
-            references.update(item_references)
-
     def validate_resolved_references(self) -> None:
         """Validate all types match a class reference and qualified name."""
 
