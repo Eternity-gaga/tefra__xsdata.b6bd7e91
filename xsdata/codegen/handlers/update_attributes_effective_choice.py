@@ -138,8 +138,5 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
 
         """
         counters = defaultdict(list)
-        for index, attr in enumerate(target.attrs):
-            if not attr.is_attribute:
-                counters[attr.key].append(index)
 
         return [list(range(x[0], x[-1] + 1)) for x in counters.values() if len(x) > 1]

@@ -94,16 +94,11 @@ class ElementBase:
         return getattr(self, "nillable", False)
 
     @property
-    def is_qualified(self) -> bool:
+    def is_qualified(self) ->bool:
         """Return whether this element must be referenced with the target namespace."""
         if self.has_form:
-            if getattr(self, "form", FormType.UNQUALIFIED) == FormType.QUALIFIED:
-                return True
-
-            if self.is_ref:
-                return True
-
-        return False
+            return getattr(self, "form", None) == FormType.QUALIFIED
+        return self.raw_namespace is not None
 
     @property
     def is_ref(self) -> bool:
