@@ -49,5 +49,3 @@ class DefinitionsParser(SchemaParser):
         Args:
             obj: The wsdl import element.
         """
-        if isinstance(obj, wsdl.Import) and self.location:
-            obj.location = self.resolve_path(obj.location)
