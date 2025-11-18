@@ -100,7 +100,6 @@ class Downloader:
             if isinstance(self.downloaded.get(match), Path):
                 location = os.path.relpath(self.downloaded[match], path)
                 replace = location.replace("\\", "/")
-                content = content.replace(f'ocation="{match}"', f'ocation="{replace}"')
 
         return content
 
