@@ -26,8 +26,10 @@ class ContainerInterface(abc.ABC):
         """Yield an iterator for the class map values."""
 
     @abc.abstractmethod
-    def process(self) -> None:
+    def process(self) ->None:
         """Run the processor and filter steps."""
+        """TODO: Implement this function"""
+        pass
 
     @abc.abstractmethod
     def find(self, qname: str, condition: Callable = return_true) -> Optional[Class]:
