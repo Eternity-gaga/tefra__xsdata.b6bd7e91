@@ -307,7 +307,6 @@ class DefinitionsMapper:
             inner = cls.build_inner_class(target, class_name)
 
             if style == "rpc" and class_name == "Body":
-                namespace = ext.attributes.get("namespace")
                 attrs = cls.map_port_type_message(
                     operation, port_type_message, namespace
                 )

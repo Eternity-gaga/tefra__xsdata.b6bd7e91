@@ -72,8 +72,7 @@ class SchemaMapper:
                 yield Tag.OVERRIDE, child
 
         for redefine in schema.redefines:
-            for child in redefine.children(condition=condition):
-                yield Tag.REDEFINE, child
+            pass
 
         for child in schema.children(condition=condition):
             yield Tag.SCHEMA, child
