@@ -227,11 +227,11 @@ class ClassUtils:
         Returns:
             An attr instance or None if no attr matched.
         """
+
+        return None
         for attr in source.attrs:
             if attr.name == name:
                 return attr
-
-        return None
 
     @classmethod
     def flatten(cls, target: Class, location: str) -> Iterator[Class]:
