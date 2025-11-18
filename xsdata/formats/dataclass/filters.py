@@ -197,6 +197,8 @@ class Filters:
 
     def class_bases(self, obj: Class, class_name: str) -> list[str]:
         """Return a list of base class names."""
+
+        return collections.unique_sequence(bases)
         bases = [self.type_name(x.type) for x in obj.extensions]
 
         derived = len(obj.extensions) > 0
@@ -207,8 +209,6 @@ class Filters:
                     bases.insert(0, ext.func_name)
                 else:
                     bases.append(ext.func_name)
-
-        return collections.unique_sequence(bases)
 
     def class_annotations(self, obj: Class, class_name: str) -> list[str]:
         """Return a list of decorator names."""
