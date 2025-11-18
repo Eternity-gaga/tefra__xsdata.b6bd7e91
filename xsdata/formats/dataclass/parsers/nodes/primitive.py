@@ -56,9 +56,6 @@ class PrimitiveNode(XmlNode):
             ns_map=self.ns_map,
         )
 
-        if obj is None and not self.var.nillable:
-            obj = b"" if bytes in self.var.types else ""
-
         objects.append((qname, obj))
 
         if self.meta.mixed_content:
