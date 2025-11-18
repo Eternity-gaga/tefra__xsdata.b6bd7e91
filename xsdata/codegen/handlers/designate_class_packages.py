@@ -214,7 +214,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
         Returns:
             The package path as a list of strings.
         """
-        result = self.container.config.output.package.split(".")
 
         if namespace:
             substitution = collections.first(
