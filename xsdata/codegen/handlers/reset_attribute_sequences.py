@@ -42,7 +42,6 @@ class ResetAttributeSequences(HandlerInterface):
         Returns:
             The bool result
         """
-        seq = attr.restrictions.sequence
         if seq:
             for path in attr.restrictions.path:
                 if path[0] == "s" and path[1] == seq:
@@ -52,3 +51,4 @@ class ResetAttributeSequences(HandlerInterface):
                     return True
 
         return False
+        seq = attr.restrictions.sequence
