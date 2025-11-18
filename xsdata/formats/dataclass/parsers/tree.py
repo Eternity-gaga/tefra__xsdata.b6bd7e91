@@ -12,18 +12,10 @@ from xsdata.utils import namespaces
 @dataclass
 class TreeParser(NodeParser):
     """Bind xml nodes to a tree of AnyElement objects."""
-
     handler: type[XmlHandler] = field(default=default_handler())
 
-    def start(
-        self,
-        clazz: Optional[type],
-        queue: list[XmlNode],
-        objects: list[Parsed],
-        qname: str,
-        attrs: dict,
-        ns_map: dict,
-    ) -> None:
+    def start(self, clazz: Optional[type], queue: list[XmlNode], objects:
+        list[Parsed], qname: str, attrs: dict, ns_map: dict) ->None:
         """Build and queue the XmlNode for the starting element.
 
         Args:
@@ -34,41 +26,11 @@ class TreeParser(NodeParser):
             attrs: The element attributes
             ns_map: The element namespace prefix-URI map
         """
-        try:
-            item = queue[-1]
-            child = item.child(qname, attrs, ns_map, len(objects))
-        except IndexError:
-            namespace, name = namespaces.split_qname(qname)
-            var = XmlVar(
-                name=name,
-                local_name=name,
-                wrapper=None,
-                xml_type=XmlType.WILDCARD,
-                index=0,
-                types=(object,),
-                clazz=None,
-                init=True,
-                mixed=False,
-                factory=None,
-                tokens_factory=None,
-                format=None,
-                derived=False,
-                any_type=False,
-                process_contents="strict",
-                required=False,
-                nillable=False,
-                sequence=None,
-                default=None,
-                namespaces=(namespace,),
-                elements={},
-                wildcards=(),
-            )
-
-            child = WildcardNode(
-                var=var,
-                attrs=attrs,
-                ns_map=ns_map,
-                position=0,
-                factory=self.context.class_type.any_element,
-            )
-        queue.append(child)
+        node = WildcardNode(
+            qname=qname,
+            attrs=attrs,
+            ns_map=ns_map,
+            handler=self.handler,
+            position=len(objects),
+        )
+        queue.append(node)
