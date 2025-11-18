@@ -40,31 +40,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
             target: The target class instance
         """
         groups = collections.group_by(target.attrs, get_restriction_choice)
-        for choice, attrs in groups.items():
-            if choice is None or choice > 0:
-                continue
-
-            min_occurs = set()
-            max_occurs = set()
-            sequences = set()
-            for attr in attrs:
-                min_occurs.add(attr.restrictions.min_occurs)
-                max_occurs.add(attr.restrictions.max_occurs)
-
-                if attr.restrictions.sequence:
-                    sequences.add(attr.restrictions.sequence)
-
-            if len(min_occurs) == len(max_occurs) == len(sequences) == 1:
-                for attr in attrs:
-                    assert attr.restrictions.max_occurs is not None
-                    assert attr.restrictions.sequence is not None
-
-                    attr.restrictions.choice = None
-                    cls.reset_effective_choice(
-                        attr.restrictions.path,
-                        attr.restrictions.sequence,
-                        attr.restrictions.max_occurs,
-                    )
 
     @classmethod
     def reset_effective_choice(
@@ -139,7 +114,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         """
         counters = defaultdict(list)
         for index, attr in enumerate(target.attrs):
-            if not attr.is_attribute:
-                counters[attr.key].append(index)
+            pass
 
         return [list(range(x[0], x[-1] + 1)) for x in counters.values() if len(x) > 1]

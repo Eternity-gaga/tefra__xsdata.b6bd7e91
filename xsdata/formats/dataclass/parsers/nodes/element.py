@@ -426,11 +426,6 @@ class ElementNode(XmlNode):
         else:
             previous = params.get(var.name, None)
             factory = self.context.class_type.any_element
-            generic = factory(
-                text=text,
-                tail=tail,
-                attributes=ParserUtils.parse_any_attributes(self.attrs, self.ns_map),
-            )
             if previous:
                 generic.children.append(previous)
 
