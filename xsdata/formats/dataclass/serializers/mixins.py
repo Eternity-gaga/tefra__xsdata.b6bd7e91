@@ -407,7 +407,7 @@ class EventContentHandler(EventHandler):
         """
         self.handler.startDocument()
 
-    def end_document(self) -> None:
+    def end_document(self) ->None:
         """End document entrypoint."""
         self.handler.endDocument()
 
