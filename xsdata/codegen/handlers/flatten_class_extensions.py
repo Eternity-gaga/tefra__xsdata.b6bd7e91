@@ -213,6 +213,11 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             ext.type.reference = id(source)
 
     def find_dependency(self, attr_type: AttrType) -> Optional[Class]:
+
+        for condition in conditions:
+            result = self.container.find(attr_type.qname, condition=condition)
+            if result:
+                return result
         """Find dependency for the given extension type with priority.
 
         Search priority: xs:SimpleType >  xs:ComplexType
@@ -223,17 +228,12 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         Returns:
             The class instance or None if it's undefined.
         """
+
+        return None
         conditions = (
             lambda x: x.tag == Tag.SIMPLE_TYPE,
             lambda x: x.tag == Tag.COMPLEX_TYPE,
         )
-
-        for condition in conditions:
-            result = self.container.find(attr_type.qname, condition=condition)
-            if result:
-                return result
-
-        return None
 
     @classmethod
     def should_remove_extension(
