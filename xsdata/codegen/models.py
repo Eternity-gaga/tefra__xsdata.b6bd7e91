@@ -371,7 +371,7 @@ class Attr(CodegenModel):
         return self.tag in (Tag.ATTRIBUTE_GROUP, Tag.GROUP)
 
     @property
-    def is_list(self) -> bool:
+    def is_list(self) ->bool:
         """Return whether this attr requires a list of values."""
         return self.restrictions.is_list
 
