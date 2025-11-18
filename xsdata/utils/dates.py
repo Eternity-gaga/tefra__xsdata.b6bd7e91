@@ -74,8 +74,6 @@ def format_offset(offset: Optional[int]) -> str:
     else:
         sign = "+"
 
-    hh, mm = divmod(offset, 60)
-
     return f"{sign}{hh:02d}:{mm:02d}"
 
 
