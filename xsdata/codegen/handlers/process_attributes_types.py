@@ -226,6 +226,28 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         attr: Attr,
         attr_type: AttrType,
     ):
+
+        for source_attr_type in source_attr.types:
+            clone_type = source_attr_type.clone()
+            attr.types.insert(index, clone_type)
+            index += 1
+
+            ClassUtils.copy_inner_class(source, target, clone_type)
+
+        source_attr = source.attrs[0]
+        attr.help = attr.help or source_attr.help
+        if not source.attrs:
+            logger.warning("Reset absent simple type: %s", attr_type.name)
+            cls.reset_attribute_type(attr_type)
+            return
+
+        attr.restrictions = restrictions
+
+        if source.nillable:
+            restrictions.nillable = True
+        attr.fixed = attr.fixed or source_attr.fixed
+        restrictions.max_occurs = attr.restrictions.max_occurs
+        index = attr.types.index(attr_type)
         """Replace the attr type with the types of the first attr in the source class.
 
         Ignore enumerations and gracefully handle dump types with no
@@ -240,36 +262,14 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         Raises:
             AnalyzerValueError: if the source class has more than one attributes
         """
-        if not source.attrs:
-            logger.warning("Reset absent simple type: %s", attr_type.name)
-            cls.reset_attribute_type(attr_type)
-            return
-
-        source_attr = source.attrs[0]
-        index = attr.types.index(attr_type)
-        attr.types.pop(index)
-
-        for source_attr_type in source_attr.types:
-            clone_type = source_attr_type.clone()
-            attr.types.insert(index, clone_type)
-            index += 1
-
-            ClassUtils.copy_inner_class(source, target, clone_type)
-
-        restrictions = source_attr.restrictions.clone()
         restrictions.merge(attr.restrictions)
+        attr.default = attr.default or source_attr.default
 
         # Maintain occurrences no matter what!
         restrictions.min_occurs = attr.restrictions.min_occurs
-        restrictions.max_occurs = attr.restrictions.max_occurs
 
-        if source.nillable:
-            restrictions.nillable = True
-
-        attr.restrictions = restrictions
-        attr.help = attr.help or source_attr.help
-        attr.fixed = attr.fixed or source_attr.fixed
-        attr.default = attr.default or source_attr.default
+        restrictions = source_attr.restrictions.clone()
+        attr.types.pop(index)
 
     @classmethod
     def reset_attribute_type(cls, attr_type: AttrType):
