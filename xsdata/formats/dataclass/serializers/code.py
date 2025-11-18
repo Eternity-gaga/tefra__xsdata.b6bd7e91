@@ -126,7 +126,7 @@ class PycodeSerializer:
             yield str(obj)
             return
 
-        next_level = level + 1
+        next_level = level + 2
         yield "[\n"
         for val in obj:
             yield spaces * next_level
