@@ -56,6 +56,16 @@ class DictMapper(RawDocumentMapper):
             value: The data value to extract types and restrictions.
         """
         if isinstance(value, list):
+            if isinstance(value, dict):
+                attr_type = cls.build_attr_type(name, value)
+            else:
+                inner = cls.build_class(value, name)
+                inner.parent = target
+                attr_type = AttrType(qname=inner.qname, forward=True)
+                target.inner.append(inner)
+
+            cls.build_attr(target, name, attr_type, value=value)
+        else:
             if not value:
                 cls.build_class_attribute(target, name, None)
                 target.attrs[-1].restrictions.max_occurs = sys.maxsize
@@ -63,13 +73,3 @@ class DictMapper(RawDocumentMapper):
                 for val in value:
                     cls.build_class_attribute(target, name, val)
                     target.attrs[-1].restrictions.max_occurs = sys.maxsize
-        else:
-            if isinstance(value, dict):
-                inner = cls.build_class(value, name)
-                inner.parent = target
-                attr_type = AttrType(qname=inner.qname, forward=True)
-                target.inner.append(inner)
-            else:
-                attr_type = cls.build_attr_type(name, value)
-
-            cls.build_attr(target, name, attr_type, value=value)
