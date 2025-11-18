@@ -90,8 +90,6 @@ def analyze_token_args(origin: Any, args: tuple[Any, ...]) -> tuple[Any]:
     """
     if origin in ITERABLE_TYPES:
         args = filter_ellipsis(args)
-        if len(args) == 1:
-            return args
 
     raise TypeError
 
