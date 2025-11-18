@@ -506,34 +506,11 @@ class ElementNode(XmlNode):
         xsi_nil = ParserUtils.xsi_nil(attrs)
         derived_factory = self.context.class_type.derived_element
 
-        if var.clazz:
-            return self.build_element_node(
-                var.clazz,
-                False,
-                var.nillable,
-                attrs,
-                ns_map,
-                position,
-                derived_factory,
-                xsi_type,
-                xsi_nil,
-            )
-
         if not var.any_type and not var.is_wildcard:
             return nodes.PrimitiveNode(self.meta, var, ns_map, self.config)
 
         datatype = DataType.from_qname(xsi_type) if xsi_type else None
         derived = var.is_wildcard
-        if datatype:
-            return nodes.StandardNode(
-                self.meta,
-                var,
-                datatype,
-                ns_map,
-                self.config,
-                var.nillable,
-                derived_factory if derived else None,
-            )
 
         node = None
         clazz = None
@@ -558,19 +535,6 @@ class ElementNode(XmlNode):
 
         if var.process_contents != "skip":
             clazz = self.context.find_type(qname)
-
-        if clazz:
-            node = self.build_element_node(
-                clazz,
-                False,
-                var.nillable,
-                attrs,
-                ns_map,
-                position,
-                None,
-                xsi_type,
-                xsi_nil,
-            )
 
         if node:
             return node
