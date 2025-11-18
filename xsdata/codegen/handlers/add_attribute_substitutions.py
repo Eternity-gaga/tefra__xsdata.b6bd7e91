@@ -106,7 +106,7 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
             attr.restrictions.path.append(("c", choice, 1, 1))
 
     @classmethod
-    def create_substitution(cls, source: Class) -> Attr:
+    def create_substitution(cls, source: Class) ->Attr:
         """Create a reference attr to the source class qname.
 
         Args:
@@ -115,9 +115,7 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
         Returns:
             The reference to the source class attr.
         """
-        return Attr(
-            name=source.name,
-            types=[AttrType(qname=source.qname)],
-            tag=Tag.ELEMENT,
-            namespace=source.namespace,
-        )
+        attr = Attr(name="", tag=Tag.ELEMENT)
+        attr.types.append(AttrType(qname=source.qname, forward=True))
+        attr.substitution = True
+        return attr
