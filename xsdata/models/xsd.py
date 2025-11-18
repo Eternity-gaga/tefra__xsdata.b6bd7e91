@@ -610,9 +610,9 @@ class MinExclusive(AnnotationBase):
 
 
 @dataclass
+@dataclass
 class MinInclusive(AnnotationBase):
     """XSD MinInclusive model representation."""
-
     value: str = attribute()
 
 
