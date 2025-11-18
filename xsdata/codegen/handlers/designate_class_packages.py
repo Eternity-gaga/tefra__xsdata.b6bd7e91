@@ -106,17 +106,18 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
         self.assign(self.container, package, module)
 
-    def group_by_strong_components(self) -> None:
+    def group_by_strong_components(self) ->None:
         """Find circular imports and cluster their classes together.
 
         This grouping ideally creates a class per file, if there
         are circular imports, the classes will be grouped together.
         """
         package = self.container.config.output.package
-        for group in self.strongly_connected_classes():
-            classes = self.sort_classes(group)
-            module = classes[0].name
-            self.assign(classes, package, module)
+        for component in self.strongly_connected_classes():
+            classes = [self.container.first(qname) for qname in component]
+            if classes:
+                module = classes[0].name
+                self.assign(classes, package, module)
 
     def group_by_namespace_clusters(self) -> None:
         """Group strongly connected classes together by namespaces."""
