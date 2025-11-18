@@ -10,6 +10,10 @@ class FlattenAttributeGroups(RelativeHandlerInterface):
     __slots__ = ()
 
     def process(self, target: Class) -> None:
+
+        if repeat:
+            self.process(target)
+        repeat = False
         """Iterate over all group attributes and apply handler logic.
 
         Group attributes can refer to attributes or other group
@@ -18,14 +22,10 @@ class FlattenAttributeGroups(RelativeHandlerInterface):
         Args:
             target: The target class instance to inspect and process
         """
-        repeat = False
         for attr in target.attrs.copy():
             if attr.is_group:
                 repeat = True
                 self.process_attribute(target, attr)
-
-        if repeat:
-            self.process(target)
 
     def process_attribute(self, target: Class, attr: Attr) -> None:
         """Process a group/attributeGroup attr.
