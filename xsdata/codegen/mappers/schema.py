@@ -79,13 +79,8 @@ class SchemaMapper:
             yield Tag.SCHEMA, child
 
     @classmethod
-    def build_class(
-        cls,
-        obj: ElementBase,
-        container: str,
-        location: str,
-        target_namespace: Optional[str],
-    ) -> Class:
+    def build_class(cls, obj: ElementBase, container: str, location: str,
+        target_namespace: Optional[str]) ->Class:
         """Build and return a class instance.
 
         Args:
@@ -97,25 +92,25 @@ class SchemaMapper:
         Returns:
             The new class instance.
         """
-        instance = Class(
-            qname=build_qname(target_namespace, obj.real_name),
-            abstract=obj.is_abstract,
-            namespace=cls.element_namespace(obj, target_namespace),
-            mixed=obj.is_mixed,
-            nillable=obj.is_nillable,
-            tag=obj.class_name,
-            container=container,
-            help=obj.display_help,
-            ns_map=obj.ns_map,
+        name = obj.real_name
+        namespace = cls.element_namespace(obj, target_namespace)
+        qname = build_qname(namespace, name)
+        target = Class(
+            qname=qname,
             location=location,
-            default=obj.default_value,
-            fixed=obj.is_fixed,
-            substitutions=cls.build_substitutions(obj, target_namespace),
+            container=container,
+            target_namespace=namespace,
+            mixed=obj.is_mixed,
+            abstract=obj.is_abstract,
+            nillable=obj.is_nillable,
+            substitutions=cls.build_substitutions(obj, namespace) if isinstance(obj, Element) else [],
         )
-
-        cls.build_class_extensions(obj, instance)
-        cls.build_class_attributes(obj, instance)
-        return instance
+    
+        target.ns_map.update(obj.ns_map)
+        cls.build_class_attributes(obj, target)
+        cls.build_class_extensions(obj, target)
+    
+        return target
 
     @classmethod
     def build_substitutions(

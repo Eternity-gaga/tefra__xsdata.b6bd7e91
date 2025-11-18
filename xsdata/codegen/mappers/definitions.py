@@ -143,14 +143,6 @@ class DefinitionsMapper:
         )
         for message_class in operation_messages:
             yield message_class
-            # Only Envelope classes need to be added in service input/output
-            if message_class.meta_name:
-                message_type = message_class.name.split("_")[-1]
-                attrs.append(
-                    cls.build_attr(
-                        message_type, message_class.qname, reference=id(message_class)
-                    )
-                )
 
         assert binding_operation.location is not None
 
@@ -300,23 +292,6 @@ class DefinitionsMapper:
             namespace=namespace,
         )
         message = port_type_message.message
-
-        for ext in binding_message.extended_elements:
-            assert ext.qname is not None
-            class_name = namespaces.local_name(ext.qname).title()
-            inner = cls.build_inner_class(target, class_name)
-
-            if style == "rpc" and class_name == "Body":
-                namespace = ext.attributes.get("namespace")
-                attrs = cls.map_port_type_message(
-                    operation, port_type_message, namespace
-                )
-            else:
-                attrs = cls.map_binding_message_parts(
-                    definitions, message, ext, inner.ns_map
-                )
-
-            inner.attrs.extend(attrs)
 
         return target
 

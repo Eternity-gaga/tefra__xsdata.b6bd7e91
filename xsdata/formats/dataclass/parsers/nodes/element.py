@@ -259,7 +259,7 @@ class ElementNode(XmlNode):
         return False
 
     @classmethod
-    def bind_var(cls, params: dict, var: XmlVar, value: Any) -> bool:
+    def bind_var(cls, params: dict, var: XmlVar, value: Any) ->bool:
         """Bind a child object to an element field.
 
         Args:
@@ -271,19 +271,18 @@ class ElementNode(XmlNode):
             Whether the parsed object can fit in one of class
             parameters or not.
         """
-        if var.init:
-            if var.list_element:
-                items = params.get(var.name)
-                if items is None:
-                    params[var.name] = PendingCollection([value], var.factory)
-                else:
-                    items.append(value)
-            elif var.name not in params:
-                params[var.name] = value
+        if var.list_element:
+            if var.name in params:
+                params[var.name].append(value)
             else:
-                return False
-
-        return True
+                params[var.name] = PendingCollection([value], var.factory)
+            return True
+    
+        if var.name not in params:
+            params[var.name] = value
+            return True
+    
+        return False
 
     def bind_wild_var(self, params: dict, var: XmlVar, qname: str, value: Any) -> bool:
         """Bind a child object to a wildcard field.

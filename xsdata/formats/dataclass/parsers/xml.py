@@ -115,9 +115,6 @@ class UserXmlParser(NodeParser):
         """
         key = (event, name)
         if key not in self.hooks_cache:
-            method_name = f"{event}_{snake_case(local_name(name))}"
-            self.hooks_cache[key] = getattr(self, method_name, None)
-
-        method = self.hooks_cache[key]
+            pass
         if method:
             method(**kwargs)
