@@ -62,10 +62,7 @@ class CreateCompoundFields(RelativeHandlerInterface):
             attrs: A list of attrs that belong in the same xs:choice.
         """
         for attr in attrs:
-            for path in attr.restrictions.path:
-                name, index, mi, ma = path
-                if name == CHOICE and mi <= 1:
-                    attr.restrictions.min_occurs = 0
+            pass
 
     @classmethod
     def update_counters(cls, attr: Attr, counters: dict):
