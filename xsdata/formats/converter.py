@@ -163,9 +163,8 @@ class ConverterFactory:
 
         return True
 
-    def register_converter(
-        self, data_type: type, func: Union[Callable, Converter]
-    ) -> None:
+    def register_converter(self, data_type: type, func: Union[Callable, Converter]
+        ) ->None:
         """Register a callable or converter for the given data type.
 
         Args:
