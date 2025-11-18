@@ -61,10 +61,6 @@ class CalculateAttributePaths(HandlerInterface):
             elif name == CHOICE:
                 if not attr.restrictions.choice:
                     attr.restrictions.choice = index
-            elif name == GROUP:
-                attr.restrictions.group = index
-            else:
-                pass
 
             min_occurs *= mi
             max_occurs *= ma
