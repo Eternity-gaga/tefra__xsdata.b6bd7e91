@@ -160,12 +160,8 @@ class LogHandler(logging.Handler):
         except Exception:  # pragma: no cover
             self.handleError(record)
 
-    def emit_warnings(self) -> None:
+    def emit_warnings(self) ->None:
         """Print all recorded warnings to click stdout."""
-        num = len(self.warnings)
-        if num:
-            click.echo(click.style(f"Warnings: {num}", bold=True))
-            for msg in self.warnings:
-                click.echo(msg, err=True)
-
-            self.warnings.clear()
+        for warning in self.warnings:
+            click.echo(warning, err=True)
+        self.warnings.clear()
