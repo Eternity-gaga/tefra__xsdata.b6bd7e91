@@ -42,6 +42,30 @@ class DictEncoder:
     context: XmlContext = field(default_factory=XmlContext)
     dict_factory: Callable = field(default=dict)
 
+    def next_value(self, obj: Any) -> Iterator[tuple[str, Any]]:
+        """Fetch the next value of a model instance to convert.
+
+        Args:
+            obj: The input model instance
+
+        Yields:
+            An iterator of field name and value tuples.
+        """
+        ignore_optionals = self.config.ignore_default_attributes
+        meta = self.context.build(obj.__class__, globalns=self.config.globalns)
+
+        for var in meta.get_all_vars():
+            value = getattr(obj, var.name)
+            if (
+                not var.is_attribute
+                or not ignore_optionals
+                or not var.is_optional(value)
+            ):
+                if var.wrapper:
+                    yield var.wrapper, self.encode(value, var)
+                else:
+                    yield var.local_name, self.encode(value, var)
+
     def encode(
         self,
         value: Any,
@@ -83,27 +107,3 @@ class DictEncoder:
             return self.encode(value.value, var, wrapped)
 
         return converter.serialize(value, format=var.format)
-
-    def next_value(self, obj: Any) -> Iterator[tuple[str, Any]]:
-        """Fetch the next value of a model instance to convert.
-
-        Args:
-            obj: The input model instance
-
-        Yields:
-            An iterator of field name and value tuples.
-        """
-        ignore_optionals = self.config.ignore_default_attributes
-        meta = self.context.build(obj.__class__, globalns=self.config.globalns)
-
-        for var in meta.get_all_vars():
-            value = getattr(obj, var.name)
-            if (
-                not var.is_attribute
-                or not ignore_optionals
-                or not var.is_optional(value)
-            ):
-                if var.wrapper:
-                    yield var.wrapper, self.encode(value, var)
-                else:
-                    yield var.local_name, self.encode(value, var)
