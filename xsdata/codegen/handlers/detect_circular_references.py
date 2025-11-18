@@ -24,20 +24,21 @@ class DetectCircularReferences(RelativeHandlerInterface):
         super().__init__(container)
         self.reference_types: dict[int, list[AttrType]] = {}
 
-    def process(self, target: Class) -> None:
+    def process(self, target: Class) ->None:
         """Go through all the attr types and find circular references.
 
         Args:
             target: The class to inspect and update
         """
-        if not self.reference_types:
-            self.build_reference_types()
-
-        for attr in target.attrs:
-            self.process_types(attr.types, target.ref)
-
-            for choice in attr.choices:
-                self.process_types(choice.types, target.ref)
+        """TODO: Implement this function"""
+        self.build_reference_types()
+    
+        # Process the main class types
+        self.process_types(target.types(), target.ref)
+    
+        # Process any inner classes
+        for inner in target.inner:
+            self.process(inner)
 
     def process_types(self, types: list[AttrType], class_reference: int) -> None:
         """Go through the types and find circular references.
