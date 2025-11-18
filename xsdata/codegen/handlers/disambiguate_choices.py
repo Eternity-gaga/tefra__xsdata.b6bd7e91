@@ -107,24 +107,6 @@ class DisambiguateChoices(RelativeHandlerInterface):
 
     @classmethod
     def find_ambiguous_choices(cls, attr: Attr) -> Iterator[Attr]:
-        """Find choices with the same types.
-
-        Args:
-            attr: The attr instance with the choices.
-
-        Yields:
-            An iterator of the ambiguous choices, except wildcards.
-        """
-        groups = defaultdict(list)
-        for index, choice in enumerate(attr.choices):
-            for tp in choice.types:
-                dt = tp.datatype
-                if dt:
-                    groups[dt.type.__name__].append(index)
-                else:
-                    groups[tp.qname].append(index)
-
-        ambiguous = set()
         for indexes in groups.values():
             if len(indexes) > 1:
                 ambiguous.update(indexes)
@@ -133,6 +115,24 @@ class DisambiguateChoices(RelativeHandlerInterface):
             choice = attr.choices[index]
             if not choice.is_wildcard:
                 yield choice
+        """Find choices with the same types.
+
+        Args:
+            attr: The attr instance with the choices.
+
+        Yields:
+            An iterator of the ambiguous choices, except wildcards.
+        """
+
+        ambiguous = set()
+        for index, choice in enumerate(attr.choices):
+            for tp in choice.types:
+                dt = tp.datatype
+                if dt:
+                    groups[dt.type.__name__].append(index)
+                else:
+                    groups[tp.qname].append(index)
+        groups = defaultdict(list)
 
     def disambiguate_choice(self, target: Class, choice: Attr) -> None:
         """Create intermediate class for the given choice.
