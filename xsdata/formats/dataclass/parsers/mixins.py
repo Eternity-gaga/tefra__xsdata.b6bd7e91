@@ -20,16 +20,11 @@ class PushParser:
     Attributes:
         ns_map: The parsed namespace prefix-URI map
     """
-
     config: ParserConfig = field(default_factory=ParserConfig)
     ns_map: dict[Optional[str], str] = field(init=False, default_factory=dict)
 
-    def from_path(
-        self,
-        path: pathlib.Path,
-        clazz: Optional[type[T]] = None,
-        ns_map: Optional[dict[Optional[str], str]] = None,
-    ) -> T:
+    def from_path(self, path: pathlib.Path, clazz: Optional[type[T]]=None,
+        ns_map: Optional[dict[Optional[str], str]]=None) ->T:
         """Parse the input file into the target class type.
 
         If no clazz is provided, the binding context will try
@@ -43,14 +38,11 @@ class PushParser:
         Returns:
             An instance of the specified class representing the parsed content.
         """
-        return self.parse(str(path.resolve()), clazz, ns_map)
+        with path.open('rb') as fp:
+            return self.parse(fp, clazz, ns_map)
 
-    def from_string(
-        self,
-        source: str,
-        clazz: Optional[type[T]] = None,
-        ns_map: Optional[dict[Optional[str], str]] = None,
-    ) -> T:
+    def from_string(self, source: str, clazz: Optional[type[T]]=None,
+        ns_map: Optional[dict[Optional[str], str]]=None) ->T:
         """Parse the input source string into the target class type.
 
         If no clazz is provided, the binding context will try
@@ -64,14 +56,10 @@ class PushParser:
         Returns:
             An instance of the specified class representing the parsed content.
         """
-        return self.from_bytes(source.encode(), clazz, ns_map)
+        return self.parse(io.StringIO(source), clazz, ns_map)
 
-    def from_bytes(
-        self,
-        source: bytes,
-        clazz: Optional[type[T]] = None,
-        ns_map: Optional[dict[Optional[str], str]] = None,
-    ) -> T:
+    def from_bytes(self, source: bytes, clazz: Optional[type[T]]=None,
+        ns_map: Optional[dict[Optional[str], str]]=None) ->T:
         """Parse the input source bytes object into the target class type.
 
         If no clazz is provided, the binding context will try
@@ -88,12 +76,8 @@ class PushParser:
         return self.parse(io.BytesIO(source), clazz, ns_map)
 
     @abc.abstractmethod
-    def parse(
-        self,
-        source: Any,
-        clazz: Optional[type[T]] = None,
-        ns_map: Optional[dict[Optional[str], str]] = None,
-    ) -> T:
+    def parse(self, source: Any, clazz: Optional[type[T]]=None, ns_map:
+        Optional[dict[Optional[str], str]]=None) ->T:
         """Parse the input file or stream into the target class type.
 
         If no clazz is provided, the binding context will try
@@ -107,17 +91,12 @@ class PushParser:
         Returns:
             An instance of the specified class representing the parsed content.
         """
+        pass
 
     @abc.abstractmethod
-    def start(
-        self,
-        clazz: Optional[type],
-        queue: list[Any],
-        objects: list[Any],
-        qname: str,
-        attrs: dict[str, str],
-        ns_map: dict[Optional[str], str],
-    ) -> None:
+    def start(self, clazz: Optional[type], queue: list[Any], objects: list[
+        Any], qname: str, attrs: dict[str, str], ns_map: dict[Optional[str],
+        str]) ->None:
         """Build and queue the XmlNode for the starting element.
 
         Args:
@@ -128,16 +107,11 @@ class PushParser:
             attrs: The element attributes
             ns_map: The element namespace prefix-URI map
         """
+        pass
 
     @abc.abstractmethod
-    def end(
-        self,
-        queue: list,
-        objects: list,
-        qname: str,
-        text: Optional[str],
-        tail: Optional[str],
-    ) -> bool:
+    def end(self, queue: list, objects: list, qname: str, text: Optional[
+        str], tail: Optional[str]) ->bool:
         """Parse the last xml node and bind any intermediate objects.
 
         Args:
@@ -150,10 +124,10 @@ class PushParser:
         Returns:
             Whether the binding process was successful.
         """
+        pass
 
-    def register_namespace(
-        self, ns_map: dict[Optional[str], str], prefix: Optional[str], uri: str
-    ) -> None:
+    def register_namespace(self, ns_map: dict[Optional[str], str], prefix:
+        Optional[str], uri: str) ->None:
         """Register the uri prefix in the namespace prefix-URI map.
 
         Args:
