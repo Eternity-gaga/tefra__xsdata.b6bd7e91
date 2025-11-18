@@ -699,9 +699,6 @@ class Class(CodegenModel):
             yield ext.type
             yield ext.restrictions
 
-        for inner in self.inner:
-            yield from inner.children()
-
     def has_forward_ref(self) -> bool:
         """Return whether this class has any forward references."""
         for attr in self.attrs:
