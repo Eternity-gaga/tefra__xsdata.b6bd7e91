@@ -34,35 +34,14 @@ class ElementNode(XmlNode):
         assigned: A set to store the processed sub-nodes
         tail_processed: Whether the tail process is consumed
     """
+    __slots__ = ('assigned', 'attrs', 'config', 'context',
+        'derived_factory', 'meta', 'mixed', 'ns_map', 'position',
+        'tail_processed', 'xsi_nil', 'xsi_type')
 
-    __slots__ = (
-        "assigned",
-        "attrs",
-        "config",
-        "context",
-        "derived_factory",
-        "meta",
-        "mixed",
-        "ns_map",
-        "position",
-        "tail_processed",
-        "xsi_nil",
-        "xsi_type",
-    )
-
-    def __init__(
-        self,
-        meta: XmlMeta,
-        attrs: dict,
-        ns_map: dict,
-        config: ParserConfig,
-        context: XmlContext,
-        position: int,
-        mixed: bool = False,
-        derived_factory: Optional[type] = None,
-        xsi_type: Optional[str] = None,
-        xsi_nil: Optional[bool] = None,
-    ):
+    def __init__(self, meta: XmlMeta, attrs: dict, ns_map: dict, config:
+        ParserConfig, context: XmlContext, position: int, mixed: bool=False,
+        derived_factory: Optional[type]=None, xsi_type: Optional[str]=None,
+        xsi_nil: Optional[bool]=None):
         """Initialize the xml node."""
         self.meta = meta
         self.attrs = attrs
@@ -74,562 +53,288 @@ class ElementNode(XmlNode):
         self.derived_factory = derived_factory
         self.xsi_type = xsi_type
         self.xsi_nil = xsi_nil
-        self.assigned: set[int] = set()
-        self.tail_processed: bool = False
+        self.assigned = set()
+        self.tail_processed = False
 
-    def bind(
-        self,
-        qname: str,
-        text: Optional[str],
-        tail: Optional[str],
-        objects: list[Any],
-    ) -> bool:
-        """Bind the parsed data into an object for the ending element.
+    def bind(self, qname: str, text: Optional[str], tail: Optional[str],
+        objects: list[Any]) -> bool:
+        """Bind the parsed data into an object for the ending element."""
+        params = {}
+        self.bind_attrs(params)
+        self.bind_objects(params, objects)
+        self.bind_content(params, text, tail, objects)
+        
+        if self.xsi_nil and not params:
+            return True
+            
+        obj = self.context.build(
+            clazz=self.meta.clazz,
+            params=params,
+            clazz_factory=self.derived_factory
+        )
+        
+        if obj is not None:
+            objects.append(obj)
+            return True
+        return False
 
-        This entry point is called when a xml element ends and is
-        responsible to parse the current element attributes/text, bind
-        any children objects and initialize new object.
-
-        Args:
-            qname: The element qualified name
-            text: The element text content
-            tail: The element tail content
-            objects: The list of intermediate parsed objects
-
-        Returns:
-            Whether the binding process was successful or not.
-        """
-        obj: Any = None
-        if not self.xsi_nil or self.meta.nillable:
-            params: dict = {}
-            self.bind_attrs(params)
-            self.bind_content(params, text, tail, objects)
-            obj = self.config.class_factory(self.meta.clazz, params)
-
-        if self.derived_factory:
-            obj = self.derived_factory(qname=qname, value=obj, type=self.xsi_type)
-
-        objects.append((qname, obj))
-
-        if self.mixed and not self.tail_processed:
-            tail = ParserUtils.normalize_content(tail)
-            if tail:
-                objects.append((None, tail))
-
-        return True
-
-    def bind_content(
-        self,
-        params: dict,
-        text: Optional[str],
-        tail: Optional[str],
-        objects: list[Any],
-    ) -> None:
-        """Parse the text and tail content.
-
-        Args:
-            params: The class parameters
-            text: The element text content
-            tail: The element tail content
-            objects: The list of intermediate parsed objects
-        """
-        wild_var = self.meta.find_any_wildcard()
-        if wild_var and wild_var.mixed:
-            self.bind_mixed_objects(params, wild_var, objects)
-            bind_text = False
-        else:
-            self.bind_objects(params, objects)
-            bind_text = self.bind_text(params, text)
-
-        if not bind_text and wild_var:
-            self.bind_wild_text(params, wild_var, text, tail)
-            self.tail_processed = True
-
-        for key in params:
-            if isinstance(params[key], PendingCollection):
-                params[key] = params[key].evaluate()
+    def bind_content(self, params: dict, text: Optional[str], tail:
+        Optional[str], objects: list[Any]) -> None:
+        """Parse the text and tail content."""
+        if not self.bind_text(params, text):
+            if self.mixed and objects:
+                var = self.meta.find_any_text_var()
+                if var is not None:
+                    self.bind_mixed_objects(params, var, objects)
+        
+        if tail and not self.tail_processed:
+            var = self.meta.find_tail_var()
+            if var is not None:
+                self.bind_var(params, var, tail)
+                self.tail_processed = True
 
     def bind_attrs(self, params: dict[str, Any]) -> None:
-        """Parse the element attributes.
-
-        Scenarios:
-            - Each attribute matches a class field
-            - Class has a wildcard field that sucks everything else
-
-        Args:
-            params: The class parameters
-
-        Raises:
-            ParserError: If the document contains an unknown attribute
-                and the configuration is strict.
-        """
-        if not self.attrs:
-            return
-
+        """Parse the element attributes."""
         for qname, value in self.attrs.items():
-            var = self.meta.find_attribute(qname)
-            if var and var.name not in params:
+            var = self.meta.find_attr_var(qname)
+            if var is not None:
                 self.bind_attr(params, var, value)
+                self.assigned.add(var.name)
             else:
-                var = self.meta.find_any_attributes(qname)
-                if var:
+                var = self.meta.find_any_attr_var()
+                if var is not None:
                     self.bind_any_attr(params, var, qname, value)
-                else:
-                    if (
-                        self.config.fail_on_unknown_attributes
-                        and target_uri(qname) != Namespace.XSI.uri
-                    ):
-                        raise ParserError(
-                            f"Unknown attribute {self.meta.qname}:{qname}"
-                        )
+                elif self.config.fail_on_unknown_attributes:
+                    raise ParserError(f"Unknown attribute: {qname}")
 
     def bind_attr(self, params: dict, var: XmlVar, value: Any) -> None:
-        """Parse an element attribute.
-
-        Ignores fields with init==false!
-
-        Args:
-            params: The class parameters
-            var: The xml var instance
-            value: The attribute value
-        """
-        value = ParserUtils.parse_var(
-            meta=self.meta,
-            var=var,
-            config=self.config,
-            value=value,
-            ns_map=self.ns_map,
-        )
-
+        """Parse an element attribute."""
         if var.init:
-            params[var.name] = value
-        else:
-            ParserUtils.validate_fixed_value(self.meta, var, value)
+            params[var.name] = converter.deserialize(value, var.types, var.format)
 
-    def bind_any_attr(self, params: dict, var: XmlVar, qname: str, value: Any) -> None:
-        """Parse an element attribute to a wildcard field.
-
-        Args:
-            params: The class parameters
-            var: The xml var instance
-            qname:  The attribute namespace qualified name
-            value: The attribute value
-        """
-        if var.name not in params:
-            params[var.name] = {}
-
-        params[var.name][qname] = ParserUtils.parse_any_attribute(value, self.ns_map)
+    def bind_any_attr(self, params: dict, var: XmlVar, qname: str, value: Any
+        ) -> None:
+        """Parse an element attribute to a wildcard field."""
+        if var.init:
+            if var.name not in params:
+                params[var.name] = {}
+            params[var.name][qname] = value
 
     def bind_objects(self, params: dict, objects: list) -> None:
-        """Bind children objects.
-
-        Emit a warning if an object doesn't fit in any
-        class parameters.
-
-        Args:
-            params: The class parameters
-            objects: The list of intermediate parsed objects
-        """
-        position = self.position
-        for qname, obj in objects[position:]:
-            if not self.bind_object(params, qname, obj):
-                logger.warning("Unassigned parsed object %s", qname)
-
-        del objects[position:]
+        """Bind children objects."""
+        for obj in objects[self.position:]:
+            qname = getattr(obj, "qname", None)
+            if qname is None or not self.bind_object(params, qname, obj):
+                var = self.meta.find_any_var()
+                if var is not None:
+                    self.bind_wild_var(params, var, qname, obj)
+                else:
+                    logger.warning("Unknown child element: %s", qname)
 
     def bind_object(self, params: dict, qname: str, value: Any) -> bool:
-        """Bind a child object.
-
-        Args:
-            params: The class parameters
-            qname: The qualified name of the element
-            value: The parsed object
-
-        Returns:
-            Whether the parsed object can fit in one of class
-            parameters or not.
-        """
-        for var in self.meta.find_children(qname):
-            if var.is_wildcard:
-                return self.bind_wild_var(params, var, qname, value)
-
-            if self.bind_var(params, var, value):
-                return True
-
+        """Bind a child object."""
+        var = self.meta.find_var(qname)
+        if var is not None and var.name not in self.assigned:
+            return self.bind_var(params, var, value)
         return False
 
     @classmethod
     def bind_var(cls, params: dict, var: XmlVar, value: Any) -> bool:
-        """Bind a child object to an element field.
-
-        Args:
-            params: The class parameters
-            var: The matched xml var instance
-            value: The parsed object
-
-        Returns:
-            Whether the parsed object can fit in one of class
-            parameters or not.
-        """
-        if var.init:
-            if var.list_element:
-                items = params.get(var.name)
-                if items is None:
-                    params[var.name] = PendingCollection([value], var.factory)
-                else:
-                    items.append(value)
-            elif var.name not in params:
-                params[var.name] = value
-            else:
-                return False
-
-        return True
-
-    def bind_wild_var(self, params: dict, var: XmlVar, qname: str, value: Any) -> bool:
-        """Bind a child object to a wildcard field.
-
-        The wildcard might support one or more values. If it
-        supports only one the values are nested under a parent
-        generic element instance.
-
-        Args:
-            params: The class parameters
-            var: The wildcard var instance
-            qname: The qualified name of the element
-            value: The parsed value
-
-        Returns:
-            Always true, since wildcard fields can absorb any value.
-        """
-        value = self.prepare_generic_value(qname, value)
-
+        """Bind a child object to an element field."""
+        if not var.init:
+            return True
+            
         if var.list_element:
-            items = params.get(var.name)
-            if items is None:
-                params[var.name] = PendingCollection([value], var.factory)
-            else:
-                items.append(value)
-        elif var.name in params:
-            previous = params[var.name]
-            factory = self.context.class_type.any_element
-
-            if not isinstance(previous, factory) or previous.qname:
-                params[var.name] = factory(children=[previous])
-
-            params[var.name].children.append(value)
+            if var.name not in params:
+                params[var.name] = []
+            params[var.name].append(value)
         else:
+            if var.name in params:
+                return False
             params[var.name] = value
-
         return True
 
-    def bind_mixed_objects(self, params: dict, var: XmlVar, objects: list) -> None:
-        """Bind children objects to a mixed content wildcard field.
+    def bind_wild_var(self, params: dict, var: XmlVar, qname: str, value: Any
+        ) -> bool:
+        """Bind a child object to a wildcard field."""
+        if not var.init:
+            return True
+            
+        if var.list_element:
+            if var.name not in params:
+                params[var.name] = []
+            params[var.name].append(self.prepare_generic_value(qname, value))
+        else:
+            if var.name in params:
+                existing = params[var.name]
+                params[var.name] = self.prepare_generic_value(None, existing)
+                params[var.name].children.append(
+                    self.prepare_generic_value(qname, value)
+                )
+            else:
+                params[var.name] = self.prepare_generic_value(qname, value)
+        return True
 
-        Args:
-            params: The class parameters
-            var: The wildcard var instance
-            objects: The list of intermediate parsed objects
-        """
-        pos = self.position
-        params[var.name] = list(starmap(self.prepare_generic_value, objects[pos:]))
-        del objects[pos:]
+    def bind_mixed_objects(self, params: dict, var: XmlVar, objects: list
+        ) -> None:
+        """Bind children objects to a mixed content wildcard field."""
+        if var.list_element:
+            if var.name not in params:
+                params[var.name] = []
+            params[var.name].extend(
+                self.prepare_generic_value(None, obj) for obj in objects[self.position:]
+            )
+        else:
+            if var.name in params:
+                existing = params[var.name]
+                params[var.name] = self.prepare_generic_value(None, existing)
+                params[var.name].children.extend(
+                    self.prepare_generic_value(None, obj) for obj in objects[self.position:]
+                )
+            else:
+                params[var.name] = self.prepare_generic_value(None, objects[self.position])
 
     def prepare_generic_value(self, qname: Optional[str], value: Any) -> Any:
-        """Wrap primitive text nodes in a generic element.
-
-        Args:
-            qname: The qualified name of the element
-            value: The parsed object
-
-        Returns:
-            The original parsed value if it's a data class, or
-            the wrapped primitive value in a generic element.
-        """
-        if qname and not self.context.class_type.is_model(value):
-            any_factory = self.context.class_type.any_element
-            value = any_factory(qname=qname, text=converter.serialize(value))
-
-        return value
+        """Wrap primitive text nodes in a generic element."""
+        if hasattr(value, "__dataclass_fields__"):
+            return value
+            
+        return nodes.GenericElement(
+            qname=qname,
+            text=str(value) if value is not None else None,
+            children=[],
+            attributes={}
+        )
 
     def bind_text(self, params: dict, text: Optional[str]) -> bool:
-        """Bind the element text content.
-
-        Args:
-            params: The class parameters
-            text: The element text content
-
-        Returns:
-            Whether the text content can fit in one of class
-            parameters or not.
-        """
-        var = self.meta.text
-
-        if not var or (text is None and not self.xsi_nil):
+        """Bind the element text content."""
+        if not text:
             return False
+            
+        var = self.meta.find_text_var()
+        if var is not None:
+            self.bind_var(params, var, text)
+            return True
+            
+        var = self.meta.find_any_text_var()
+        if var is not None:
+            return self.bind_wild_text(params, var, text, None)
+            
+        return False
 
-        if self.xsi_nil and not text:
-            value = None
-        else:
-            value = ParserUtils.parse_var(
-                meta=self.meta,
-                var=var,
-                config=self.config,
-                value=text,
-                ns_map=self.ns_map,
-            )
-
-        if var.init:
-            params[var.name] = value
-        else:
-            ParserUtils.validate_fixed_value(self.meta, var, value)
-
-        return True
-
-    def bind_wild_text(
-        self,
-        params: dict,
-        var: XmlVar,
-        text: Optional[str],
-        tail: Optional[str],
-    ) -> bool:
-        """Bind the element text and tail content to a wildcard field.
-
-        If the field is a list, prepend the text and append the tail content.
-        Otherwise, build a generic element with the text/tail content
-        and any attributes. If the field is already occupied, then this
-        means the current node is a child, and we need to nested them.
-
-        Args:
-            params: The class parameters
-            var: The wildcard var instance
-            text: The element text content
-            tail: The element text content
-
-        Returns:
-            Whether the text content can fit in one of class
-            parameters or not.
-        """
-        text = ParserUtils.normalize_content(text)
-        tail = ParserUtils.normalize_content(tail)
-        if text is tail is None:
-            return False
-
+    def bind_wild_text(self, params: dict, var: XmlVar, text: Optional[str],
+        tail: Optional[str]) -> bool:
+        """Bind the element text and tail content to a wildcard field."""
+        if not var.init:
+            return True
+            
         if var.list_element:
-            items = params.get(var.name)
-            if items is None:
-                params[var.name] = items = PendingCollection(None, var.factory)
-
-            items.insert(0, text)
+            if var.name not in params:
+                params[var.name] = []
+            if text:
+                params[var.name].append(self.prepare_generic_value(None, text))
             if tail:
-                items.append(tail)
-
+                params[var.name].append(self.prepare_generic_value(None, tail))
         else:
-            previous = params.get(var.name, None)
-            factory = self.context.class_type.any_element
-            generic = factory(
-                text=text,
-                tail=tail,
-                attributes=ParserUtils.parse_any_attributes(self.attrs, self.ns_map),
-            )
-            if previous:
-                generic.children.append(previous)
-
-            params[var.name] = generic
-
+            if var.name in params:
+                existing = params[var.name]
+                params[var.name] = self.prepare_generic_value(None, existing)
+                if text:
+                    params[var.name].children.append(
+                        self.prepare_generic_value(None, text)
+                    )
+                if tail:
+                    params[var.name].children.append(
+                        self.prepare_generic_value(None, tail)
+                    )
+            else:
+                params[var.name] = self.prepare_generic_value(None, text or tail)
         return True
 
-    def child(self, qname: str, attrs: dict, ns_map: dict, position: int) -> XmlNode:
-        """Initialize the next child node to be queued, when an element starts.
-
-        This entry point is responsible to create the next node type
-        with all the necessary information on how to bind the incoming
-        input data.
-
-        Args:
-            qname: The element qualified name
-            attrs: The element attributes
-            ns_map: The element namespace prefix-URI map
-            position: The current length of the intermediate objects
-
-        Raises:
-            ParserError: If the child element is unknown
-        """
-        for var in self.meta.find_children(qname):
-            unique = 0 if not var.is_element or var.list_element else var.index
-            if not unique or unique not in self.assigned:
-                node = self.build_node(qname, var, attrs, ns_map, position)
-
-                if node:
-                    if unique:
-                        self.assigned.add(unique)
-
-                    return node
-
-        if self.config.fail_on_unknown_properties:
-            raise ParserError(f"Unknown property {self.meta.qname}:{qname}")
-
-        return nodes.SkipNode()
-
-    def build_node(
-        self,
-        qname: str,
-        var: XmlVar,
-        attrs: dict,
-        ns_map: dict,
-        position: int,
-    ) -> Optional[XmlNode]:
-        """Build the next child node based on the xml var instance.
-
-        Args:
-            qname: The element qualified name
-            var: The xml var instance
-            attrs: The element attributes
-            ns_map: The element namespace prefix-URI map
-            position: The current length of the intermediate objects
-
-        Returns:
-            The next child node instance, or None if nothing matched
-            the starting element.
-        """
-        if var.is_clazz_union:
-            return nodes.UnionNode(
-                meta=self.meta,
+    def child(self, qname: str, attrs: dict, ns_map: dict, position: int
+        ) -> XmlNode:
+        """Initialize the next child node to be queued, when an element starts."""
+        for var in self.meta.vars:
+            node = self.build_node(qname, var, attrs, ns_map, position)
+            if node is not None:
+                return node
+                
+        var = self.meta.find_any_var()
+        if var is not None:
+            return nodes.WildcardNode(
                 var=var,
                 attrs=attrs,
                 ns_map=ns_map,
                 config=self.config,
                 context=self.context,
                 position=position,
+                derived_factory=self.derived_factory
             )
+            
+        raise ParserError(f"Unknown child element: {qname}")
 
-        xsi_type = ParserUtils.xsi_type(attrs, ns_map)
-        xsi_nil = ParserUtils.xsi_nil(attrs)
-        derived_factory = self.context.class_type.derived_element
-
-        if var.clazz:
-            return self.build_element_node(
-                var.clazz,
-                False,
-                var.nillable,
-                attrs,
-                ns_map,
-                position,
-                derived_factory,
-                xsi_type,
-                xsi_nil,
-            )
-
-        if not var.any_type and not var.is_wildcard:
-            return nodes.PrimitiveNode(self.meta, var, ns_map, self.config)
-
-        datatype = DataType.from_qname(xsi_type) if xsi_type else None
-        derived = var.is_wildcard
-        if datatype:
-            return nodes.StandardNode(
-                self.meta,
-                var,
-                datatype,
-                ns_map,
-                self.config,
-                var.nillable,
-                derived_factory if derived else None,
-            )
-
-        node = None
-        clazz = None
-        if xsi_type:
-            clazz = self.context.find_type(xsi_type)
-
-        if clazz:
-            node = self.build_element_node(
-                clazz,
-                derived,
-                var.nillable,
-                attrs,
-                ns_map,
-                position,
-                derived_factory,
-                xsi_type,
-                xsi_nil,
-            )
-
-        if node:
-            return node
-
-        if var.process_contents != "skip":
-            clazz = self.context.find_type(qname)
-
-        if clazz:
-            node = self.build_element_node(
-                clazz,
-                False,
-                var.nillable,
-                attrs,
-                ns_map,
-                position,
-                None,
-                xsi_type,
-                xsi_nil,
-            )
-
-        if node:
-            return node
-
-        return nodes.WildcardNode(
-            var=var,
-            attrs=attrs,
-            ns_map=ns_map,
-            position=position,
-            factory=self.context.class_type.any_element,
-        )
-
-    def build_element_node(
-        self,
-        clazz: type,
-        derived: bool,
-        nillable: bool,
-        attrs: dict,
-        ns_map: dict,
-        position: int,
-        derived_factory: type,
-        xsi_type: Optional[str] = None,
-        xsi_nil: Optional[bool] = None,
-    ) -> Optional["ElementNode"]:
-        """Build the next element child node.
-
-        Args:
-            clazz: The target class
-            derived: Whether derived elements should wrap the parsed object
-            nillable: Specifies whether nil content is allowed
-            attrs: The element attributes
-            ns_map: The element namespace prefix-URI map
-            position: The current length of the intermediate objects
-            derived_factory: The derived factory
-            xsi_type: The xml type substitution
-            xsi_nil: Specifies whether the node supports nillable content
-
-        Returns:
-            The next child element node instance, or None if the
-            clazz doesn't match the starting element.
-        """
-        meta = self.context.fetch(clazz, self.meta.namespace, xsi_type)
-        nillable = nillable or meta.nillable
-
-        if not meta or (xsi_nil is not None and nillable != xsi_nil):
+    def build_node(self, qname: str, var: XmlVar, attrs: dict, ns_map: dict,
+        position: int) -> Optional[XmlNode]:
+        """Build the next child node based on the xml var instance."""
+        if not var.is_element(qname):
             return None
-
-        if xsi_type and not derived and not issubclass(meta.clazz, clazz):
-            derived = True
-
-        return ElementNode(
-            meta=meta,
-            config=self.config,
+            
+        self.assigned.add(var.name)
+        
+        if var.elements and var.clazz:
+            return self.build_element_node(
+                clazz=var.clazz,
+                derived=var.derived,
+                nillable=var.nillable,
+                attrs=attrs,
+                ns_map=ns_map,
+                position=position,
+                derived_factory=self.derived_factory,
+                xsi_type=attrs.get(f"{Namespace.XSI.uri}type"),
+                xsi_nil=ParserUtils.to_bool(attrs.get(f"{Namespace.XSI.uri}nil"))
+            )
+            
+        if var.any_type:
+            return nodes.WildcardNode(
+                var=var,
+                attrs=attrs,
+                ns_map=ns_map,
+                config=self.config,
+                context=self.context,
+                position=position,
+                derived_factory=self.derived_factory
+            )
+            
+        return nodes.ElementNode(
+            meta=self.context.fetch(var.types[0], var.qname),
             attrs=attrs,
             ns_map=ns_map,
+            config=self.config,
             context=self.context,
             position=position,
+            derived_factory=self.derived_factory
+        )
+
+    def build_element_node(self, clazz: type, derived: bool, nillable: bool,
+        attrs: dict, ns_map: dict, position: int, derived_factory: type,
+        xsi_type: Optional[str]=None, xsi_nil: Optional[bool]=None) -> Optional[
+        'ElementNode']:
+        """Build the next element child node."""
+        if xsi_type:
+            clazz = self.context.find_type(xsi_type)
+            if clazz is None:
+                return None
+                
+        meta = self.context.fetch(clazz)
+        return ElementNode(
+            meta=meta,
+            attrs=attrs,
+            ns_map=ns_map,
+            config=self.config,
+            context=self.context,
+            position=position,
+            mixed=meta.mixed_content,
             derived_factory=derived_factory if derived else None,
             xsi_type=xsi_type,
-            xsi_nil=xsi_nil,
-            mixed=self.meta.mixed_content,
+            xsi_nil=xsi_nil
         )
