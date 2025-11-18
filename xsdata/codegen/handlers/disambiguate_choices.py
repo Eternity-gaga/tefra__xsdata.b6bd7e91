@@ -175,13 +175,9 @@ class DisambiguateChoices(RelativeHandlerInterface):
             ref_class.parent = target
             target.inner.append(ref_class)
 
-    def is_simple_type(self, choice: Attr) -> bool:
+    def is_simple_type(self, choice: Attr) ->bool:
         """Return whether the choice attr is a simple type reference."""
-        if any(tp.native for tp in choice.types):
-            return True
-
-        source = self.container.find(choice.types[0].qname)
-        return bool(source and source.is_enumeration)
+        return all(tp.datatype is not None for tp in choice.types)
 
     def create_ref_class(self, source: Class, choice: Attr, inner: bool) -> Class:
         """Create an intermediate class  for the given choice.
