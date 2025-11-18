@@ -300,9 +300,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         """
         attr.restrictions.format = datatype.format
 
-        if datatype in (DataType.NMTOKENS, DataType.IDREFS):
-            attr.restrictions.tokens = True
-
     @classmethod
     def detect_lazy_namespace(cls, source: Class, target: Class, attr: Attr):
         """Set the attr namespace if the current is marked as lazy.
