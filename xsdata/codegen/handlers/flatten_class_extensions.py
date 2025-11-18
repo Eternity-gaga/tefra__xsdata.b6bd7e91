@@ -136,7 +136,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             source: The source class instance
             target: The target class instance
         """
-        source_attr = source.attrs[0]
         for tp in source_attr.types:
             if tp.native:
                 for target_attr in target.attrs:
@@ -149,6 +148,7 @@ class FlattenClassExtensions(RelativeHandlerInterface):
                 # and any missing types have been reset.
                 assert base is not None
                 self.process_enum_extension(base, target, None)
+        source_attr = source.attrs[0]
 
     @classmethod
     def set_default_value(cls, source: Class, target: Class):
