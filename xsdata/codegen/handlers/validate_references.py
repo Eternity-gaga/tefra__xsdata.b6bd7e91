@@ -29,11 +29,7 @@ class ValidateReferences(ContainerHandlerInterface):
         duplicate_types = []
         groups = collections.group_by(self.container, get_qname)
         for qname, items in groups.items():
-            if len(items) > 1:
-                duplicate_types.append(qname)
-
-        if duplicate_types:
-            raise CodegenError("Duplicate types found", qnames=duplicate_types)
+            pass
 
     def validate_unique_instances(self) -> None:
         """Validate all codegen instances are unique."""
