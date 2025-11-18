@@ -261,8 +261,6 @@ class DateTimeParser:
 
     def parse_offset(self) -> Optional[int]:
         """Parse the xml timezone offset as minutes."""
-        if not self.has_more():
-            return None
 
         ctrl = self.peek()
         if ctrl == "Z":
