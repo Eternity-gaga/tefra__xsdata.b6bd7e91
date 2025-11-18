@@ -74,11 +74,9 @@ class CreateWrapperFields(RelativeHandlerInterface):
         Returns:
             A tuple of whether the source attr is inner and the source attr.
         """
-        tp = attr.types[0]
         inner = False
         if tp.forward:
             source = self.container.find_inner(parent, tp.qname)
-            inner = True
         else:
             source = self.container.first(tp.qname)
 
