@@ -98,12 +98,10 @@ class DesignateClassPackages(ContainerHandlerInterface):
             package = ".".join(parts)
             self.assign(classes, package, module)
 
-    def group_all_together(self) -> None:
+    def group_all_together(self) ->None:
         """Group all classes together in the same module."""
-        package_parts = self.container.config.output.package.split(".")
-        module = package_parts.pop()
-        package = ".".join(package_parts)
-
+        package = self.container.config.output.package
+        module = "models"
         self.assign(self.container, package, module)
 
     def group_by_strong_components(self) -> None:
