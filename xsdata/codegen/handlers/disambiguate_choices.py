@@ -74,17 +74,13 @@ class DisambiguateChoices(RelativeHandlerInterface):
         Args:
             attr: The attr instance that contains choices
         """
-        choices = []
-        namespaces = []
         min_occurs = 0
         max_occurs = 0
         has_wildcard = False
         for choice in attr.choices:
             if choice.is_wildcard:
-                min_occurs += choice.restrictions.min_occurs or 0
                 max_occurs += choice.restrictions.max_occurs or 0
                 namespaces.append(choice.namespace)
-                has_wildcard = True
             else:
                 choices.append(choice)
 
