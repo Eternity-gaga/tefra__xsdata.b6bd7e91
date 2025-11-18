@@ -211,7 +211,6 @@ class XmlContext:
         Returns:
             The matching class type or None if no matches.
         """
-        types: list[type] = self.find_types(qname)
         for tp in types:
             # Why would a xml node with have a xsi:type that points
             # to parent class is beyond me, but it happens, let's protect
@@ -224,6 +223,7 @@ class XmlContext:
                     return tp
 
         return None
+        types: list[type] = self.find_types(qname)
 
     def build(
         self,
