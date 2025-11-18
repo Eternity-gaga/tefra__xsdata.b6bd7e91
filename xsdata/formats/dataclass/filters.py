@@ -261,7 +261,7 @@ class Filters:
 
         return f"field({self.format_arguments(kwargs, 4)})"
 
-    def field_name(self, name: str, class_name: str) -> str:
+    def field_name(self, name: str, class_name: str) ->str:
         """Field name filter.
 
         Steps:
@@ -276,9 +276,8 @@ class Filters:
         Returns:
             The final field name
         """
-        prefix = self.field_safe_prefix
         name = self.apply_substitutions(name, ObjectType.FIELD)
-        name = self.safe_name(name, prefix, self.field_case, class_name=class_name)
+        name = self.safe_name(name, self.field_safe_prefix, self.field_case, class_name=class_name)
         return self.apply_substitutions(name, ObjectType.FIELD)
 
     def constant_name(self, name: str, class_name: str) -> str:
