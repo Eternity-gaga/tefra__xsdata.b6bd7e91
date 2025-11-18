@@ -133,32 +133,17 @@ def kebab_case(value: str, **kwargs: Any) -> str:
     return "-".join(split_words(value))
 
 
-def split_words(value: str) -> list[str]:
+def split_words(value: str) ->list[str]:
     """Split a string on capital letters and not alphanumeric characters."""
-    words: list[str] = []
-    buffer: list[str] = []
-    previous = None
-
-    def flush() -> None:
-        if buffer:
-            words.append("".join(buffer))
-            buffer.clear()
-
-    for char in value:
-        tp = classify(char)
-        if tp == CharType.OTHER:
-            flush()
-        elif not previous or tp == previous:
-            buffer.append(char)
-        elif tp == CharType.UPPER and previous != CharType.UPPER:
-            flush()
-            buffer.append(char)
-        else:
-            buffer.append(char)
-
-        previous = tp
-
-    flush()
+    # Replace all non-alphanumeric characters with spaces
+    value = re.sub(r'[^a-zA-Z0-9]', ' ', value)
+    
+    # Insert space before capital letters (except first character)
+    value = re.sub(r'(?<=[a-z0-9])([A-Z])', r' \1', value)
+    
+    # Split into words and filter out empty strings
+    words = [word for word in value.split(' ') if word]
+    
     return words
 
 
