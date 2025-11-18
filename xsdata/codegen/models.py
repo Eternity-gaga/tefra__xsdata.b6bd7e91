@@ -669,14 +669,6 @@ class Class(CodegenModel):
         for ext in self.extensions:
             yield ext, ext.type
 
-        for attr in self.attrs:
-            for tp in attr.types:
-                yield attr, tp
-
-            for choice in attr.choices:
-                for tp in choice.types:
-                    yield choice, tp
-
         for inner in self.inner:
             yield from inner.types_with_parents()
 
