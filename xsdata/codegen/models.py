@@ -488,7 +488,7 @@ class Status(IntEnum):
 
 
 @dataclass
-class Class(CodegenModel):
+class Class():
     """Class model representation.
 
     Args:
