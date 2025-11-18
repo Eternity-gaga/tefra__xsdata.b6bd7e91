@@ -261,7 +261,7 @@ class SchemaParser(UserXmlParser):
         for child_attribute in obj.attributes:
             child_attribute.form = FormType.QUALIFIED
 
-    def set_schema_namespaces(self, obj: xsd.Schema) -> None:
+    def set_schema_namespaces(self, obj: xsd.Schema) ->None:
         """Set the schema target namespace.
 
         If the schema was imported and doesn't have a target namespace,
@@ -270,7 +270,8 @@ class SchemaParser(UserXmlParser):
         Args:
             obj: The xsd schema instance
         """
-        obj.target_namespace = obj.target_namespace or self.target_namespace
+        if obj.target_namespace is None:
+            obj.target_namespace = self.target_namespace
 
     def resolve_schemas_locations(self, obj: xsd.Schema) -> None:
         """Resolve the location attributes of the schema.
