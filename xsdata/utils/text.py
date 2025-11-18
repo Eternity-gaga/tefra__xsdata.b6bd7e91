@@ -108,9 +108,11 @@ def mixed_case(value: str, **kwargs: Any) -> str:
     return "".join(split_words(value))
 
 
-def mixed_pascal_case(value: str, **kwargs: Any) -> str:
+def mixed_pascal_case(value: str, **kwargs: Any) ->str:
     """Convert the given string to mixed pascal case."""
-    return capitalize(mixed_case(value))
+    """TODO: Implement this function"""
+    words = split_words(value)
+    return "".join(word[0].upper() + word[1:] for word in words if word)
 
 
 def mixed_snake_case(value: str, **kwargs: Any) -> str:
