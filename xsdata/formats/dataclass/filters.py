@@ -546,51 +546,29 @@ class Filters:
         wrap = "(\n{}\n{})" if isinstance(data, tuple) else "[\n{}\n{}]"
         return wrap.format("\n".join(lines), ind)
 
-    def format_string(self, data: str, indent: int, key: str = "", pad: int = 0) -> str:
+    def format_string(self, data: str, indent: int, key: str='', pad: int=0) ->str:
         """Return a pretty string representation of a string.
 
         If the total length of the input string plus indent plus the key
         length and the additional pad is more than the max line length,
         wrap the text into multiple lines, avoiding breaking long words
         """
-        if data.startswith("ForwardRef("):
-            return data
-
-        if data.startswith("Type["):
-            return data[5:-1]
-
-        if data.startswith("Literal[") and data.endswith("]"):
-            return data[8:-1]
-
-        if key in (self.FACTORY_KEY, self.DEFAULT_KEY):
-            return data
-
-        if key == "pattern":
-            return f"r{data!r}".replace("\\\\", "\\")
-
-        if data == "":
-            return '""'
-
-        start = indent + 2  # plus quotes
-        start += len(key) + pad if key else 0
-
-        value = text.escape_string(data)
-        length = len(value) + start
-        if length < self.max_line_length or " " not in value:
-            return f'"{value}"'
-
-        next_indent = indent + 4
-        value = "\n".join(
-            f'{" " * next_indent}"{line}"'
-            for line in textwrap.wrap(
-                value,
-                width=self.max_line_length - next_indent - 2,  # plus quotes
-                drop_whitespace=False,
-                replace_whitespace=False,
-                break_long_words=True,
-            )
+        data = data.replace('"', '\\"').replace("\\", "\\\\")
+        available = self.max_line_length - indent - len(key) - pad
+    
+        if len(data) + 2 <= available:
+            return f'"{data}"'
+    
+        wrapper = textwrap.TextWrapper(
+            width=available,
+            initial_indent=' ' * (indent + len(key) + pad),
+            subsequent_indent=' ' * (indent + len(key) + pad),
+            break_long_words=False,
+            replace_whitespace=False
         )
-        return f"(\n{value}\n{' ' * indent})"
+    
+        lines = wrapper.wrap(f'"{data}"')
+        return "\n".join(lines)
 
     def text_wrap(
         self, string: str, offset: int = 0, subsequent_indent: str = "    "
