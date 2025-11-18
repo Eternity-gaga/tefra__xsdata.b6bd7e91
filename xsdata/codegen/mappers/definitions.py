@@ -237,12 +237,9 @@ class DefinitionsMapper:
             target: The target class instance
         """
         ns_map: dict = {}
-        body = next(inner for inner in target.inner if inner.name == "Body")
-        fault_class = cls.build_inner_class(body, "Fault", target.namespace)
 
         detail_attrs: list[Attr] = []
         for fault in port_type_operation.faults:
-            message = definitions.find_message(text.suffix(fault.message))
             detail_attrs.extend(cls.build_parts_attributes(message.parts, ns_map))
 
         default_fields = ["faultcode", "faultstring", "faultactor"]
