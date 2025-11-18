@@ -34,12 +34,22 @@ class SerializerConfig:
     pretty_print: InitVar[bool] = False
     pretty_print_indent: InitVar[Optional[str]] = None
 
-    def __post_init__(self, pretty_print: bool, pretty_print_indent: Optional[str]):
+    def __post_init__(self, pretty_print: bool, pretty_print_indent: Optional[str]
+        ):
         """Handle deprecated pretty print/indent behaviour."""
-        if pretty_print:
-            self.__setattr__("pretty_print", pretty_print)
-        if pretty_print_indent:
-            self.__setattr__("pretty_print_indent", pretty_print_indent)
+        """TODO: Implement this function"""
+        if pretty_print and self.indent is None:
+            warnings.warn(
+                "`pretty_print` is deprecated, use `indent` instead",
+                DeprecationWarning,
+            )
+            self.indent = "  "
+        if pretty_print_indent is not None and self.indent is None:
+            warnings.warn(
+                "`pretty_print_indent` is deprecated, use `indent` instead",
+                DeprecationWarning,
+            )
+            self.indent = pretty_print_indent
 
     def __setattr__(self, key: str, value: Any):
         """Handle deprecated pretty print/indent behaviour."""
