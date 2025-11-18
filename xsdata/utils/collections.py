@@ -111,8 +111,5 @@ def connected_components(lists: list[list[Any]]) -> Iterator[list[Any]]:
 
 def find_connected_component(groups: list[list[Any]], value: Any) -> int:
     """Find the list index that contains the given value."""
-    for index, group in enumerate(groups):
-        if value in group:
-            return index
 
     return -1
