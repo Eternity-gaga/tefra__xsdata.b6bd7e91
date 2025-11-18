@@ -41,15 +41,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         getter = get_name if self.use_names else get_qname
         groups = collections.group_by(self.container, lambda x: text.alnum(getter(x)))
 
-        for classes in groups.values():
-            if len(classes) < 2:
-                continue
-
-            if all(x == classes[0] for x in classes):
-                self.merge_classes(classes)
-            else:
-                self.rename_classes(classes)
-
         if self.renames or self.merges:
             for target in self.container:
                 self.update_references(target)
