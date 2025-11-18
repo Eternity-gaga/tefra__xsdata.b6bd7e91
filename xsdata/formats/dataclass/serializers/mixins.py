@@ -653,9 +653,8 @@ class EventGenerator:
         for value in values:
             yield from self.convert_value(value, var, namespace)
 
-    def convert_tokens(
-        self, value: Any, var: XmlVar, namespace: Optional[str]
-    ) -> EventIterator:
+    def convert_tokens(self, value: Any, var: XmlVar, namespace: Optional[str]
+        ) ->EventIterator:
         """Convert an array of token values to sax events.
 
         Args:
@@ -666,12 +665,14 @@ class EventGenerator:
         Yields:
             An iterator of sax events.
         """
-        if value or var.nillable or var.required:
-            if value and collections.is_array(value[0]):
-                for val in value:
-                    yield from self.convert_element(val, var, namespace)
+        if value is None and var.nillable:
+            yield XmlWriterEvent.ATTR, QNames.XSI_NIL, "true"
+        elif value is not None:
+            encoded = self.encode_primitive(value, var)
+            if collections.is_array(encoded):
+                yield XmlWriterEvent.DATA, " ".join(str(x) for x in encoded)
             else:
-                yield from self.convert_element(value, var, namespace)
+                yield XmlWriterEvent.DATA, str(encoded)
 
     def convert_mixed_content(
         self,
