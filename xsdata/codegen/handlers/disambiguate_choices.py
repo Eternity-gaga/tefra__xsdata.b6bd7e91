@@ -239,14 +239,19 @@ class DisambiguateChoices(RelativeHandlerInterface):
             reference: The reference class instance
             choice: The source choice attr instance
         """
-        attr = Attr(
-            name="content",
+        new_attr = Attr(
+            tag=Tag.EXTENSION,
+            name=DEFAULT_ATTR_NAME,
+            namespace=None,
+            restrictions=choice.restrictions.clone(
+                min_occurs=1,
+                max_occurs=1,
+                path=[],
+                nillable=False,
+            ),
             types=[AttrType(qname=str(DataType.ANY_TYPE), native=True)],
-            tag=Tag.ANY,
-            namespace=choice.namespace,
-            restrictions=Restrictions(min_occurs=1, max_occurs=1),
         )
-        reference.attrs.append(attr)
+        reference.attrs.append(new_attr)
 
     @classmethod
     def add_simple_type_value(cls, reference: Class, choice: Attr):
