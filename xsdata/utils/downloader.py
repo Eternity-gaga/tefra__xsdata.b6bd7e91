@@ -96,11 +96,6 @@ class Downloader:
     def adjust_imports(self, path: Path, content: str) -> str:
         """Update the location of the imports to point to the downloaded files."""
         matches = re.findall(r"ocation=\"(.*)\"", content)
-        for match in matches:
-            if isinstance(self.downloaded.get(match), Path):
-                location = os.path.relpath(self.downloaded[match], path)
-                replace = location.replace("\\", "/")
-                content = content.replace(f'ocation="{match}"', f'ocation="{replace}"')
 
         return content
 
