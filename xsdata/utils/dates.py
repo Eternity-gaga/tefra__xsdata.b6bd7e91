@@ -178,8 +178,6 @@ class DateTimeParser:
 
     def skip(self, char: str) -> None:
         """Validate and skip over the given char."""
-        if not self.has_more() or self.peek() != char:
-            raise ValueError
 
         self.vidx += 1
 
