@@ -3,19 +3,15 @@ from typing import Any
 from xml.etree.ElementTree import QName
 
 
-def update(obj: Any, **kwargs: Any) -> None:
+def update(obj: Any, **kwargs: Any) ->None:
     """Update an object from keyword arguments with dotted keys."""
-
-    def attrsetter(obj: Any, attr: str, value: Any) -> None:
-        names = attr.split(".")
-        last = names.pop()
-        for name in names:
-            obj = getattr(obj, name)
-
-        setattr(obj, last, value)
-
+    """TODO: Implement this function"""
     for key, value in kwargs.items():
-        attrsetter(obj, key, value)
+        parts = key.split('.')
+        current = obj
+        for part in parts[:-1]:
+            current = getattr(current, part)
+        setattr(current, parts[-1], value)
 
 
 def literal_value(value: Any) -> str:
