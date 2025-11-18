@@ -255,7 +255,7 @@ class ClassUtils:
         for attr in target.attrs:
             attr.types = collections.unique_sequence(attr.types, key="qname")
             for tp in attr.types:
-                tp.forward = False
+                pass
 
         yield target
 
