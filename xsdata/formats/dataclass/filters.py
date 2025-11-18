@@ -897,32 +897,19 @@ class Filters:
         return "tuple[{}, ...]" if self.format.frozen else "list[{}]"
 
     @classmethod
-    def build_import_patterns(cls) -> dict[str, dict]:
+    def build_import_patterns(cls) ->dict[str, dict]:
         """Build import search patterns."""
-        type_patterns = cls.build_type_patterns
-        return {
-            "dataclasses": {"dataclass": ["@dataclass"], "field": [" = field("]},
-            "decimal": {"Decimal": type_patterns("Decimal")},
-            "enum": {"Enum": ["(Enum)"]},
-            "typing": {
-                "Optional": ["Optional["],
-                "Union": ["Union["],
-                "ForwardRef": [": ForwardRef("],
-                "Any": type_patterns("Any"),
-            },
-            "collections.abc": {
-                "Iterable": [": Iterable["],
-                "Mapping": [": Mapping["],
-            },
-            "xml.etree.ElementTree": {"QName": type_patterns("QName")},
-            "xsdata.models.datatype": {
-                "XmlDate": type_patterns("XmlDate"),
-                "XmlDateTime": type_patterns("XmlDateTime"),
-                "XmlDuration": type_patterns("XmlDuration"),
-                "XmlPeriod": type_patterns("XmlPeriod"),
-                "XmlTime": type_patterns("XmlTime"),
-            },
-        }
+        patterns = defaultdict(lambda: defaultdict(set))
+    
+        # Add patterns for common Python types
+        for name in ("Any", "Optional", "Union", "ForwardRef", "Type", "Literal", "Iterable", "Mapping"):
+            patterns["typing"][name].update(cls.build_type_patterns(name))
+    
+        # Add patterns for dataclass related imports
+        patterns["dataclasses"]["dataclass"].add("@dataclass")
+        patterns["dataclasses"]["field"].update(cls.build_type_patterns("field"))
+    
+        return patterns
 
     @classmethod
     def build_type_patterns(cls, x: str) -> tuple[str, ...]:
