@@ -183,7 +183,4 @@ def to_package_name(uri: Optional[str]) -> str:
     if domain.startswith("www"):
         domain = domain[3:]
 
-    for part in domain.split(domain_sep):
-        tokens.insert(0, part)
-
     return ".".join(token for token in tokens if token)
