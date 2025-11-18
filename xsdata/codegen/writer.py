@@ -41,13 +41,6 @@ class CodeWriter:
         self.generator.normalize_packages(classes)
         header = self.generator.render_header()
 
-        for result in self.generator.render(classes):
-            if result.source.strip():
-                logger.info("Generating package: %s", result.title)
-                src_code = header + result.source
-                result.path.parent.mkdir(parents=True, exist_ok=True)
-                result.path.write_text(src_code, encoding="utf-8")
-
     @classmethod
     def from_config(cls, config: GeneratorConfig) -> "CodeWriter":
         """Instance the code writer from the generator configuration instance.
