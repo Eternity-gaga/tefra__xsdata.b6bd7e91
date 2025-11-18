@@ -179,8 +179,6 @@ class DisambiguateChoices(RelativeHandlerInterface):
         """Return whether the choice attr is a simple type reference."""
         if any(tp.native for tp in choice.types):
             return True
-
-        source = self.container.find(choice.types[0].qname)
         return bool(source and source.is_enumeration)
 
     def create_ref_class(self, source: Class, choice: Attr, inner: bool) -> Class:
