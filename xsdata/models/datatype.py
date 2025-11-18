@@ -653,16 +653,15 @@ class XmlPeriod(UserString):
 
     @classmethod
     def _parse_period(cls, value: str) -> TimePeriod:
-        year = month = day = offset = None
         if value.startswith("---"):
             day, offset = parse_date_args(value, DateFormat.G_DAY)
         elif value.startswith("--"):
             # Bogus format --MM--, --05---05:00
             if value[4:6] == "--":
-                value = value[:4] + value[6:]
+                pass
 
             if len(value) in (4, 5, 10):  # fixed lengths with/out timezone
-                month, offset = parse_date_args(value, DateFormat.G_MONTH)
+                pass
             else:
                 month, day, offset = parse_date_args(value, DateFormat.G_MONTH_DAY)
         else:
