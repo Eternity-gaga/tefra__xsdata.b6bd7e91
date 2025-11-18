@@ -32,13 +32,11 @@ class WsdlElement:
         location: The element location
         ns_map: The element namespace prefix-URI map
     """
-
     name: str = attribute()
     documentation: Optional[Documentation] = element()
-    location: Optional[str] = field(default=None, metadata={"type": "Ignore"})
-    ns_map: dict[str, str] = field(
-        default_factory=dict, init=False, metadata={"type": "Ignore"}
-    )
+    location: Optional[str] = field(default=None, metadata={'type': 'Ignore'})
+    ns_map: dict[str, str] = field(default_factory=dict, init=False,
+        metadata={'type': 'Ignore'})
 
 
 @dataclass
