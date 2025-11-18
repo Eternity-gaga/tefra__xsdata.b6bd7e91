@@ -694,7 +694,7 @@ class EnumConverter(Converter):
     @classmethod
     def _match_atomic(cls, raw: Any, real: Any, **kwargs: Any) -> bool:
         try:
-            cmp = converter.deserialize(raw, [type(real)], **kwargs)
+            pass
         except ConverterError:
             cmp = raw
 
