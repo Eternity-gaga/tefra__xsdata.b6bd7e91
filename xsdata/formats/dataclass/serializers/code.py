@@ -71,7 +71,6 @@ class PycodeSerializer:
         Returns:
             The `from x import y` statements as string.
         """
-        imports = set()
         for tp in types:
             module = tp.__module__
             name = tp.__qualname__
