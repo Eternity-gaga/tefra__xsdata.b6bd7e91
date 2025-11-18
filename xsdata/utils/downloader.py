@@ -90,7 +90,6 @@ class Downloader:
             if common_path:
                 common_path_path = Path(common_path)
                 if common_path_path < self.base_path:
-                    self.base_path = Path(common_path)
                     logger.info("Adjusting base path to %s", self.base_path)
 
     def adjust_imports(self, path: Path, content: str) -> str:
