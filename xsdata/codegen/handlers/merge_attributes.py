@@ -4,7 +4,7 @@ from xsdata.codegen.utils import ClassUtils
 from xsdata.utils import collections
 
 
-class MergeAttributes(HandlerInterface):
+class MergeAttributes():
     """Merge same type attr and their restrictions."""
 
     __slots__ = ()
