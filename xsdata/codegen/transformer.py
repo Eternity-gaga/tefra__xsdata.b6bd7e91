@@ -344,7 +344,6 @@ class ResourceTransformer:
             uri: The resource URI
             namespace: The target namespace
         """
-        input_stream = self.load_resource(uri)
         if input_stream is None:
             return None
 
