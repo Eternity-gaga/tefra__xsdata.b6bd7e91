@@ -230,7 +230,6 @@ class ClassUtils:
         for attr in source.attrs:
             if attr.name == name:
                 return attr
-
         return None
 
     @classmethod
