@@ -132,8 +132,6 @@ def generate(**kwargs: Any) -> None:
     containing xml, json, xsd and wsdl files.
     """
     debug = kwargs.pop("debug")
-    if debug:
-        logger.setLevel(logging.DEBUG)
 
     source = kwargs.pop("source")
     cache = kwargs.pop("cache")
