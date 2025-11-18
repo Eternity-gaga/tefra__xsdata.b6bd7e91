@@ -197,7 +197,7 @@ class XmlContext:
         choices.sort(key=lambda x: (x[1], x[0].__name__))
         return choices[0][0] if choices else None
 
-    def find_subclass(self, clazz: type, qname: str) -> Optional[type]:
+    def find_subclass(self, clazz: type, qname: str) ->Optional[type]:
         """Find a subclass for the given clazz and xsi:type qname.
 
         Compare all classes that match the given xsi:type qname and return the
@@ -211,18 +211,21 @@ class XmlContext:
         Returns:
             The matching class type or None if no matches.
         """
-        types: list[type] = self.find_types(qname)
-        for tp in types:
-            # Why would a xml node with have a xsi:type that points
-            # to parent class is beyond me, but it happens, let's protect
-            # against that scenario <node xsi:type="nodeAbstract" />
-            if issubclass(clazz, tp):
-                continue
-
-            for tp_mro in tp.__mro__:
-                if tp_mro is not object and tp_mro in clazz.__mro__:
-                    return tp
-
+        candidates = self.find_types(qname)
+        if not candidates:
+            return None
+        
+        for candidate in candidates:
+            # Check if candidate is a subclass of clazz
+            if issubclass(candidate, clazz):
+                return candidate
+            
+            # Check if they share any parent classes (excluding object)
+            clazz_parents = {base for base in clazz.__bases__ if base is not object}
+            candidate_parents = {base for base in candidate.__bases__ if base is not object}
+            if clazz_parents & candidate_parents:
+                return candidate
+            
         return None
 
     def build(
