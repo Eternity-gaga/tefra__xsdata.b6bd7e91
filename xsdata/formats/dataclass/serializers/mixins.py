@@ -399,7 +399,7 @@ class EventContentHandler(EventHandler):
             A content handler instance.
         """
 
-    def start_document(self) -> None:
+    def start_document(self) ->None:
         """Start document notification receiver.
 
         Write the xml version and encoding, if the
