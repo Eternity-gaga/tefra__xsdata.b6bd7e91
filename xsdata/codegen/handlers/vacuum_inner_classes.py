@@ -53,7 +53,6 @@ class VacuumInnerClasses(HandlerInterface):
 
             if inner.extensions:
                 ext = inner.extensions[0]
-                attr_type.reference = ext.type.reference
                 attr_type.qname = ext.type.qname
                 attr_type.native = False
             else:
