@@ -796,7 +796,7 @@ class Filters:
 
         return result
 
-    def choice_type(self, obj: Class, choice: Attr) -> str:
+    def choice_type(self, obj: Class, choice: Attr) ->str:
         """Generate type hints for the given choice.
 
         Choices support a subset of features from normal attributes.
@@ -813,16 +813,10 @@ class Filters:
         Returns:
             The string representation of the type hint.
         """
-        result = self._field_type_names(obj, choice, choice=True)
-
-        if choice.is_tokens:
-            iterable_fmt = self._get_iterable_format()
-            result = iterable_fmt.format(result)
-
-        if result.startswith('"'):
-            return f"ForwardRef({result})"
-
-        return f"Type[{result}]"
+        type_names = self._field_type_names(obj, choice, choice=True)
+        if self.union_type and " | " in type_names:
+            return f"Type[{type_names}]"
+        return f"Type[{type_names}]"
 
     def _field_type_names(
         self,
