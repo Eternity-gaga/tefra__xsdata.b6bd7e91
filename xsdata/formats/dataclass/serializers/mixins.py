@@ -936,10 +936,7 @@ class EventGenerator:
                 value = getattr(obj, var.name)
                 if value is not None or (var.nillable and var.required):
                     yield var, value
-                index += 1
                 continue
-
-            indices = range(index, stop)
             end = next(
                 i for i in indices[::-1] if attrs[i].sequence == var.sequence
             )  # pragma: no cover
@@ -955,7 +952,6 @@ class EventGenerator:
                     if collections.is_array(values):
                         if j < len(values):
                             rolling = True
-                            value = values[j]
                             if value is not None or (var.nillable and var.required):
                                 yield var, value
                     elif j == 0:
