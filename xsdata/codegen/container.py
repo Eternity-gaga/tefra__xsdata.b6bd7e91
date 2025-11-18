@@ -192,15 +192,15 @@ class ClassContainer(ContainerInterface):
             ClassValidator(self).process()
 
     def process_classes(self, step: int) -> None:
+        for obj in self:
+            if obj.status < step:
+                self.process_class(obj, step)
         """Run the given step processors for all classes.
 
         Args:
             step: The step reference number
         """
         self.step = step
-        for obj in self:
-            if obj.status < step:
-                self.process_class(obj, step)
 
     def process_class(self, target: Class, step: int) -> None:
         """Run the step processors for the given class.
