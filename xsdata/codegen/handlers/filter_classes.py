@@ -32,10 +32,26 @@ class FilterClasses(ContainerHandlerInterface):
         Returns:
             The list of classes for generation.
         """
-        occurs = set()
-        for obj in self.container:
-            if obj.is_complex_type:
-                occurs.add(obj.ref)
-                occurs.update(obj.references)
-
-        return [obj for obj in self.container if obj.ref in occurs]
+        global_classes = []
+        all_classes = self.container.data
+    
+        # First identify all global classes (elements, complexTypes, etc.)
+        for cls in all_classes:
+            if any(tag in cls.tags for tag in ("element", "complexType", "binding", "operation", "message")):
+                global_classes.append(cls)
+    
+        if not global_classes:
+            return []
+    
+        # Now find all classes referenced by global classes (directly or indirectly)
+        result = set(global_classes)
+        queue = list(global_classes)
+    
+        while queue:
+            current = queue.pop()
+            for dep in current.dependencies():
+                if dep not in result:
+                    result.add(dep)
+                    queue.append(dep)
+    
+        return list(result)
