@@ -216,10 +216,6 @@ class ClassContainer(ContainerInterface):
             with stopwatch(processor.__class__.__name__):
                 processor.process(target)
 
-        for inner in target.inner:
-            if inner.status < step:
-                self.process_class(inner, step)
-
         target.status = Status(step + 1)
 
     def designate_classes(self) -> None:
