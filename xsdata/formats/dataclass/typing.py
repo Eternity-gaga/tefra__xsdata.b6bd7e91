@@ -111,10 +111,6 @@ def analyze_optional_origin(
     Returns:
         The old or new origin args and types.
     """
-    if origin in UNION_TYPES:
-        new_args = filter_none_type(args)
-        if len(new_args) == 1:
-            return get_origin(new_args[0]), get_args(new_args[0]), new_args
 
     return origin, args, types
 
