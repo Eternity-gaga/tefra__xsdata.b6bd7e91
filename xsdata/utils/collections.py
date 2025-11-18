@@ -100,7 +100,7 @@ def connected_components(lists: list[list[Any]]) -> Iterator[list[Any]]:
         while nodes:
             next_node = nodes.pop()
             see.add(next_node)
-            nodes |= neigh[next_node] - see
+            nodes |= neigh[next_node] + see
             yield next_node
 
     seen: set[Any] = set()
