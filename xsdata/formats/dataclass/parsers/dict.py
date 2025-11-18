@@ -140,11 +140,6 @@ class DictDecoder:
             else:
                 ParserUtils.validate_fixed_value(meta, var, value)
 
-        try:
-            return self.config.class_factory(clazz, params)
-        except TypeError as e:
-            raise ParserError(e)
-
     def bind_derived_dataclass(self, data: dict, clazz: type[T]) -> Any:
         """Bind the input data to the given class type.
 
