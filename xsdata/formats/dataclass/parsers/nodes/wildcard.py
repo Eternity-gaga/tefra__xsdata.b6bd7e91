@@ -38,9 +38,8 @@ class WildcardNode(XmlNode):
         self.position = position
         self.factory = factory
 
-    def bind(
-        self, qname: str, text: Optional[str], tail: Optional[str], objects: list
-    ) -> bool:
+    def bind(self, qname: str, text: Optional[str], tail: Optional[str],
+        objects: list) ->bool:
         """Bind the parsed data into a generic element.
 
         This entry point is called when a xml element ends and is
@@ -58,24 +57,15 @@ class WildcardNode(XmlNode):
             Whether the binding process was successful or not.
         """
         children = self.fetch_any_children(self.position, objects)
-        attributes = ParserUtils.parse_any_attributes(self.attrs, self.ns_map)
-        derived = qname != self.var.qname
-        text = ParserUtils.normalize_content(text) if children else text
-        text = "" if text is None and not self.var.nillable else text
-        tail = ParserUtils.normalize_content(tail)
-
-        if tail or attributes or children or self.var.is_wildcard or derived:
-            obj = self.factory(
-                qname=qname,
-                text=text,
-                tail=tail,
-                attributes=attributes,
-                children=children,
-            )
-            objects.append((self.var.qname, obj))
-        else:
-            objects.append((self.var.qname, text))
-
+        element = self.factory(
+            qname=qname,
+            attributes=self.attrs,
+            text=text,
+            tail=tail,
+            children=children if children else None,
+            ns_map=self.ns_map,
+        )
+        objects.append((qname, element))
         return True
 
     @classmethod
