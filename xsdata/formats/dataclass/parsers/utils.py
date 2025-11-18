@@ -120,10 +120,6 @@ class ParserUtils:
                 format=format or var.format,
             )
         except ConverterError as ex:
-            message = (
-                "Failed to convert value for "
-                f"`{meta.clazz.__qualname__}.{var.name}`\n  {ex}"
-            )
             if config.fail_on_converter_warnings:
                 raise ParserError(message)
 
