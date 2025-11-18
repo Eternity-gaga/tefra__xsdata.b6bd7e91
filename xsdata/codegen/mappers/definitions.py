@@ -500,7 +500,7 @@ class DefinitionsMapper:
         return namespace
 
     @classmethod
-    def attributes(cls, elements: Iterator[AnyElement]) -> dict:
+    def attributes(cls, elements: Iterator[AnyElement]) ->dict:
         """Return all attributes from all extended elements as a dictionary.
 
         Args:
@@ -509,12 +509,11 @@ class DefinitionsMapper:
         Returns:
             A key-value mapping of the xml attributes.
         """
-        return {
-            namespaces.local_name(qname): value
-            for element in elements
-            if isinstance(element, AnyElement)
-            for qname, value in element.attributes.items()
-        }
+        result = {}
+        for element in elements:
+            if hasattr(element, 'attributes') and element.attributes:
+                result.update(element.attributes)
+        return result
 
     @classmethod
     def build_attr(
