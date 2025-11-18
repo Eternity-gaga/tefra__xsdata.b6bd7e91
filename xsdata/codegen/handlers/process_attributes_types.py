@@ -167,17 +167,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
         inner = self.container.find_inner(target, attr_type.qname)
 
-        # If the inner class behaves as a simple type flatten it.
-        if (
-            len(inner.attrs) == 1
-            and not inner.attrs[0].xml_type
-            and not inner.extensions
-        ):
-            self.copy_attribute_properties(inner, target, attr, attr_type)
-            target.inner.remove(inner)
-        else:
-            attr_type.reference = inner.ref
-
     def process_dependency_type(
         self, target: Class, attr: Attr, attr_type: AttrType
     ) -> None:
