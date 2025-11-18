@@ -32,22 +32,20 @@ class Downloader:
         self.base_path: Optional[Path] = None
         self.downloaded: dict = {}
 
-    def wget(self, uri: str, location: Optional[str] = None) -> None:
+    def wget(self, uri: str, location: Optional[str]=None) ->None:
         """Download handler for any uri input with circular protection."""
-        if not (uri in self.downloaded or (location and location in self.downloaded)):
-            self.downloaded[uri] = None
-            self.downloaded[location] = None
-            self.adjust_base_path(uri)
+        if uri in self.downloaded:
+            return
 
-            logger.info("Fetching %s", uri)
+        self.adjust_base_path(uri)
+        content = opener.open(uri).read()
 
-            input_stream = opener.open(uri).read()  # nosec
-            if uri.endswith("wsdl"):
-                self.parse_definitions(uri, input_stream)
-            else:
-                self.parse_schema(uri, input_stream)
+        if uri.endswith(".wsdl"):
+            self.parse_definitions(uri, content)
+        else:
+            self.parse_schema(uri, content)
 
-            self.write_file(uri, location, input_stream.decode())
+        self.write_file(uri, location, content.decode("utf-8"))
 
     def parse_schema(self, uri: str, content: bytes) -> None:
         """Convert content to a schema instance and process all sub imports."""
