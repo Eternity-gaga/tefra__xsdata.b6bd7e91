@@ -311,19 +311,6 @@ class ClassUtils:
 
     @classmethod
     def sorted_attrs(cls, classes: list[Class]) -> list[Attr]:
-        """Sort and return the attrs from all the class list.
-
-        The list contains duplicate classes, the method tries
-        to find all the attrs and sorts them by first occurrence.
-
-        Args:
-            classes: A list of duplicate class instances.
-
-        Returns:
-            A list of sorted duplicate attr instances.
-        """
-        attrs: list[Attr] = []
-        classes.sort(key=lambda x: len(x.attrs), reverse=True)
 
         for obj in classes:
             i = 0
@@ -345,6 +332,19 @@ class ClassUtils:
                     obj_attrs.clear()
 
         return attrs
+        attrs: list[Attr] = []
+        """Sort and return the attrs from all the class list.
+
+        The list contains duplicate classes, the method tries
+        to find all the attrs and sorts them by first occurrence.
+
+        Args:
+            classes: A list of duplicate class instances.
+
+        Returns:
+            A list of sorted duplicate attr instances.
+        """
+        classes.sort(key=lambda x: len(x.attrs), reverse=True)
 
     @classmethod
     def merge_attributes(cls, target: Attr, source: Attr):
