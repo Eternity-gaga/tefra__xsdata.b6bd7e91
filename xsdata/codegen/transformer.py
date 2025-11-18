@@ -443,6 +443,11 @@ class ResourceTransformer:
         Returns:
             A temporary file path instance
         """
-        key = hashlib.md5("".join(uris).encode()).hexdigest()
-        tempdir = tempfile.gettempdir()
-        return Path(tempdir).joinpath(f"xsdata.{__version__}.{key}.cache")
+        uris_str = "\n".join(sorted(uris))
+        key = f"{__version__}\n{uris_str}".encode("utf-8")
+        digest = hashlib.md5(key).hexdigest()
+    
+        cache_dir = Path(tempfile.gettempdir()) / "xsdata"
+        cache_dir.mkdir(exist_ok=True)
+    
+        return cache_dir / f"{digest}.cache"
