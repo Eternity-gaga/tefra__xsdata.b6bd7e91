@@ -251,16 +251,21 @@ class ClassContainer(ContainerInterface):
         """
         self.data.setdefault(item.qname, []).append(item)
 
-    def remove(self, *items: Class) -> None:
+    def remove(self, *items: Class) ->None:
         """Safely remove classes from the container.
 
         Args:
             items: The classes to remove
         """
         for item in items:
-            self.data[item.qname] = [
-                c for c in self.data[item.qname] if c.ref != item.ref
-            ]
+            if item.qname in self.data:
+                # Create new list without the item to remove
+                remaining = [c for c in self.data[item.qname] if c is not item]
+                if remaining:
+                    self.data[item.qname] = remaining
+                else:
+                    # Remove the qname key if no classes left
+                    del self.data[item.qname]
 
     def reset(self, item: Class, qname: str) -> None:
         """Update the given class qualified name.
