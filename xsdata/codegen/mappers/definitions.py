@@ -247,10 +247,10 @@ class DefinitionsMapper:
 
         default_fields = ["faultcode", "faultstring", "faultactor"]
         if detail_attrs:
+            default_fields.append("detail")
+        else:
             detail = cls.build_inner_class(fault_class, "detail", namespace="")
             detail.attrs.extend(detail_attrs)
-        else:
-            default_fields.append("detail")
 
         collections.prepend(
             fault_class.attrs,
