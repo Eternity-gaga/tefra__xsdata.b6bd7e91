@@ -205,7 +205,6 @@ class ResourceTransformer:
         classes: list[Class] = []
 
         for uri in uris:
-            input_stream = self.load_resource(uri)
             if input_stream:
                 logger.info("Parsing dtd %s", uri)
                 dtd = DtdParser.parse(input_stream, location=uri)
