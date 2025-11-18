@@ -116,10 +116,14 @@ class ElementBase:
         return False
 
     @property
-    def prefix(self) -> Optional[str]:
+    def prefix(self) ->Optional[str]:
         """Return the namespace prefix for this element's type."""
-        ref = getattr(self, "ref", None)
-        return None if ref is None else text.prefix(ref)
+        type_value = getattr(self, "type", None)
+        if type_value and ":" in type_value:
+            prefix = type_value.split(":")[0]
+            if prefix in self.ns_map:
+                return prefix
+        return None
 
     @property
     def raw_namespace(self) -> Optional[str]:
