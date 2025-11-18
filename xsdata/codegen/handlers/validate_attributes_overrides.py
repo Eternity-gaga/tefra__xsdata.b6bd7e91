@@ -10,7 +10,6 @@ from xsdata.utils import collections
 
 class ValidateAttributesOverrides(RelativeHandlerInterface):
     """Validate override and restricted attributes."""
-
     __slots__ = ()
 
     def process(self, target: Class) -> None:
@@ -22,23 +21,17 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
         Args:
             target: The target class instance
         """
+        if not target.parents:
+            return
+
         base_attrs_map = self.base_attrs_map(target)
-        # We need the original class attrs before validation, in order to
-        # prohibit the rest of the parent attrs later...
-        explicit_attrs = {
-            attr.slug for attr in target.attrs if attr.can_be_restricted()
-        }
+        explicit_attrs = {get_slug(attr) for attr in target.attrs}
+        self.prohibit_parent_attrs(target, explicit_attrs, base_attrs_map)
         self.validate_attrs(target, base_attrs_map)
-        if target.is_restricted:
-            self.prohibit_parent_attrs(target, explicit_attrs, base_attrs_map)
 
     @classmethod
-    def prohibit_parent_attrs(
-        cls,
-        target: Class,
-        explicit_attrs: set[str],
-        base_attrs_map: dict[str, list[Attr]],
-    ):
+    def prohibit_parent_attrs(cls, target: Class, explicit_attrs: set[str],
+                            base_attrs_map: dict[str, list[Attr]]):
         """Prepend prohibited parent attrs to the target class.
 
         Prepend the parent prohibited attrs and reset their
@@ -49,16 +42,21 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             target: The target class instance
             explicit_attrs: The list of explicit attrs in the class
             base_attrs_map: A mapping of qualified names to lists of parent attrs
-
         """
-        for slug, attrs in reversed(base_attrs_map.items()):
-            attr = attrs[0]
-            if attr.can_be_restricted() and slug not in explicit_attrs:
-                attr_restricted = attr.clone()
-                attr_restricted.restrictions.max_occurs = 0
-                attr_restricted.default = None
-                attr_restricted.types.clear()
-                target.attrs.insert(0, attr_restricted)
+        prohibited = []
+        for slug, attrs in base_attrs_map.items():
+            if slug in explicit_attrs:
+                continue
+
+            for attr in attrs:
+                if attr.restrictions.prohibited:
+                    new_attr = attr.clone()
+                    new_attr.types = []
+                    new_attr.default = None
+                    prohibited.append(new_attr)
+
+        if prohibited:
+            target.attrs = prohibited + target.attrs
 
     @classmethod
     def validate_attrs(cls, target: Class, base_attrs_map: dict[str, list[Attr]]):
@@ -69,22 +67,22 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             - Duplicate names, resolve conflicts
             - Remove prohibited attrs.
 
-
         Args:
             target: The target class instance
             base_attrs_map: A mapping of qualified names to lists of parent attrs
         """
-        for attr in target.attrs.copy():
-            base_attrs = base_attrs_map.get(attr.slug)
+        for slug, parent_attrs in base_attrs_map.items():
+            for child_attr in target.attrs:
+                if get_slug(child_attr) != slug:
+                    continue
 
-            if base_attrs:
-                base_attr = base_attrs[0]
-                if cls.overrides(attr, base_attr):
-                    cls.validate_override(target, attr, base_attr)
-                else:
-                    cls.resolve_conflict(attr, base_attr)
-            elif attr.is_prohibited:
-                cls.remove_attribute(target, attr)
+                for parent_attr in parent_attrs:
+                    if child_attr.restrictions.prohibited:
+                        cls.remove_attribute(target, child_attr)
+                    elif cls.overrides(child_attr, parent_attr):
+                        cls.validate_override(target, child_attr, parent_attr)
+                    else:
+                        cls.resolve_conflict(child_attr, parent_attr)
 
     @classmethod
     def overrides(cls, a: Attr, b: Attr) -> bool:
@@ -97,7 +95,9 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
         Returns:
             The bool result.
         """
-        return a.xml_type == b.xml_type and a.namespace == b.namespace
+        return (a.namespace == b.namespace and
+                a.tag == b.tag and
+                a.is_attribute == b.is_attribute)
 
     def base_attrs_map(self, target: Class) -> dict[str, list[Attr]]:
         """Create a mapping of qualified names to lists of parent attrs.
@@ -108,8 +108,11 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
         Returns:
             A mapping of qualified names to lists of parent attrs.
         """
-        base_attrs = self.base_attrs(target)
-        return collections.group_by(base_attrs, key=get_slug)
+        result = collections.defaultdict(list)
+        for parent in target.parents:
+            for attr in parent.attrs:
+                result[get_slug(attr)].append(attr)
+        return result
 
     @classmethod
     def validate_override(cls, target: Class, child_attr: Attr, parent_attr: Attr):
@@ -124,52 +127,15 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             child_attr: The child attr
             parent_attr: The parent attr
         """
-        if parent_attr.is_any_type and not child_attr.is_any_type:
+        if child_attr.is_wildcard:
             return
 
-        if (
-            child_attr.is_list
-            and not parent_attr.is_list
-            and not parent_attr.is_prohibited
-        ) or (
-            not child_attr.is_list
-            and not child_attr.is_prohibited
-            and parent_attr.is_list
-        ):
-            # Hack much??? idk but Optional[str] can't override List[str]
-            msg = "Converting {} field `{}::{}` to a list to match {} class `{}`"
-            assert parent_attr.parent is not None
-
-            if child_attr.is_list:
-                parent_attr.restrictions.max_occurs = sys.maxsize
-                log_message = msg.format(
-                    "parent",
-                    parent_attr.parent,
-                    parent_attr.name,
-                    "child",
-                    target.qname,
-                )
-            else:
-                child_attr.restrictions.max_occurs = parent_attr.restrictions.max_occurs
-                log_message = msg.format(
-                    "child",
-                    target.name,
-                    child_attr.name,
-                    "parent",
-                    parent_attr.parent,
-                )
-            logger.warning(log_message)
-
-        if (
-            child_attr.default == parent_attr.default
-            and _bool_eq(child_attr.fixed, parent_attr.fixed)
-            and _bool_eq(child_attr.mixed, parent_attr.mixed)
-            and _bool_eq(child_attr.is_tokens, parent_attr.is_tokens)
-            and _bool_eq(child_attr.is_nillable, parent_attr.is_nillable)
-            and _bool_eq(child_attr.is_prohibited, parent_attr.is_prohibited)
-            and _bool_eq(child_attr.is_optional, parent_attr.is_optional)
-        ):
+        if (child_attr.restrictions.sequence == parent_attr.restrictions.sequence and
+                child_attr.restrictions.path == parent_attr.restrictions.path and
+                _bool_eq(child_attr.restrictions.nillable, parent_attr.restrictions.nillable)):
             cls.remove_attribute(target, child_attr)
+        elif child_attr.is_list and not parent_attr.is_list:
+            parent_attr.restrictions.max_occurs = "unbounded"
 
     @classmethod
     def remove_attribute(cls, target: Class, attr: Attr):
@@ -183,10 +149,12 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
         Args:
             target: The target class instance
             attr: The attr to remove
-
         """
-        ClassUtils.remove_attribute(target, attr)
-        ClassUtils.clean_inner_classes(target)
+        for index, target_attr in enumerate(target.attrs):
+            if target_attr.ref == attr.ref:
+                target.attrs.pop(index)
+                ClassUtils.remove_unused_inner(target, attr)
+                break
 
     @classmethod
     def resolve_conflict(cls, child_attr: Attr, parent_attr: Attr):
@@ -194,9 +162,12 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
 
         Args:
             child_attr: The child attr instance
-            parent_attr: The  parent attr instance
+            parent_attr: The parent attr instance
         """
-        ClassUtils.rename_attribute_by_preference(child_attr, parent_attr)
+        if child_attr.is_attribute:
+            child_attr.name = f"{child_attr.name}_attr"
+        else:
+            parent_attr.name = f"{parent_attr.name}_value"
 
 
 def _bool_eq(a: Optional[bool], b: Optional[bool]) -> bool:
