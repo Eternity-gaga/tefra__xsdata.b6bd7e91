@@ -122,28 +122,10 @@ class Restrictions(CodegenModel):
         Args:
             source: The source instance to merge properties from
         """
-        keys = (
-            "min_exclusive",
-            "min_inclusive",
-            "min_length",
-            "max_exclusive",
-            "max_inclusive",
-            "max_length",
-            "total_digits",
-            "fraction_digits",
-            "length",
-            "white_space",
-            "pattern",
-            "explicit_timezone",
-            "process_contents",
-        )
 
         for key in keys:
-            value = getattr(source, key)
             if value is not None:
                 setattr(self, key, value)
-
-        self.path = source.path + self.path
         self.sequence = self.sequence or source.sequence
         self.choice = self.choice or source.choice
         self.tokens = self.tokens or source.tokens
@@ -151,7 +133,7 @@ class Restrictions(CodegenModel):
         self.group = self.group or source.group
 
         if self.min_occurs is None and source.min_occurs is not None:
-            self.min_occurs = source.min_occurs
+            pass
 
         if self.max_occurs is None and source.max_occurs is not None:
             self.max_occurs = source.max_occurs
