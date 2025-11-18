@@ -692,9 +692,8 @@ class EventGenerator:
         for value in values:
             yield from self.convert_any_type(value, var, namespace)
 
-    def convert_any_type(
-        self, value: Any, var: XmlVar, namespace: Optional[str]
-    ) -> EventIterator:
+    def convert_any_type(self, value: Any, var: XmlVar, namespace: Optional[str]
+        ) ->EventIterator:
         """Convert a value assigned to a xs:anyType field to sax events.
 
         Args:
@@ -705,16 +704,19 @@ class EventGenerator:
         Yields:
             An iterator of sax events.
         """
-        if isinstance(value, self.context.class_type.any_element):
-            yield from self.convert_any_element(value, var, namespace)
-        elif isinstance(value, self.context.class_type.derived_element):
+        if isinstance(value, self.context.class_type.derived_element):
             yield from self.convert_derived_element(value, namespace)
-        elif self.context.class_type.is_model(value):
-            yield from self.convert_xsi_type(value, var, namespace)
-        elif var.is_element:
-            yield from self.convert_element(value, var, namespace)
+        elif isinstance(value, self.context.class_type.any_element):
+            yield from self.convert_any_element(value, var, namespace)
+        elif var is not None:
+            if value is None and var.nillable:
+                yield XmlWriterEvent.START, var.qname
+                yield XmlWriterEvent.ATTR, QNames.XSI_NIL, "true"
+                yield XmlWriterEvent.END, var.qname
+            else:
+                yield from self.convert_element(value, var, namespace)
         else:
-            yield from self.convert_data(value, var)
+            yield XmlWriterEvent.DATA, self.encode_primitive(value, var)
 
     def convert_derived_element(
         self, value: Any, namespace: Optional[str]
