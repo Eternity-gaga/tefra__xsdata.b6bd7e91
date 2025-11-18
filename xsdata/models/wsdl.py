@@ -302,7 +302,7 @@ class Definitions(ExtensibleElement):
         """Find a binding by name or raise an error."""
         return find_or_die(self.bindings, name, "Binding")
 
-    def find_message(self, name: str) -> Message:
+    def find_message(self, name: str) ->Message:
         """Find a message by name or raise an error."""
         return find_or_die(self.messages, name, "Message")
 
