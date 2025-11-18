@@ -84,12 +84,32 @@ def capitalize(value: str, **kwargs: Any) -> str:
     return value[0].upper() + value[1:]
 
 
-def original_case(value: str, **kwargs: Any) -> str:
+def original_case(value: str, **kwargs: Any) ->str:
     """Return the input string but ensure it's a valid Python variable."""
-    # Strip out all characters that are not alphanumeric or underscores
-    value = re.sub(r"\W", "", value)
-    # Then strip out leading digit and underscore characters
-    return re.sub(r"^[^a-zA-Z_]+", "", value)
+    if not value:
+        return "_"
+    
+    # Handle first character (can't be number)
+    first_char = value[0]
+    if first_char.isdigit():
+        result = '_' + first_char
+    elif not (first_char == '_' or first_char.isalpha()):
+        result = '_'
+    else:
+        result = first_char
+    
+    # Handle remaining characters
+    for c in value[1:]:
+        if c == '_' or c.isalnum():
+            result += c
+        else:
+            result += '_'
+    
+    # Check if it's a reserved word
+    if is_reserved(result):
+        result += '_'
+    
+    return result
 
 
 def pascal_case(value: str, **kwargs: Any) -> str:
