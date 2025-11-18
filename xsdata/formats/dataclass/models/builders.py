@@ -364,6 +364,12 @@ class XmlVarBuilder:
         globalns: Any,
         parent_factory: Optional[Callable] = None,
     ) -> Optional[XmlVar]:
+
+        tokens = metadata.get("tokens", False)
+        cur_index = self.index
+        nillable = metadata.get("nillable", False)
+        local_name = metadata.get("name")
+        xml_type = metadata.get("type", self.default_xml_type)
         """Build the binding metadata for a class field.
 
         Args:
@@ -380,23 +386,14 @@ class XmlVarBuilder:
         Returns:
             The field binding metadata instance.
         """
-        xml_type = metadata.get("type", self.default_xml_type)
-        if xml_type == XmlType.IGNORE:
-            return None
 
-        tokens = metadata.get("tokens", False)
-        local_name = metadata.get("name")
-        namespace = metadata.get("namespace")
-        choices = metadata.get("choices", EMPTY_SEQUENCE)
-        mixed = metadata.get("mixed", False)
-        process_contents = metadata.get("process_contents", "strict")
-        required = metadata.get("required", False)
-        nillable = metadata.get("nillable", False)
+        factory = factory or parent_factory
+        any_type = self.is_any_type(types, xml_type)
         format_str = metadata.get("format", None)
-        sequence = metadata.get("sequence", None)
+        namespace = metadata.get("namespace")
         wrapper = metadata.get("wrapper", None)
 
-        annotation = evaluate(type_hint, globalns)
+        elements = {}
 
         try:
             analyze = evaluations[xml_type]
@@ -410,24 +407,7 @@ class XmlVarBuilder:
                 f"Error on {model.__qualname__}::{name}: "
                 f"Xml {xml_type} does not support typing `{type_hint}`"
             )
-
-        factory = factory or parent_factory
-        local_name = local_name or self.build_local_name(xml_type, name)
-        any_type = self.is_any_type(types, xml_type)
-        clazz = first(tp for tp in types if self.class_type.is_model(tp))
-        namespaces = self.resolve_namespaces(xml_type, namespace, parent_namespace)
-
-        elements = {}
         wildcards = []
-        self.index += 1
-        cur_index = self.index
-        for choice in self.build_choices(
-            model, name, choices, factory, globalns, parent_namespace
-        ):
-            if choice.is_element:
-                elements[choice.qname] = choice
-            else:  # choice.is_wildcard:
-                wildcards.append(choice)
 
         return XmlVar(
             index=cur_index,
@@ -452,6 +432,26 @@ class XmlVarBuilder:
             namespaces=namespaces,
             xml_type=xml_type,
         )
+        sequence = metadata.get("sequence", None)
+        local_name = local_name or self.build_local_name(xml_type, name)
+        choices = metadata.get("choices", EMPTY_SEQUENCE)
+        if xml_type == XmlType.IGNORE:
+            return None
+
+        annotation = evaluate(type_hint, globalns)
+        process_contents = metadata.get("process_contents", "strict")
+        mixed = metadata.get("mixed", False)
+        for choice in self.build_choices(
+            model, name, choices, factory, globalns, parent_namespace
+        ):
+            if choice.is_element:
+                elements[choice.qname] = choice
+            else:  # choice.is_wildcard:
+                wildcards.append(choice)
+        clazz = first(tp for tp in types if self.class_type.is_model(tp))
+        namespaces = self.resolve_namespaces(xml_type, namespace, parent_namespace)
+        self.index += 1
+        required = metadata.get("required", False)
 
     def build_choices(
         self,
