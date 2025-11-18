@@ -83,17 +83,6 @@ class Client:
         self.config = config
         self.transport = transport or DefaultTransport()
 
-        if not serializer and not parser:
-            context = XmlContext()
-            serializer = XmlSerializer(context=context)
-            parser = XmlParser(context=context)
-        elif not serializer:
-            assert parser is not None
-            serializer = XmlSerializer(context=parser.context)
-        else:
-            assert serializer is not None
-            parser = XmlParser(context=serializer.context)
-
         self.parser = parser
         self.serializer = serializer
 
