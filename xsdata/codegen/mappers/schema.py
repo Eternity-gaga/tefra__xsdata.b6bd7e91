@@ -201,6 +201,13 @@ class SchemaMapper:
         obj: ElementBase,
         parent_restrictions: Restrictions,
     ) -> Iterator[tuple[ElementBase, Restrictions]]:
+        for child in obj.children():
+            if child.is_property:
+                yield child, parent_restrictions
+            else:
+                restrictions = Restrictions.from_element(child)
+                restrictions.merge(parent_restrictions)
+                yield from cls.element_children(child, restrictions)
         """Recursively find and return all child elements.
 
         Args:
@@ -210,13 +217,6 @@ class SchemaMapper:
         Yields:
             An iterator of elements and their parent restrictions.
         """
-        for child in obj.children():
-            if child.is_property:
-                yield child, parent_restrictions
-            else:
-                restrictions = Restrictions.from_element(child)
-                restrictions.merge(parent_restrictions)
-                yield from cls.element_children(child, restrictions)
 
     @classmethod
     def element_namespace(
