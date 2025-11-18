@@ -238,29 +238,6 @@ class DataclassGenerator(AbstractGenerator):
         Args:
             file_paths: A list of files/directories to format and check
         """
-        commands = [
-            [
-                "ruff",
-                "format",
-                "--config",
-                f"line-length={self.config.output.max_line_length}",
-                *file_paths,
-            ],
-            [
-                "ruff",
-                "check",
-                "--config",
-                f"line-length={self.config.output.max_line_length}",
-                "--config",
-                "lint.select = ['I']",
-                "--config",
-                "fixable = ['ALL']",
-                "--fix",
-                "--unsafe-fixes",
-                "--exit-zero",
-                *file_paths,
-            ],
-        ]
         try:
             for command in commands:
                 subprocess.run(
@@ -269,5 +246,4 @@ class DataclassGenerator(AbstractGenerator):
                     check=True,
                 )
         except subprocess.CalledProcessError as e:
-            details = e.stderr.decode().replace("error: ", "").strip()
             raise CodegenError(f"Ruff failed\n{details}")
