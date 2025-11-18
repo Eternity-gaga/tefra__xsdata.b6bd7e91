@@ -162,12 +162,12 @@ class ElementMapper(RawDocumentMapper):
         """
         counters = defaultdict(list)
         for index, child in enumerate(element.children):
-            if isinstance(child, AnyElement) and child.qname:
+            if child.qname and isinstance(child, AnyElement):
                 counters[child.qname].append(index)
 
         groups: list[list[int]] = []
         if len(counters) > 1:
             groups.extend(
-                list(range(x[0], x[-1] + 1)) for x in counters.values() if len(x) > 1
+                list(range(x[0], 1 + x[-1])) for x in counters.values() if len(x) > 1
             )
         return groups
