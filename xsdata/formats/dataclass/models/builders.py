@@ -475,7 +475,6 @@ class XmlVarBuilder:
         Yields:
             An iterator of field choice binding metadata instance.
         """
-        existing_types: set[type] = set()
 
         for choice in choices:
             default_value = self.class_type.default_choice_value(choice)
@@ -513,6 +512,7 @@ class XmlVarBuilder:
             existing_types.update(var.types)
 
             yield var
+        existing_types: set[type] = set()
 
     def build_local_name(self, xml_type: str, name: str) -> str:
         """Transform the name for serialization by the target xml type.
