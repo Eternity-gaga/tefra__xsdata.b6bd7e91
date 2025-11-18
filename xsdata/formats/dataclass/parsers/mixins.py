@@ -45,12 +45,8 @@ class PushParser:
         """
         return self.parse(str(path.resolve()), clazz, ns_map)
 
-    def from_string(
-        self,
-        source: str,
-        clazz: Optional[type[T]] = None,
-        ns_map: Optional[dict[Optional[str], str]] = None,
-    ) -> T:
+    def from_string(self, source: str, clazz: Optional[type[T]]=None, ns_map:
+        Optional[dict[Optional[str], str]]=None) ->T:
         """Parse the input source string into the target class type.
 
         If no clazz is provided, the binding context will try
@@ -64,7 +60,7 @@ class PushParser:
         Returns:
             An instance of the specified class representing the parsed content.
         """
-        return self.from_bytes(source.encode(), clazz, ns_map)
+        return self.parse(io.StringIO(source), clazz, ns_map)
 
     def from_bytes(
         self,
