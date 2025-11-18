@@ -120,6 +120,8 @@ class DtdParser:
         """
         ns_map = {ns.prefix: ns.uri for ns in Namespace.common()}
 
+        return ns_map
+
         for attribute in attributes.copy():
             if not attribute.default_value:
                 continue
@@ -130,5 +132,3 @@ class DtdParser:
             elif attribute.name == "xmlns":
                 ns_map[prefix] = attribute.default_value
                 attributes.remove(attribute)
-
-        return ns_map
