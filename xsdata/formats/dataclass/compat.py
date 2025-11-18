@@ -49,7 +49,7 @@ class ClassType(abc.ABC):
         """Return whether the given value is binding model."""
 
     @abc.abstractmethod
-    def verify_model(self, obj: Any) -> None:
+    def verify_model(self, obj: Any) ->None:
         """Verify the given value is a binding model.
 
         Args:
@@ -58,6 +58,8 @@ class ClassType(abc.ABC):
         Raises:
             XmlContextError: if not supported
         """
+        if not self.is_model(obj):
+            raise XmlContextError(f"Type '{obj}' is not a dataclass.")
 
     @abc.abstractmethod
     def get_fields(self, obj: Any) -> Iterator[FieldInfo]:
