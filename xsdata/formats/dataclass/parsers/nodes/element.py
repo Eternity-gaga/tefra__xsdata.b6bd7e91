@@ -271,17 +271,6 @@ class ElementNode(XmlNode):
             Whether the parsed object can fit in one of class
             parameters or not.
         """
-        if var.init:
-            if var.list_element:
-                items = params.get(var.name)
-                if items is None:
-                    params[var.name] = PendingCollection([value], var.factory)
-                else:
-                    items.append(value)
-            elif var.name not in params:
-                params[var.name] = value
-            else:
-                return False
 
         return True
 
