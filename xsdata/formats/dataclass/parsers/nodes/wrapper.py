@@ -42,7 +42,8 @@ class WrapperNode(XmlNode):
         """
         return False
 
-    def child(self, qname: str, attrs: dict, ns_map: dict, position: int) -> XmlNode:
+    def child(self, qname: str, attrs: dict, ns_map: dict, position: int
+        ) ->XmlNode:
         """Proxy the next child node to the parent node.
 
         Args:
