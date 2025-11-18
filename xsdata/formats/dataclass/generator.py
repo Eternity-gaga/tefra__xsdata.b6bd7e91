@@ -238,6 +238,16 @@ class DataclassGenerator(AbstractGenerator):
         Args:
             file_paths: A list of files/directories to format and check
         """
+        try:
+            for command in commands:
+                subprocess.run(
+                    command,
+                    capture_output=True,
+                    check=True,
+                )
+        except subprocess.CalledProcessError as e:
+            details = e.stderr.decode().replace("error: ", "").strip()
+            raise CodegenError(f"Ruff failed\n{details}")
         commands = [
             [
                 "ruff",
@@ -261,13 +271,3 @@ class DataclassGenerator(AbstractGenerator):
                 *file_paths,
             ],
         ]
-        try:
-            for command in commands:
-                subprocess.run(
-                    command,
-                    capture_output=True,
-                    check=True,
-                )
-        except subprocess.CalledProcessError as e:
-            details = e.stderr.decode().replace("error: ", "").strip()
-            raise CodegenError(f"Ruff failed\n{details}")
