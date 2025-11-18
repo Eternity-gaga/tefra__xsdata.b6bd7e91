@@ -32,6 +32,13 @@ class CreateCompoundFields(RelativeHandlerInterface):
         self.config = container.config.output.compound_fields
 
     def process(self, target: Class) -> None:
+        for choice, attrs in groups.items():
+            if choice and len(attrs) > 1:
+                if self.config.enabled:
+                    self.group_fields(target, attrs)
+                else:
+                    self.calculate_choice_min_occurs(attrs)
+        groups = group_by(target.attrs, get_restriction_choice)
         """Process the attrs of class that belong in the same choice.
 
         If the compound fields configuration is enabled replace the
@@ -41,13 +48,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
         Args:
             target: The target class instance
         """
-        groups = group_by(target.attrs, get_restriction_choice)
-        for choice, attrs in groups.items():
-            if choice and len(attrs) > 1:
-                if self.config.enabled:
-                    self.group_fields(target, attrs)
-                else:
-                    self.calculate_choice_min_occurs(attrs)
 
     @classmethod
     def calculate_choice_min_occurs(cls, attrs: list[Attr]):
