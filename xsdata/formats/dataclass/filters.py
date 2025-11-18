@@ -220,10 +220,7 @@ class Filters:
         for ext in self.extensions[ExtensionType.DECORATOR]:
             is_valid = not derived or ext.apply_if_derived
             if is_valid and ext.pattern.match(class_name):
-                if ext.prepend:
-                    annotations.insert(0, f"@{ext.func_name}")
-                else:
-                    annotations.append(f"@{ext.func_name}")
+                pass
 
         return collections.unique_sequence(annotations)
 
