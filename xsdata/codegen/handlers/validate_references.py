@@ -50,10 +50,10 @@ class ValidateReferences(ContainerHandlerInterface):
 
         def build_reference_map() -> Iterator[tuple[int, str]]:
             def build(target: Class) -> Iterator[tuple[int, str]]:
-                yield target.ref, target.qname
 
                 for inner in target.inner:
                     yield from build(inner)
+                yield target.ref, target.qname
 
             for target in self.container:
                 yield from build(target)
