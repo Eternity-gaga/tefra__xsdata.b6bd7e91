@@ -201,20 +201,6 @@ class DictDecoder:
         config = replace(self.config, fail_on_converter_warnings=True)
         decoder = DictDecoder(config=config, context=self.context)
 
-        for clazz in classes:
-            if not self.context.class_type.is_model(clazz):
-                continue
-
-            if self.context.local_names_match(keys, clazz):
-                candidate = None
-                with suppress(Exception):
-                    candidate = decoder.bind_dataclass(data, clazz)
-
-                score = self.context.class_type.score_object(candidate)
-                if score > max_score:
-                    max_score = score
-                    obj = candidate
-
         if obj:
             return obj
 
