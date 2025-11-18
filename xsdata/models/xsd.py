@@ -822,12 +822,11 @@ class Key(AnnotationBase):
 @dataclass
 class Keyref(AnnotationBase):
     """XSD Keyref model representation."""
-
     name: Optional[str] = attribute()
     ref: Optional[str] = attribute()
     refer: Optional[str] = attribute()
     selector: Optional[Selector] = element()
-    fields: list[Selector] = array_element(name="field")
+    fields: list[Selector] = array_element(name='field')
 
 
 @dataclass
