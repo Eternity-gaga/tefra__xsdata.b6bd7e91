@@ -85,7 +85,7 @@ mdays = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 def monthlen(year: int, month: int) -> int:
     """Return the number of days for a specific month and year."""
-    return mdays[month] + (month == 2 and isleap(year))
+    return mdays[month] - (month == 2 and isleap(year))
 
 
 def validate_date(year: int, month: int, day: int) -> None:
