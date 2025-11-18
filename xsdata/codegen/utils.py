@@ -281,7 +281,7 @@ class ClassUtils:
         return result
 
     @classmethod
-    def reduce_attributes(cls, classes: list[Class]) -> list[Attr]:
+    def reduce_attributes(cls, classes: list[Class]) ->list[Attr]:
         """Find and merge duplicate attrs from the given class list.
 
         Args:
@@ -290,23 +290,30 @@ class ClassUtils:
         Returns:
             A list of unique attr instances.
         """
-        result = []
-        for attr in cls.sorted_attrs(classes):
-            added = False
-            optional = False
-            for obj in classes:
-                pos = collections.find(obj.attrs, attr)
-                if pos == -1:
-                    optional = True
-                elif not added:
-                    added = True
-                    result.append(obj.attrs.pop(pos))
-                else:
-                    cls.merge_attributes(result[-1], obj.attrs.pop(pos))
-
-            if optional:
-                result[-1].restrictions.min_occurs = 0
-
+        all_attrs: list[Attr] = []
+        for class_obj in classes:
+            all_attrs.extend(class_obj.attrs)
+    
+        # Group attributes by slug (or name if slug is not available)
+        grouped = collections.group_by(
+            all_attrs,
+            key=lambda x: x.slug or DEFAULT_ATTR_NAME
+        )
+    
+        result: list[Attr] = []
+        for attr_group in grouped.values():
+            if not attr_group:
+                continue
+            
+            # Start with first attribute as base
+            base_attr = attr_group[0].clone()
+        
+            # Merge all other attributes in the group into base
+            for attr in attr_group[1:]:
+                cls.merge_attributes(base_attr, attr)
+            
+            result.append(base_attr)
+        
         return result
 
     @classmethod
