@@ -173,24 +173,6 @@ class ClassContainer(ContainerInterface):
 
         return classes[0]
 
-    def process(self) -> None:
-        """Run the processor and filter steps."""
-        self.validate_classes()
-        self.process_classes(Steps.UNGROUP)
-        self.remove_groups()
-        self.process_classes(Steps.FLATTEN)
-        self.filter_classes()
-        self.process_classes(Steps.SANITIZE)
-        self.process_classes(Steps.RESOLVE)
-        self.process_classes(Steps.CLEANUP)
-        self.process_classes(Steps.FINALIZE)
-        self.designate_classes()
-
-    def validate_classes(self) -> None:
-        """Merge redefined classes."""
-        with stopwatch("ClassValidator"):
-            ClassValidator(self).process()
-
     def process_classes(self, step: int) -> None:
         """Run the given step processors for all classes.
 
@@ -239,10 +221,6 @@ class ClassContainer(ContainerInterface):
         with stopwatch(FilterClasses.__name__):
             FilterClasses(self).run()
 
-    def remove_groups(self) -> None:
-        """Remove xs:groups and xs:attributeGroups from the container."""
-        self.set([x for x in iter(self) if not x.is_group])
-
     def add(self, item: Class) -> None:
         """Add class item to the container.
 
@@ -271,15 +249,6 @@ class ClassContainer(ContainerInterface):
         """
         self.data[qname] = [c for c in self.data[qname] if c.ref != item.ref]
         self.add(item)
-
-    def set(self, items: list[Class]) -> None:
-        """Set the list of classes to the container.
-
-        Args:
-            items: The list of classes
-        """
-        self.data.clear()
-        self.extend(items)
 
     def extend(self, items: list[Class]) -> None:
         """Add a list of classes to the container.
