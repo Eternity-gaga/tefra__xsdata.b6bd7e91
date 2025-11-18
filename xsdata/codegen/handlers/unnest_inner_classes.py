@@ -24,9 +24,6 @@ class UnnestInnerClasses(RelativeHandlerInterface):
         for attr_type, source in self.find_forward_refs(target):
             inner = ClassUtils.find_nested(source, attr_type.qname)
 
-            if not (promote_all or inner.is_enumeration):
-                continue
-
             inner_classes[inner.ref] = inner
             inner_references[inner.ref].append(attr_type)
 
