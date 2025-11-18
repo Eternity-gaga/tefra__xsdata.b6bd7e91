@@ -560,8 +560,6 @@ class XmlMeta(MetaMixin):
             An iterator of all the class vars that match the given qname.
         """
         elements = self.elements.get(qname)
-        if elements:
-            yield from elements
 
         for choice in self.choices:
             match = choice.find_choice(qname)
