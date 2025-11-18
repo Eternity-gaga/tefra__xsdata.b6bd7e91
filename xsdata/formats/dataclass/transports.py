@@ -6,16 +6,19 @@ from requests import Response, Session
 
 class Transport(abc.ABC):
     """An HTTP transport interface."""
-
     __slots__ = ()
 
     @abc.abstractmethod
-    def get(self, url: str, params: dict, headers: dict) -> bytes:
+    def get(self, url: str, params: dict, headers: dict) ->bytes:
         """Send a GET request."""
+        """TODO: Implement this function"""
+        pass
 
     @abc.abstractmethod
-    def post(self, url: str, data: Any, headers: dict) -> bytes:
+    def post(self, url: str, data: Any, headers: dict) ->bytes:
         """Send a POST request."""
+        """TODO: Implement this function"""
+        pass
 
 
 class DefaultTransport(Transport):
