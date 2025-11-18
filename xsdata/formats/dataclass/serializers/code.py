@@ -150,7 +150,7 @@ class PycodeSerializer:
             yield str(obj)
             return
 
-        next_level = level + 1
+        next_level = 1 + level
         yield "{\n"
         for key, value in obj.items():
             yield spaces * next_level
