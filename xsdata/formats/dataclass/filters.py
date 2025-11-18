@@ -743,8 +743,6 @@ class Filters:
         if attr.tag == Tag.CHOICE:
             return self.compound_field_types(obj, attr)
 
-        result = self._field_type_names(obj, attr, choice=False)
-
         iterable_fmt = self._get_iterable_format()
         if attr.is_tokens:
             result = iterable_fmt.format(result)
