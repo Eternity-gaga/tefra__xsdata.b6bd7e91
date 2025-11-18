@@ -74,162 +74,6 @@ class EventHandler(abc.ABC):
         "tail",
     )
 
-    def __init__(self, config: SerializerConfig, ns_map: dict):
-        """Initialize the event handler."""
-        self.config = config
-        self.ns_map = ns_map
-
-        self.in_tail = False
-        self.tail: Optional[str] = None
-        self.attrs: dict = {}
-        self.ns_context: list[dict] = []
-        self.pending_tag: Optional[tuple] = None
-        self.pending_prefixes: list[list] = []
-
-    def write(self, events: EventIterator) -> None:
-        """Feed the sax content handler with events.
-
-        The receiver will also add additional root attributes
-        like xsi or no namespace location.
-
-        Args:
-            events: An iterator of sax events
-
-        Raises:
-            XmlWriterError: On unknown events.
-        """
-        self.start_document()
-
-        if self.config.schema_location:
-            self.add_attribute(
-                QNames.XSI_SCHEMA_LOCATION,
-                self.config.schema_location,
-                root=True,
-            )
-
-        if self.config.no_namespace_schema_location:
-            self.add_attribute(
-                QNames.XSI_NO_NAMESPACE_SCHEMA_LOCATION,
-                self.config.no_namespace_schema_location,
-                root=True,
-            )
-
-        for name, *args in events:
-            if name == XmlWriterEvent.START:
-                self.start_tag(*args)
-            elif name == XmlWriterEvent.END:
-                self.end_tag(*args)
-            elif name == XmlWriterEvent.ATTR:
-                self.add_attribute(*args)
-            elif name == XmlWriterEvent.DATA:
-                self.set_data(*args)
-            else:
-                raise XmlWriterError(f"Unhandled event: `{name}`")
-
-        self.end_document()
-
-    def start_tag(self, qname: str) -> None:
-        """Start tag notification receiver.
-
-        The receiver will flush the start of any pending element, create
-        new namespaces context and queue the current tag for generation.
-
-        Args:
-            qname: The qualified name of the starting element
-        """
-        self.flush_start(False)
-
-        self.ns_context.append(self.ns_map.copy())
-        self.ns_map = self.ns_context[-1]
-
-        self.pending_tag = split_qname(qname)
-        self.add_namespace(self.pending_tag[0])
-
-    def add_attribute(self, qname: str, value: Any, root: bool = False) -> None:
-        """Add attribute notification receiver.
-
-        The receiver will convert the key to a namespace, name tuple and
-        convert the value to string. Internally the converter will also
-        generate any missing namespace prefixes.
-
-        Args:
-            qname: The qualified name of the attribute
-            value: The value of the attribute
-            root: Specifies if attribute is for the root element
-
-        Raises:
-            XmlWriterError: If it's not a root element attribute
-                and not no element is pending to start.
-        """
-        if not self.pending_tag and not root:
-            raise XmlWriterError("Empty pending tag.")
-
-        if self.is_xsi_type(qname, value):
-            value = QName(value)
-
-        name_tuple = split_qname(qname)
-        self.attrs[name_tuple] = self.encode_data(value)
-
-    def add_namespace(self, uri: Optional[str]) -> None:
-        """Add the given uri to the current namespace context.
-
-         If the uri empty or a prefix already exists, skip silently.
-
-        Args:
-            uri: The namespace URI
-        """
-        if uri and not prefix_exists(uri, self.ns_map):
-            generate_prefix(uri, self.ns_map)
-
-    def set_data(self, data: Any) -> None:
-        """Set data notification receiver.
-
-        The receiver will convert the data to string, flush any previous
-        pending start element and send it to the handler for generation.
-
-        If the text content of the tag has already been generated then
-        treat the current data as element tail content and queue it to
-        be generated when the tag ends.
-
-        Args:
-            data: The element text or tail content
-        """
-        value = self.encode_data(data)
-        self.flush_start(is_nil=value is None)
-
-        if value:
-            if not self.in_tail:
-                self.set_characters(value)
-            else:
-                self.tail = value
-
-        self.in_tail = True
-
-    def end_tag(self, qname: str) -> None:
-        """End tag notification receiver.
-
-        The receiver will flush if pending the start of the element, end
-        the element, its tail content and its namespaces prefix mapping
-        and current context.
-
-        Args:
-            qname: The qualified name of the element
-        """
-        self.flush_start(True)
-        self.end_element(split_qname(qname), qname)
-
-        if self.tail:
-            self.set_characters(self.tail)
-
-        self.tail = None
-        self.in_tail = False
-        self.ns_context.pop()
-        if self.ns_context:
-            self.ns_map = self.ns_context[-1]
-
-        for prefix in self.pending_prefixes.pop():
-            self.end_prefix_mapping(prefix)
-
     def flush_start(self, is_nil: bool = True) -> None:
         """Flush start notification receiver.
 
@@ -278,26 +122,105 @@ class EventHandler(abc.ABC):
                 prefixes.append(prefix)
                 self.start_prefix_mapping(prefix, uri)
 
-    def reset_default_namespace(self) -> None:
-        """Reset the default namespace if the pending element is not qualified."""
-        if self.pending_tag and not self.pending_tag[0] and None in self.ns_map:
-            self.ns_map[None] = ""
-
-    @classmethod
-    def is_xsi_type(cls, qname: str, value: Any) -> bool:
-        """Return whether the value is a xsi:type.
+    @abc.abstractmethod
+    def end_element(self, name: tuple[str, str], qname: str) -> None:
+        """End element notification receiver.
 
         Args:
-            qname: The attribute qualified name
-            value: The attribute value
-
-        Returns:
-            The bool result.
+            name: The qname as tuple
+            qname: The qualified name
         """
-        if isinstance(value, str) and value.startswith("{"):
-            return qname == QNames.XSI_TYPE or DataType.from_qname(value) is not None
 
-        return False
+    def end_tag(self, qname: str) -> None:
+        """End tag notification receiver.
+
+        The receiver will flush if pending the start of the element, end
+        the element, its tail content and its namespaces prefix mapping
+        and current context.
+
+        Args:
+            qname: The qualified name of the element
+        """
+        self.flush_start(True)
+        self.end_element(split_qname(qname), qname)
+
+        if self.tail:
+            self.set_characters(self.tail)
+
+        self.tail = None
+        self.in_tail = False
+        self.ns_context.pop()
+        if self.ns_context:
+            self.ns_map = self.ns_context[-1]
+
+        for prefix in self.pending_prefixes.pop():
+            self.end_prefix_mapping(prefix)
+
+    def add_namespace(self, uri: Optional[str]) -> None:
+        """Add the given uri to the current namespace context.
+
+         If the uri empty or a prefix already exists, skip silently.
+
+        Args:
+            uri: The namespace URI
+        """
+        if uri and not prefix_exists(uri, self.ns_map):
+            generate_prefix(uri, self.ns_map)
+
+    @abc.abstractmethod
+    def start_prefix_mapping(self, prefix: Optional[str], uri: str) -> None:
+        """Start namespace prefix notification receiver.
+
+        Args:
+            prefix: The namespace prefix
+            uri: The namespace URI
+        """
+
+    def write(self, events: EventIterator) -> None:
+        """Feed the sax content handler with events.
+
+        The receiver will also add additional root attributes
+        like xsi or no namespace location.
+
+        Args:
+            events: An iterator of sax events
+
+        Raises:
+            XmlWriterError: On unknown events.
+        """
+        self.start_document()
+
+        if self.config.schema_location:
+            self.add_attribute(
+                QNames.XSI_SCHEMA_LOCATION,
+                self.config.schema_location,
+                root=True,
+            )
+
+        if self.config.no_namespace_schema_location:
+            self.add_attribute(
+                QNames.XSI_NO_NAMESPACE_SCHEMA_LOCATION,
+                self.config.no_namespace_schema_location,
+                root=True,
+            )
+
+        for name, *args in events:
+            if name == XmlWriterEvent.START:
+                self.start_tag(*args)
+            elif name == XmlWriterEvent.END:
+                self.end_tag(*args)
+            elif name == XmlWriterEvent.ATTR:
+                self.add_attribute(*args)
+            elif name == XmlWriterEvent.DATA:
+                self.set_data(*args)
+            else:
+                raise XmlWriterError(f"Unhandled event: `{name}`")
+
+        self.end_document()
+
+    @abc.abstractmethod
+    def start_document(self) -> None:
+        """Start document notification receiver."""
 
     def encode_data(self, data: Any) -> Optional[str]:
         """Encode data for xml rendering.
@@ -317,14 +240,6 @@ class EventHandler(abc.ABC):
         return converter.serialize(data, ns_map=self.ns_map)
 
     @abc.abstractmethod
-    def start_document(self) -> None:
-        """Start document notification receiver."""
-
-    @abc.abstractmethod
-    def end_document(self) -> None:
-        """End document notification receiver."""
-
-    @abc.abstractmethod
     def start_element(self, name: tuple[str, str], qname: str, attrs: dict) -> None:
         """Start element notification receiver.
 
@@ -335,30 +250,73 @@ class EventHandler(abc.ABC):
         """
 
     @abc.abstractmethod
-    def end_element(self, name: tuple[str, str], qname: str) -> None:
-        """End element notification receiver.
+    def end_document(self) -> None:
+        """End document notification receiver."""
+
+    def add_attribute(self, qname: str, value: Any, root: bool = False) -> None:
+        """Add attribute notification receiver.
+
+        The receiver will convert the key to a namespace, name tuple and
+        convert the value to string. Internally the converter will also
+        generate any missing namespace prefixes.
 
         Args:
-            name: The qname as tuple
-            qname: The qualified name
-        """
+            qname: The qualified name of the attribute
+            value: The value of the attribute
+            root: Specifies if attribute is for the root element
 
-    @abc.abstractmethod
-    def set_characters(self, data: str) -> None:
-        """Characters notification receiver.
+        Raises:
+            XmlWriterError: If it's not a root element attribute
+                and not no element is pending to start.
+        """
+        if not self.pending_tag and not root:
+            raise XmlWriterError("Empty pending tag.")
+
+        if self.is_xsi_type(qname, value):
+            value = QName(value)
+
+        name_tuple = split_qname(qname)
+        self.attrs[name_tuple] = self.encode_data(value)
+
+    def set_data(self, data: Any) -> None:
+        """Set data notification receiver.
+
+        The receiver will convert the data to string, flush any previous
+        pending start element and send it to the handler for generation.
+
+        If the text content of the tag has already been generated then
+        treat the current data as element tail content and queue it to
+        be generated when the tag ends.
 
         Args:
-            data: The characters data to write
+            data: The element text or tail content
         """
+        value = self.encode_data(data)
+        self.flush_start(is_nil=value is None)
 
-    @abc.abstractmethod
-    def start_prefix_mapping(self, prefix: Optional[str], uri: str) -> None:
-        """Start namespace prefix notification receiver.
+        if value:
+            if not self.in_tail:
+                self.set_characters(value)
+            else:
+                self.tail = value
+
+        self.in_tail = True
+
+    @classmethod
+    def is_xsi_type(cls, qname: str, value: Any) -> bool:
+        """Return whether the value is a xsi:type.
 
         Args:
-            prefix: The namespace prefix
-            uri: The namespace URI
+            qname: The attribute qualified name
+            value: The attribute value
+
+        Returns:
+            The bool result.
         """
+        if isinstance(value, str) and value.startswith("{"):
+            return qname == QNames.XSI_TYPE or DataType.from_qname(value) is not None
+
+        return False
 
     @abc.abstractmethod
     def end_prefix_mapping(self, prefix: str) -> None:
@@ -366,6 +324,48 @@ class EventHandler(abc.ABC):
 
         Args:
             prefix: The namespace prefix
+        """
+
+    def start_tag(self, qname: str) -> None:
+        """Start tag notification receiver.
+
+        The receiver will flush the start of any pending element, create
+        new namespaces context and queue the current tag for generation.
+
+        Args:
+            qname: The qualified name of the starting element
+        """
+        self.flush_start(False)
+
+        self.ns_context.append(self.ns_map.copy())
+        self.ns_map = self.ns_context[-1]
+
+        self.pending_tag = split_qname(qname)
+        self.add_namespace(self.pending_tag[0])
+
+    def reset_default_namespace(self) -> None:
+        """Reset the default namespace if the pending element is not qualified."""
+        if self.pending_tag and not self.pending_tag[0] and None in self.ns_map:
+            self.ns_map[None] = ""
+
+    def __init__(self, config: SerializerConfig, ns_map: dict):
+        """Initialize the event handler."""
+        self.config = config
+        self.ns_map = ns_map
+
+        self.in_tail = False
+        self.tail: Optional[str] = None
+        self.attrs: dict = {}
+        self.ns_context: list[dict] = []
+        self.pending_tag: Optional[tuple] = None
+        self.pending_prefixes: list[list] = []
+
+    @abc.abstractmethod
+    def set_characters(self, data: str) -> None:
+        """Characters notification receiver.
+
+        Args:
+            data: The characters data to write
         """
 
 
