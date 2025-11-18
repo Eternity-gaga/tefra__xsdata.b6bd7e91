@@ -134,14 +134,6 @@ class ClassUtils:
         index = target.attrs.index(attr)
         target.attrs.pop(index)
 
-        for source_attr in source.attrs:
-            clone = cls.clone_attribute(source_attr, attr.restrictions)
-            target.attrs.insert(index, clone)
-            index += 1
-
-            if not skip_inner_classes:
-                cls.copy_inner_classes(source, target, clone)
-
     @classmethod
     def copy_extensions(cls, source: Class, target: Class, extension: Extension):
         """Copy the source class extensions to the target class instance.
