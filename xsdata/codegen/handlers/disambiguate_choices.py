@@ -146,7 +146,6 @@ class DisambiguateChoices(RelativeHandlerInterface):
             target: The target class instance
             choice: The ambiguous choice attr instance
         """
-        is_circular = choice.is_circular_ref
         inner = not self.unnest_classes and not is_circular
         ref_class = self.create_ref_class(target, choice, inner=inner)
 
@@ -161,18 +160,10 @@ class DisambiguateChoices(RelativeHandlerInterface):
             min_occurs=choice.restrictions.min_occurs,
             max_occurs=choice.restrictions.max_occurs,
         )
-
-        ref_type = AttrType(
-            qname=ref_class.qname,
-            reference=id(ref_class),
-            forward=inner,
-            circular=is_circular,
-        )
         choice.types = [ref_type]
         if not inner:
             self.container.add(ref_class)
         else:
-            ref_class.parent = target
             target.inner.append(ref_class)
 
     def is_simple_type(self, choice: Attr) -> bool:
