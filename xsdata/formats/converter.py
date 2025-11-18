@@ -104,7 +104,7 @@ class ConverterFactory:
         type_names = " | ".join(tp.__name__ for tp in types)
         raise ConverterError(f"`{value}` is not a valid `{type_names}`")
 
-    def serialize(self, value: Any, **kwargs: Any) -> Any:
+    def serialize(self, value: Any, **kwargs: Any) ->Any:
         """Convert the given value to string.
 
         If the value is a list assume the value is a list of tokens.
@@ -120,11 +120,11 @@ class ConverterFactory:
         if value is None:
             return None
 
-        if isinstance(value, list):
-            return " ".join(self.serialize(val, **kwargs) for val in value)
+        if collections.is_array(value):
+            tokens = [self.value_converter(item).serialize(item, **kwargs) for item in value]
+            return " ".join(tokens)
 
-        instance = self.value_converter(value)
-        return instance.serialize(value, **kwargs)
+        return self.value_converter(value).serialize(value, **kwargs)
 
     def test(
         self,
