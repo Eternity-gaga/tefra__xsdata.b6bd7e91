@@ -164,7 +164,7 @@ class Client:
 
         return result
 
-    def prepare_payload(self, obj: Any) -> Union[str, bytes]:
+    def prepare_payload(self, obj: Any) ->Union[str, bytes]:
         """Prepare and serialize the payload to be sent.
 
         If the obj is a pure dictionary, it will be converted
@@ -180,18 +180,13 @@ class Client:
             ClientValueError: If the config input type doesn't match the given object.
         """
         if isinstance(obj, dict):
-            decoder = DictDecoder(context=self.serializer.context)
+            decoder = DictDecoder(context=self.parser.context)
             obj = decoder.decode(obj, self.config.input)
-
+    
         if not isinstance(obj, self.config.input):
             raise ClientValueError(
-                f"Invalid input service type, "
-                f"expected `{self.config.input.__name__}` "
+                f"Expected input type `{self.config.input.__name__}`, "
                 f"got `{type(obj).__name__}`"
             )
-
-        result = self.serializer.render(obj)
-        if self.config.encoding:
-            return result.encode(self.config.encoding)
-
-        return result
+    
+        return self.serializer.render(obj, encoding=self.config.encoding)
