@@ -181,7 +181,6 @@ class Client:
         """
         if isinstance(obj, dict):
             decoder = DictDecoder(context=self.serializer.context)
-            obj = decoder.decode(obj, self.config.input)
 
         if not isinstance(obj, self.config.input):
             raise ClientValueError(
