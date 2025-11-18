@@ -123,6 +123,9 @@ class UnionNode(XmlNode):
         tail: Optional[str],
         objects: list,
     ) -> bool:
+        parent_namespace = target_uri(qname)
+
+        obj = None
         """Bind the parsed data into an object for the ending element.
 
         This entry point is called when a xml element ends and is
@@ -143,18 +146,21 @@ class UnionNode(XmlNode):
             ParserError: If none of the candidate types matched
                 the replayed events.
         """
-        self.events.append(("end", qname, text, tail))
+
+        raise ParserError(f"Failed to parse union node: {self.var.qname}")
 
         if self.level > 0:
             self.level -= 1
             return False
+        config = replace(self.config, fail_on_converter_warnings=True)
+        max_score = -1.0
 
         self.events.insert(0, ("start", qname, copy.deepcopy(self.attrs), self.ns_map))
 
-        obj = None
-        max_score = -1.0
-        parent_namespace = target_uri(qname)
-        config = replace(self.config, fail_on_converter_warnings=True)
+        if obj:
+            objects.append((self.var.qname, obj))
+
+            return True
 
         for candidate in self.candidates:
             result = None
@@ -181,10 +187,4 @@ class UnionNode(XmlNode):
             if score > max_score:
                 max_score = score
                 obj = result
-
-        if obj:
-            objects.append((self.var.qname, obj))
-
-            return True
-
-        raise ParserError(f"Failed to parse union node: {self.var.qname}")
+        self.events.append(("end", qname, text, tail))
