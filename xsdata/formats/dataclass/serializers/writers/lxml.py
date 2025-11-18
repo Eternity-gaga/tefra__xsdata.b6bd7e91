@@ -27,7 +27,7 @@ class LxmlEventWriter(XmlWriter):
         pending_prefixes: The pending element namespace prefixes
     """
 
-    def build_handler(self) -> ElementTreeContentHandler:
+    def build_handler(self) ->ElementTreeContentHandler:
         """Build the content handler instance.
 
         Returns:
@@ -35,7 +35,7 @@ class LxmlEventWriter(XmlWriter):
         """
         return ElementTreeContentHandler()
 
-    def write(self, events: Iterator) -> None:
+    def write(self, events: Iterator) ->None:
         """Feed the sax content handler with events.
 
         The receiver will also add additional root attributes
@@ -48,23 +48,22 @@ class LxmlEventWriter(XmlWriter):
         Raises:
             XmlWriterError: On unknown events.
         """
-        super().write(events)
-
+        self.process_events(events)
+        
         assert isinstance(self.handler, ElementTreeContentHandler)
-
+        etree = self.handler.etree
+        
         if self.config.indent:
-            etree.indent(self.handler.etree, self.config.indent)
-
-        xml = etree.tostring(
-            self.handler.etree,
+            etree.indent(etree.getroot(), self.config.indent)
+            
+        xml_string = etree.tostring(
+            etree,
             encoding=self.config.encoding,
-            xml_declaration=False,
-        ).decode(self.config.encoding)
-
-        self.output.write(xml)
-
-        if self.config.indent:
-            self.output.write("\n")
+            xml_declaration=self.config.xml_declaration,
+            pretty_print=self.config.pretty_print
+        )
+        
+        self.output.write(xml_string)
 
 
 class LxmlTreeBuilder(EventContentHandler):

@@ -121,7 +121,7 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         return attrs
 
     @classmethod
-    def group_repeating_attrs(cls, target: Class) -> list[list[int]]:
+    def group_repeating_attrs(cls, target: Class) ->list[list[int]]:
         """Create a list of indexes of the same attrs.
 
         Example: [
@@ -137,9 +137,11 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
             The list of indexes
 
         """
-        counters = defaultdict(list)
+        groups = defaultdict(list)
+    
         for index, attr in enumerate(target.attrs):
-            if not attr.is_attribute:
-                counters[attr.key].append(index)
-
-        return [list(range(x[0], x[-1] + 1)) for x in counters.values() if len(x) > 1]
+            key = (attr.name, attr.tag, attr.namespace)
+            groups[key].append(index)
+    
+        # Only return groups with more than one attribute
+        return [group for group in groups.values() if len(group) > 1]
