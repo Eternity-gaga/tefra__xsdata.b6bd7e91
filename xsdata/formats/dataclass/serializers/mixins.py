@@ -178,8 +178,6 @@ class EventHandler(abc.ABC):
         Args:
             uri: The namespace URI
         """
-        if uri and not prefix_exists(uri, self.ns_map):
-            generate_prefix(uri, self.ns_map)
 
     def set_data(self, data: Any) -> None:
         """Set data notification receiver.
