@@ -245,9 +245,6 @@ class EventHandler(abc.ABC):
         if not self.pending_tag:
             return
 
-        if not is_nil:
-            self.attrs.pop(XSI_NIL, None)
-
         for name in self.attrs:
             self.add_namespace(name[0])
 
@@ -550,11 +547,6 @@ class EventGenerator:
         namespace, tag = namespaces.split_qname(qname)
 
         yield XmlWriterEvent.START, qname
-
-        for key, value in self.next_attribute(
-            obj, meta, nillable, xsi_type, self.config.ignore_default_attributes
-        ):
-            yield XmlWriterEvent.ATTR, key, value
 
         for var, value in self.next_value(obj, meta):
             if var.wrapper_qname:
