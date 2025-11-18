@@ -592,7 +592,6 @@ class EventGenerator:
             else:
                 yield from self.convert_dataclass(value, namespace)
         elif var.is_element:
-            xsi_type = self.xsi_type(var, value, namespace)
             yield from self.convert_dataclass(
                 value,
                 namespace,
@@ -601,8 +600,6 @@ class EventGenerator:
                 xsi_type,
             )
         else:
-            # var elements/compound
-            meta = self.context.fetch(value.__class__, namespace)
             yield from self.convert_dataclass(value, qname=meta.target_qname)
 
     def convert_value(
