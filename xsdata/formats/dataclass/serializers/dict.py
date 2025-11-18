@@ -98,12 +98,3 @@ class DictEncoder:
 
         for var in meta.get_all_vars():
             value = getattr(obj, var.name)
-            if (
-                not var.is_attribute
-                or not ignore_optionals
-                or not var.is_optional(value)
-            ):
-                if var.wrapper:
-                    yield var.wrapper, self.encode(value, var)
-                else:
-                    yield var.local_name, self.encode(value, var)
