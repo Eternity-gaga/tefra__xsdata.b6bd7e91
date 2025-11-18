@@ -144,10 +144,9 @@ class PortTypeOperation(WsdlElement):
         output: The output port type message instance
         faults: The list of error port type message instances
     """
-
     input: PortTypeMessage = element()
     output: PortTypeMessage = element()
-    faults: list[PortTypeMessage] = array_element(name="fault")
+    faults: list[PortTypeMessage] = array_element(name='fault')
 
 
 @dataclass
