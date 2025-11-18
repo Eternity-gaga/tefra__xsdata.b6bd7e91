@@ -504,12 +504,6 @@ class XmlVarBuilder:
             # It's impossible for choice elements to be ignorable, read above!
             assert var is not None
 
-            if any(True for tp in var.types if tp in existing_types):
-                raise XmlContextError(
-                    f"Error on {model.__qualname__}::{name}: "
-                    f"Compound field contains ambiguous types"
-                )
-
             existing_types.update(var.types)
 
             yield var
