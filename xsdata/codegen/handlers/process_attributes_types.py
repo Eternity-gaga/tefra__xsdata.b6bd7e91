@@ -317,15 +317,5 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             target: The target class instance
             attr: The target class attr instance
         """
-        if attr.namespace == "##lazy":
-            logger.warning(
-                "Overriding field type namespace %s:%s (%s)",
-                target.name,
-                attr.name,
-                source.namespace,
-            )
-
-            if not source.namespace:
-                attr.namespace = "" if target.namespace else None
-            else:
-                attr.namespace = source.namespace
+        if not attr.namespace or attr.namespace == "##lazy":
+            attr.namespace = source.namespace
