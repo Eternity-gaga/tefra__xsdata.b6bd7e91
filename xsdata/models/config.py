@@ -491,68 +491,34 @@ class GeneratorConfig:
         version: The xsdata version number the config was created/updated
     """
 
+
     class Meta:
         """Metadata options."""
-
-        name = "Config"
-        namespace = "http://pypi.org/project/xsdata"
-
+        name = 'Config'
+        namespace = 'http://pypi.org/project/xsdata'
     version: str = attribute(default=__version__)
     output: GeneratorOutput = element(default_factory=GeneratorOutput)
-    conventions: GeneratorConventions = element(default_factory=GeneratorConventions)
-    substitutions: GeneratorSubstitutions = element(
-        default_factory=GeneratorSubstitutions
-    )
-    extensions: GeneratorExtensions = element(default_factory=GeneratorExtensions)
+    conventions: GeneratorConventions = element(default_factory=
+        GeneratorConventions)
+    substitutions: GeneratorSubstitutions = element(default_factory=
+        GeneratorSubstitutions)
+    extensions: GeneratorExtensions = element(default_factory=
+        GeneratorExtensions)
 
     @classmethod
-    def create(cls) -> "GeneratorConfig":
+    def create(cls) ->'GeneratorConfig':
         """Initialize with default substitutions for common namespaces."""
-        obj = cls()
-
-        for ns in Namespace:
-            obj.substitutions.substitution.append(
-                GeneratorSubstitution(
-                    type=ObjectType.PACKAGE, search=ns.uri, replace=ns.prefix
-                )
-            )
-
-        obj.substitutions.substitution.append(
-            GeneratorSubstitution(
-                type=ObjectType.CLASS, search="(.*)Class$", replace="\\1Type"
-            )
-        )
-
-        return obj
+        """TODO: Implement this function"""
+        pass
 
     @classmethod
-    def read(cls, path: Path) -> "GeneratorConfig":
+    def read(cls, path: Path) ->'GeneratorConfig':
         """Load configuration from a file path."""
-        if not path.exists():
-            return cls()
-
-        ctx = XmlContext(
-            element_name_generator=text.pascal_case,
-            attribute_name_generator=text.camel_case,
-        )
-        parser = XmlParser(
-            context=ctx,
-            config=ParserConfig(
-                fail_on_unknown_properties=False,
-                fail_on_converter_warnings=True,
-            ),
-        )
-        cfg = parser.from_path(path, cls)
-        cfg.version = __version__
-        return cfg
+        """TODO: Implement this function"""
+        pass
 
     @classmethod
-    def write(cls, output: TextIO, obj: "GeneratorConfig"):
+    def write(cls, output: TextIO, obj: 'GeneratorConfig'):
         """Write the configuration to the output stream as xml."""
-        ctx = XmlContext(
-            element_name_generator=text.pascal_case,
-            attribute_name_generator=text.camel_case,
-        )
-        config = SerializerConfig(indent="  ")
-        serializer = XmlSerializer(context=ctx, config=config, writer=XmlEventWriter)
-        serializer.write(output, obj, ns_map={None: "http://pypi.org/project/xsdata"})
+        """TODO: Implement this function"""
+        pass
