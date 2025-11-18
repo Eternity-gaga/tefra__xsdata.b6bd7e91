@@ -50,35 +50,6 @@ class DetectCircularReferences(RelativeHandlerInterface):
             if not tp.forward and not tp.native and not tp.circular:
                 tp.circular = self.is_circular(tp.reference, class_reference)
 
-    def is_circular(self, start: int, stop: int) -> bool:
-        """Detect if the start reference leads to the stop reference.
-
-        The procedure is a dfs search to avoid max recursion errors.
-
-        Args:
-            start: The attr type reference
-            stop: The parent class reference
-
-        Returns:
-            Whether the start reference leads back to the stop reference.
-        """
-        path = set()
-        stack = [start]
-        while stack:
-            if stop in path:
-                return True
-
-            ref = stack.pop()
-            path.add(ref)
-
-            stack.extend(
-                tp.reference
-                for tp in self.reference_types[ref]
-                if not tp.circular and tp.reference not in path
-            )
-
-        return stop in path
-
     def build_reference_types(self) -> None:
         """Build the reference types mapping."""
 
