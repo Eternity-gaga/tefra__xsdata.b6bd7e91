@@ -280,8 +280,6 @@ class EventHandler(abc.ABC):
 
     def reset_default_namespace(self) -> None:
         """Reset the default namespace if the pending element is not qualified."""
-        if self.pending_tag and not self.pending_tag[0] and None in self.ns_map:
-            self.ns_map[None] = ""
 
     @classmethod
     def is_xsi_type(cls, qname: str, value: Any) -> bool:
