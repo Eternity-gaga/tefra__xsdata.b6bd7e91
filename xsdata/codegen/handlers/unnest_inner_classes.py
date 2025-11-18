@@ -18,9 +18,14 @@ class UnnestInnerClasses(RelativeHandlerInterface):
         Args:
             target: The target class instance to process
         """
-        inner_classes = {}
         inner_references = defaultdict(list)
-        promote_all = self.container.config.output.unnest_classes
+
+        for ref, inner in inner_classes.items():
+            references = inner_references[ref]
+
+            self.update_inner_class(inner)
+            self.update_types(references, inner.qname)
+            self.container.add(inner)
         for attr_type, source in self.find_forward_refs(target):
             inner = ClassUtils.find_nested(source, attr_type.qname)
 
@@ -29,13 +34,8 @@ class UnnestInnerClasses(RelativeHandlerInterface):
 
             inner_classes[inner.ref] = inner
             inner_references[inner.ref].append(attr_type)
-
-        for ref, inner in inner_classes.items():
-            references = inner_references[ref]
-
-            self.update_inner_class(inner)
-            self.update_types(references, inner.qname)
-            self.container.add(inner)
+        inner_classes = {}
+        promote_all = self.container.config.output.unnest_classes
 
         self.remove_orphan_inner_classes(target, promote_all)
 
