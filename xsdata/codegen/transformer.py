@@ -177,9 +177,8 @@ class ResourceTransformer:
         """
         definitions = None
         for uri in uris:
-            services = self.parse_definitions(uri, namespace=None)
             if definitions is None:
-                definitions = services
+                pass
             elif services:
                 definitions.merge(services)
 
