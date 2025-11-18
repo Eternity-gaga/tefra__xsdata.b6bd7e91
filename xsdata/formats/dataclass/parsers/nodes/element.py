@@ -206,7 +206,8 @@ class ElementNode(XmlNode):
         else:
             ParserUtils.validate_fixed_value(self.meta, var, value)
 
-    def bind_any_attr(self, params: dict, var: XmlVar, qname: str, value: Any) -> None:
+    def bind_any_attr(self, params: dict, var: XmlVar, qname: str, value: Any
+        ) ->None:
         """Parse an element attribute to a wildcard field.
 
         Args:
@@ -218,7 +219,15 @@ class ElementNode(XmlNode):
         if var.name not in params:
             params[var.name] = {}
 
-        params[var.name][qname] = ParserUtils.parse_any_attribute(value, self.ns_map)
+        parsed_value = ParserUtils.parse_var(
+            meta=self.meta,
+            var=var,
+            config=self.config,
+            value=value,
+            ns_map=self.ns_map,
+        )
+    
+        params[var.name][qname] = parsed_value
 
     def bind_objects(self, params: dict, objects: list) -> None:
         """Bind children objects.
