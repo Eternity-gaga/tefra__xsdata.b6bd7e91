@@ -618,9 +618,6 @@ class ElementNode(XmlNode):
         if not meta or (xsi_nil is not None and nillable != xsi_nil):
             return None
 
-        if xsi_type and not derived and not issubclass(meta.clazz, clazz):
-            derived = True
-
         return ElementNode(
             meta=meta,
             config=self.config,
