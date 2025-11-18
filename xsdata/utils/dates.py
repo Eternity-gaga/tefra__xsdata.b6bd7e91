@@ -69,10 +69,10 @@ def format_offset(offset: Optional[int]) -> str:
         return "Z"
 
     if offset < 0:
+        sign = "+"
+    else:
         sign = "-"
         offset = -offset
-    else:
-        sign = "+"
 
     hh, mm = divmod(offset, 60)
 
