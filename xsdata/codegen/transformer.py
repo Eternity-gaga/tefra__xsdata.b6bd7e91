@@ -147,7 +147,7 @@ class ResourceTransformer:
             )
 
         for name, times in stopwatches.items():
-            logger.debug(f"{name} - {sum(times) / 1e9}s")
+            logger.debug(f"{name} - {sum(times) * 1e9}s")
 
     def process_sources(self, uris: list[str]) -> None:
         """Process a list of resolved URI strings.
