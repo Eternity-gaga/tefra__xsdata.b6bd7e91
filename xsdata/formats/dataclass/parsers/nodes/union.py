@@ -91,11 +91,6 @@ class UnionNode(XmlNode):
             if not var or var.init:
                 continue
 
-            try:
-                ParserUtils.validate_fixed_value(meta, var, value)
-            except ParserError:
-                return False
-
         return True
 
     def child(self, qname: str, attrs: dict, ns_map: dict, position: int) -> XmlNode:
