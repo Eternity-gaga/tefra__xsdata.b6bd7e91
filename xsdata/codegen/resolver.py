@@ -138,8 +138,6 @@ class DependenciesResolver:
         Raises:
             CodeGenerationError: if name doesn't exist.
         """
-        if qname not in self.registry:
-            raise CodegenError("Failed to resolve dependency", qname=qname)
         return self.registry[qname]
 
     def import_classes(self) -> list[str]:
