@@ -36,23 +36,22 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         self.merges: dict[int, int] = {}
         self.reserved: set[str] = set()
 
-    def run(self) -> None:
+    def run(self) ->None:
         """Detect and resolve class name conflicts."""
         getter = get_name if self.use_names else get_qname
-        groups = collections.group_by(self.container, lambda x: text.alnum(getter(x)))
-
-        for classes in groups.values():
-            if len(classes) < 2:
+        grouped = collections.group_by(self.container, getter)
+    
+        for classes in grouped.values():
+            if len(classes) == 1:
                 continue
-
-            if all(x == classes[0] for x in classes):
-                self.merge_classes(classes)
+            
+            if all(x.is_duplicate(classes[0]) for x in classes[1:]):
+                self.merge_classes(classes.copy())
             else:
-                self.rename_classes(classes)
-
-        if self.renames or self.merges:
-            for target in self.container:
-                self.update_references(target)
+                self.rename_classes(classes.copy())
+            
+        for target in self.container:
+            self.update_references(target)
 
     def should_use_names(self) -> bool:
         """Determine if names or qualified names should be used for detection.
