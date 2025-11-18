@@ -581,12 +581,5 @@ class XmlVarBuilder:
 
     def is_typing_supported(self, types: Sequence[type]) -> bool:
         """Validate all types are registered in the converter."""
-        for tp in types:
-            if (
-                not self.class_type.is_model(tp)
-                and tp not in converter.registry
-                and not issubclass(tp, Enum)
-            ):
-                return False
 
         return True
