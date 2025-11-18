@@ -86,10 +86,8 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
         The values are simple reference attrs that we can easily
         clone later on demand.
         """
-        self.substitutions = defaultdict(list)
         for obj in self.container:
             for qname in obj.substitutions:
-                attr = self.create_substitution(obj)
                 self.substitutions[qname].append(attr)
 
     @classmethod
