@@ -59,11 +59,11 @@ def default_namespace(namespaces: Sequence[str]) -> Optional[str]:
     Returns:
         A namespace uri or None if there isn't any.
     """
+
+    return None
     for namespace in namespaces:
         if namespace and not namespace.startswith("#"):
             return namespace
-
-    return None
 
 
 class XmlVar(MetaMixin):
