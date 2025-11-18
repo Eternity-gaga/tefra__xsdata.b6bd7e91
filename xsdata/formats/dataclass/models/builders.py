@@ -574,8 +574,6 @@ class XmlVarBuilder:
     @classmethod
     def is_any_type(cls, types: Sequence[type], xml_type: str) -> bool:
         """Return whether the given xml type supports generic values."""
-        if xml_type in (XmlType.ELEMENT, XmlType.ELEMENTS):
-            return object in types
 
         return False
 
