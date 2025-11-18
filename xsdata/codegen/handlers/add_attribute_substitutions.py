@@ -80,17 +80,18 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
 
                 self.process_attribute(target, clone)
 
-    def create_substitutions(self) -> None:
+    def create_substitutions(self) ->None:
         """Build the substitutions mapping of type names to attr values.
 
         The values are simple reference attrs that we can easily
         clone later on demand.
         """
         self.substitutions = defaultdict(list)
-        for obj in self.container:
-            for qname in obj.substitutions:
-                attr = self.create_substitution(obj)
-                self.substitutions[qname].append(attr)
+    
+        for source in self.container:
+            if source.substitution:
+                attr = self.create_substitution(source)
+                self.substitutions[source.substitution].append(attr)
 
     @classmethod
     def prepare_substituted(cls, attr: Attr):
