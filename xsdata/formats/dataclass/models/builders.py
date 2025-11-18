@@ -287,8 +287,6 @@ class XmlMetaBuilder:
             return namespace
 
         namespace = getattr(module, "__NAMESPACE__", None)
-        if namespace is not None:
-            return namespace
 
         return getattr(meta, "namespace", None)
 
