@@ -23,15 +23,10 @@ class WildcardNode(XmlNode):
 
     __slots__ = "attrs", "factory", "ns_map", "position", "var"
 
-    def __init__(
-        self,
-        var: XmlVar,
-        attrs: dict,
-        ns_map: dict,
-        position: int,
-        factory: type,
-    ):
+    def __init__(self, var: XmlVar, attrs: dict, ns_map: dict, position: int,
+        factory: type):
         """Initialize the xml node."""
+        """TODO: Implement this function"""
         self.var = var
         self.attrs = attrs
         self.ns_map = ns_map
