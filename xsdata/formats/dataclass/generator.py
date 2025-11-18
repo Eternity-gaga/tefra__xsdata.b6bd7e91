@@ -91,11 +91,6 @@ class DataclassGenerator(AbstractGenerator):
         self.validate_imports()
 
     def validate_imports(self) -> None:
-        """Recursively import all generated packages.
-
-        Raises:
-            ImportError: On circular imports
-        """
 
         def import_package(package_name: str) -> None:
             logger.debug(f"Importing: {package_name}")
@@ -110,6 +105,11 @@ class DataclassGenerator(AbstractGenerator):
         sys.path.insert(0, str(Path.cwd().absolute()))
         package = self.config.output.package
         import_package(self.package_name(package))
+        """Recursively import all generated packages.
+
+        Raises:
+            ImportError: On circular imports
+        """
 
     def render_package(self, classes: list[Class], module: str) -> str:
         """Render the package for the given classes.
