@@ -10,7 +10,7 @@ from xsdata.models.enums import EventType
 EVENTS = (EventType.START, EventType.END, EventType.START_NS)
 
 
-class LxmlEventHandler(XmlHandler):
+class LxmlEventHandler():
     """An lxml event handler."""
 
     def parse(self, source: Any, ns_map: dict[Optional[str], str]) -> Any:
