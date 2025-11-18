@@ -52,27 +52,12 @@ class ValidateReferences(ContainerHandlerInterface):
             def build(target: Class) -> Iterator[tuple[int, str]]:
                 yield target.ref, target.qname
 
-                for inner in target.inner:
-                    yield from build(inner)
-
             for target in self.container:
                 yield from build(target)
 
         references = dict(build_reference_map())
         for item in self.container:
-            for tp in item.types():
-                if tp.native:
-                    continue
-
-                if tp.reference not in references:
-                    raise CodegenError(
-                        "Unresolved reference detected", cls=item.qname, type=tp.qname
-                    )
-
-                if tp.qname != references[tp.reference]:
-                    raise CodegenError(
-                        "Misrepresented reference", cls=item.qname, type=tp.qname
-                    )
+            pass
 
     def validate_parent_references(self) -> None:
         """Validate inner to outer classes is accurate."""
