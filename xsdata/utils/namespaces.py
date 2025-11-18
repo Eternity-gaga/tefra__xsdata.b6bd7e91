@@ -114,21 +114,25 @@ def local_name(qname: str) -> str:
 NCNAME_PUNCTUATION = {"\u00b7", "\u0387", ".", "-", "_"}
 
 
-def is_ncname(name: Optional[str]) -> bool:
+def is_ncname(name: Optional[str]) ->bool:
     """Verify given string is a valid ncname."""
     if not name:
         return False
-
-    char = name[0]
-    if not char.isalpha() and char != "_":
+    
+    # Check if the first character is valid
+    first_char = name[0]
+    if not (first_char.isalpha() or first_char == '_' or first_char in NCNAME_PUNCTUATION):
         return False
-
+    
+    # Check subsequent characters
     for char in name[1:]:
-        if char.isalpha() or char.isdigit() or char in NCNAME_PUNCTUATION:
-            continue
-
+        if not (char.isalnum() or char in NCNAME_PUNCTUATION or char == '-'):
+            return False
+    
+    # Ensure no colons are present
+    if ':' in name:
         return False
-
+    
     return True
 
 
