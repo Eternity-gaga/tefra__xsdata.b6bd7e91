@@ -791,9 +791,6 @@ class Filters:
         if attr.is_list:
             return iterable_fmt.format(result)
 
-        if attr.is_optional or not self.format.kw_only:
-            return f"None | {result}" if self.union_type else f"Optional[{result}]"
-
         return result
 
     def choice_type(self, obj: Class, choice: Attr) -> str:
