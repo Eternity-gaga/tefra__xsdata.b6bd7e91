@@ -181,8 +181,13 @@ class XmlContext:
             fields, return the one with the least extra fields.
         """
 
-        def get_field_diff(clazz: type) -> int:
-            meta = self.cache[clazz]
+        def get_field_diff(clazz: type) ->int:
+            """Calculate the difference between the class fields and target fields.
+    
+            Returns:
+                The number of extra fields the class has that aren't in the target fields.
+            """
+            meta = self.build(clazz)
             local_names = {var.local_name for var in meta.get_all_vars()}
             return len(local_names - field_names)
 
