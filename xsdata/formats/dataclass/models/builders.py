@@ -329,41 +329,23 @@ class XmlVarBuilder:
     Attributes:
         index: The index of the next var
     """
+    __slots__ = ('attribute_name_generator', 'class_type',
+        'default_xml_type', 'element_name_generator', 'index')
 
-    __slots__ = (
-        "attribute_name_generator",
-        "class_type",
-        "default_xml_type",
-        "element_name_generator",
-        "index",
-    )
-
-    def __init__(
-        self,
-        class_type: ClassType,
-        default_xml_type: str,
-        element_name_generator: Callable = return_input,
-        attribute_name_generator: Callable = return_input,
-    ):
+    def __init__(self, class_type: ClassType, default_xml_type: str,
+        element_name_generator: Callable=return_input,
+        attribute_name_generator: Callable=return_input):
         """Initialize the builder."""
-        self.index = 0
         self.class_type = class_type
         self.default_xml_type = default_xml_type
         self.element_name_generator = element_name_generator
         self.attribute_name_generator = attribute_name_generator
+        self.index = 0
 
-    def build(
-        self,
-        model: type,
-        name: str,
-        type_hint: Any,
-        metadata: Mapping[str, Any],
-        init: bool,
-        parent_namespace: Optional[str],
-        default_value: Any,
-        globalns: Any,
-        parent_factory: Optional[Callable] = None,
-    ) -> Optional[XmlVar]:
+    def build(self, model: type, name: str, type_hint: Any, metadata:
+        Mapping[str, Any], init: bool, parent_namespace: Optional[str],
+        default_value: Any, globalns: Any, parent_factory: Optional[
+        Callable]=None) ->Optional[XmlVar]:
         """Build the binding metadata for a class field.
 
         Args:
@@ -381,87 +363,54 @@ class XmlVarBuilder:
             The field binding metadata instance.
         """
         xml_type = metadata.get("type", self.default_xml_type)
-        if xml_type == XmlType.IGNORE:
+        if xml_type not in evaluations:
             return None
 
-        tokens = metadata.get("tokens", False)
-        local_name = metadata.get("name")
-        namespace = metadata.get("namespace")
-        choices = metadata.get("choices", EMPTY_SEQUENCE)
+        local_name = self.build_local_name(xml_type, name)
+        namespaces = self.resolve_namespaces(xml_type, metadata.get("namespace"), parent_namespace)
+        types = evaluate(type_hint, globalns)
         mixed = metadata.get("mixed", False)
-        process_contents = metadata.get("process_contents", "strict")
-        required = metadata.get("required", False)
         nillable = metadata.get("nillable", False)
-        format_str = metadata.get("format", None)
-        sequence = metadata.get("sequence", None)
-        wrapper = metadata.get("wrapper", None)
+        required = metadata.get("required", True)
+        sequential = metadata.get("sequential", False)
+        factory = metadata.get("factory", parent_factory)
+        format_str = metadata.get("format")
+        namespaces = namespaces if namespaces else (None,)
+        wrapper = metadata.get("wrapper")
+        wrapper_namespace = metadata.get("wrapper_namespace", parent_namespace)
+        wrapper_qname = build_qname(wrapper_namespace, wrapper) if wrapper else None
 
-        annotation = evaluate(type_hint, globalns)
+        if not self.is_typing_supported(types):
+            raise XmlContextError(f"Unsupported typing for field {name}")
 
-        try:
-            analyze = evaluations[xml_type]
-            types, factory, tokens_factory = analyze(annotation, tokens=tokens)
-            types = tuple(converter.sort_types(types))
-            if not self.is_typing_supported(types):
-                raise TypeError
-
-        except TypeError:
-            raise XmlContextError(
-                f"Error on {model.__qualname__}::{name}: "
-                f"Xml {xml_type} does not support typing `{type_hint}`"
-            )
-
-        factory = factory or parent_factory
-        local_name = local_name or self.build_local_name(xml_type, name)
-        any_type = self.is_any_type(types, xml_type)
-        clazz = first(tp for tp in types if self.class_type.is_model(tp))
-        namespaces = self.resolve_namespaces(xml_type, namespace, parent_namespace)
-
-        elements = {}
-        wildcards = []
-        self.index += 1
-        cur_index = self.index
-        for choice in self.build_choices(
-            model, name, choices, factory, globalns, parent_namespace
-        ):
-            if choice.is_element:
-                elements[choice.qname] = choice
-            else:  # choice.is_wildcard:
-                wildcards.append(choice)
+        if xml_type == XmlType.ELEMENTS:
+            choices = metadata.get("choices", EMPTY_SEQUENCE)
+            if choices:
+                return first(self.build_choices(model, name, choices, factory, globalns, parent_namespace))
 
         return XmlVar(
-            index=cur_index,
+            index=self.index,
             name=name,
-            local_name=local_name,
-            wrapper=wrapper,
+            qname=build_qname(namespaces[0], local_name),
             init=init,
             mixed=mixed,
-            format=format_str,
-            clazz=clazz,
-            any_type=any_type,
-            process_contents=process_contents,
-            required=required,
-            nillable=nillable,
-            sequence=sequence,
-            factory=factory,
-            tokens_factory=tokens_factory,
-            default=default_value,
+            any_type=self.is_any_type(types, xml_type),
             types=types,
-            elements=elements,
-            wildcards=wildcards,
+            default=default_value,
+            factory=factory,
+            format=format_str,
             namespaces=namespaces,
-            xml_type=xml_type,
+            nillable=nillable,
+            required=required,
+            sequential=sequential,
+            tokens_factory=metadata.get("tokens_factory"),
+            wrapper_qname=wrapper_qname,
+            **{xml_type: True},
         )
 
-    def build_choices(
-        self,
-        model: type,
-        name: str,
-        choices: list[dict],
-        factory: Optional[Callable],
-        globalns: Any,
-        parent_namespace: Optional[str],
-    ) -> Iterator[XmlVar]:
+    def build_choices(self, model: type, name: str, choices: list[dict],
+        factory: Optional[Callable], globalns: Any, parent_namespace:
+        Optional[str]) ->Iterator[XmlVar]:
         """Build the binding metadata for a compound dataclass field.
 
         Args:
@@ -475,46 +424,22 @@ class XmlVarBuilder:
         Yields:
             An iterator of field choice binding metadata instance.
         """
-        existing_types: set[type] = set()
-
         for choice in choices:
-            default_value = self.class_type.default_choice_value(choice)
-
-            metadata = choice.copy()
-            metadata["name"] = choice.get("name", "any")
-            type_hint = metadata["type"]
-
-            if choice.get("wildcard"):
-                metadata["type"] = XmlType.WILDCARD
-            else:
-                metadata["type"] = XmlType.ELEMENT
-
             var = self.build(
-                model,
-                name,
-                type_hint,
-                metadata,
-                True,
-                parent_namespace,
-                default_value,
-                globalns,
-                factory,
+                model=model,
+                name=name,
+                type_hint=choice["type"],
+                metadata=choice,
+                init=True,
+                parent_namespace=parent_namespace,
+                default_value=None,
+                globalns=globalns,
+                parent_factory=factory,
             )
+            if var is not None:
+                yield var
 
-            # It's impossible for choice elements to be ignorable, read above!
-            assert var is not None
-
-            if any(True for tp in var.types if tp in existing_types):
-                raise XmlContextError(
-                    f"Error on {model.__qualname__}::{name}: "
-                    f"Compound field contains ambiguous types"
-                )
-
-            existing_types.update(var.types)
-
-            yield var
-
-    def build_local_name(self, xml_type: str, name: str) -> str:
+    def build_local_name(self, xml_type: str, name: str) ->str:
         """Transform the name for serialization by the target xml type.
 
         Args:
@@ -524,18 +449,13 @@ class XmlVarBuilder:
         Returns:
             The name to use for serialization.
         """
-        if xml_type == XmlType.ATTRIBUTE:
+        if xml_type in (XmlType.ATTRIBUTE, XmlType.ATTRIBUTES):
             return self.attribute_name_generator(name)
-
         return self.element_name_generator(name)
 
     @classmethod
-    def resolve_namespaces(
-        cls,
-        xml_type: Optional[str],
-        namespace: Optional[str],
-        parent_namespace: Optional[str],
-    ) -> tuple[str, ...]:
+    def resolve_namespaces(cls, xml_type: Optional[str], namespace:
+        Optional[str], parent_namespace: Optional[str]) ->tuple[str, ...]:
         """Resolve a fields supported namespaces.
 
         Only elements and wildcards are allowed to inherit the parent
@@ -552,41 +472,38 @@ class XmlVarBuilder:
         Returns:
             A tuple of supported namespaces.
         """
-        if xml_type in (XmlType.ELEMENT, XmlType.WILDCARD) and namespace is None:
-            namespace = parent_namespace
+        if xml_type in (XmlType.TEXT, XmlType.ATTRIBUTE, XmlType.ATTRIBUTES):
+            return (namespace,) if namespace else (None,)
 
-        if not namespace:
-            return ()
+        if xml_type == XmlType.WILDCARD and namespace:
+            if namespace == NamespaceType.ANY.value:
+                return ("##any",)
+            if namespace == NamespaceType.OTHER.value:
+                return ("##other",)
+            if namespace == NamespaceType.LOCAL.value:
+                return ("##local",)
+            if namespace == NamespaceType.TARGET.value:
+                return ("##target",)
 
-        result = set()
-        for ns in namespace.split():
-            if ns == NamespaceType.TARGET_NS:
-                result.add(parent_namespace or NamespaceType.ANY_NS)
-            elif ns == NamespaceType.LOCAL_NS:
-                result.add("")
-            elif ns == NamespaceType.OTHER_NS:
-                result.add(f"!{parent_namespace or ''}")
-            else:
-                result.add(ns)
+        if not namespace and parent_namespace and xml_type in (XmlType.ELEMENT, XmlType.ELEMENTS, XmlType.WILDCARD):
+            return (parent_namespace,)
 
-        return tuple(result)
+        return (namespace,) if namespace else (None,)
 
     @classmethod
-    def is_any_type(cls, types: Sequence[type], xml_type: str) -> bool:
+    def is_any_type(cls, types: Sequence[type], xml_type: str) ->bool:
         """Return whether the given xml type supports generic values."""
-        if xml_type in (XmlType.ELEMENT, XmlType.ELEMENTS):
-            return object in types
+        if xml_type == XmlType.WILDCARD:
+            return True
 
-        return False
+        if xml_type == XmlType.ATTRIBUTES:
+            return True
 
-    def is_typing_supported(self, types: Sequence[type]) -> bool:
+        if xml_type == XmlType.ELEMENTS:
+            return True
+
+        return any(tp is Any for tp in types)
+
+    def is_typing_supported(self, types: Sequence[type]) ->bool:
         """Validate all types are registered in the converter."""
-        for tp in types:
-            if (
-                not self.class_type.is_model(tp)
-                and tp not in converter.registry
-                and not issubclass(tp, Enum)
-            ):
-                return False
-
-        return True
+        return all(converter.is_registered(tp) for tp in types if tp is not Any)
