@@ -9,6 +9,3 @@ def load_entry_points(name: str) -> None:
         plugins = entry_points.select(group=name)  # type: ignore
     else:
         plugins = entry_points.get(name, [])  # type: ignore
-
-    for plugin in plugins:
-        plugin.load()
