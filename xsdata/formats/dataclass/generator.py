@@ -153,7 +153,6 @@ class DataclassGenerator(AbstractGenerator):
 
         resolver.process(classes)
         imports = resolver.sorted_imports()
-        classes = resolver.sorted_classes()
         output = self.render_classes(classes, module_namespace)
         module = classes[0].target_module
 
