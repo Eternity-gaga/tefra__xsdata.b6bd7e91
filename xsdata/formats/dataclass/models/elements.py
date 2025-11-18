@@ -567,8 +567,6 @@ class XmlMeta(MetaMixin):
             match = choice.find_choice(qname)
             if match:
                 yield match
-
-        chd = self.find_wildcard(qname)
         if chd:
             yield chd
 
