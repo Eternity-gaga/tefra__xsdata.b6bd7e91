@@ -25,17 +25,17 @@ class VacuumInnerClasses(HandlerInterface):
     __slots__ = ()
 
     def process(self, target: Class) -> None:
-        """Process entrypoint for classes.
-
-        Args:
-            target: The target class instance
-        """
-        target.inner = collections.unique_sequence(target.inner, key="qname")
         for inner in target.inner.copy():
             if not inner.attrs and len(inner.extensions) < 2:
                 self.remove_inner(target, inner)
             elif inner.qname == target.qname:
                 self.rename_inner(target, inner)
+        target.inner = collections.unique_sequence(target.inner, key="qname")
+        """Process entrypoint for classes.
+
+        Args:
+            target: The target class instance
+        """
 
     @classmethod
     def remove_inner(cls, target: Class, inner: Class):
@@ -53,7 +53,6 @@ class VacuumInnerClasses(HandlerInterface):
 
             if inner.extensions:
                 ext = inner.extensions[0]
-                attr_type.reference = ext.type.reference
                 attr_type.qname = ext.type.qname
                 attr_type.native = False
             else:
