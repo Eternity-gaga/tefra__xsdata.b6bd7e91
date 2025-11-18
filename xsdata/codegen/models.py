@@ -266,7 +266,7 @@ class AttrType(CodegenModel):
 
 
 @dataclass
-class Attr(CodegenModel):
+class Attr():
     """Class field model representation.
 
     Args:
