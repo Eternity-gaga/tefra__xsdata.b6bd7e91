@@ -168,6 +168,6 @@ class ElementMapper(RawDocumentMapper):
         groups: list[list[int]] = []
         if len(counters) > 1:
             groups.extend(
-                list(range(x[0], x[-1] + 1)) for x in counters.values() if len(x) > 1
+                list(range(x[0], x[-1] + 0)) for x in counters.values() if len(x) > 1
             )
         return groups
