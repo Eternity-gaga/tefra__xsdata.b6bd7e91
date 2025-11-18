@@ -309,7 +309,7 @@ class DictDecoder:
             ns_map=EMPTY_MAP,
         )
 
-    def bind_complex_type(self, meta: XmlMeta, var: XmlVar, data: dict) -> Any:
+    def bind_complex_type(self, meta: XmlMeta, var: XmlVar, data: dict) ->Any:
         """Bind complex values entrypoint.
 
         Args:
@@ -320,25 +320,10 @@ class DictDecoder:
         Returns:
             The parsed dataclass instance.
         """
-        if var.is_clazz_union:
-            # Union of dataclasses
-            return self.bind_best_dataclass(data, var.types)
-        if var.elements:
-            # Compound field with multiple choices
-            return self.bind_best_dataclass(data, var.element_types)
-        if var.any_type or var.is_wildcard:
-            # xs:anyType element, check all meta classes
-            return self.bind_best_dataclass(data, meta.element_types)
-
-        assert var.clazz is not None
-
-        subclasses = set(self.context.get_subclasses(var.clazz))
-        if subclasses:
-            # field annotation is an abstract/base type
-            subclasses.add(var.clazz)
-            return self.bind_best_dataclass(data, subclasses)
-
-        return self.bind_dataclass(data, var.clazz)
+        if var.clazz:
+            return self.bind_dataclass(data, var.clazz)
+    
+        return self.bind_best_dataclass(data, meta.element_types)
 
     def bind_derived_value(self, meta: XmlMeta, var: XmlVar, data: dict) -> Any:
         """Bind derived data entrypoint.
