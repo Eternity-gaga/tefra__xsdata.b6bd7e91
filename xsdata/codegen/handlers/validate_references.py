@@ -77,32 +77,16 @@ class ValidateReferences(ContainerHandlerInterface):
     def validate_parent_references(self) -> None:
         """Validate inner to outer classes is accurate."""
 
-        def _validate(target: Class, parent: Optional[Class] = None) -> None:
-            actual_qname = actual_ref = expected_qname = expected_ref = None
-            if target.parent:
-                actual_qname = target.parent.qname
-                actual_ref = target.parent.ref
-
-            if parent:
-                expected_qname = parent.qname
-                expected_ref = parent.ref
-
-            if actual_qname != expected_qname:
-                raise CodegenError(
-                    "Invalid parent class reference",
-                    cls=target.qname,
-                    expected=expected_qname,
-                    actual=actual_qname,
-                )
-
-            if actual_ref != expected_ref:
-                raise CodegenError(
-                    "Invalid parent class reference",
-                    cls=target.qname,
-                    ref=actual_qname,
-                )
-
+        def _validate(target: Class, parent: Optional[Class]=None) ->None:
+            """Validate inner to outer classes parent references."""
             for inner in target.inner:
+                if inner.parent != parent:
+                    raise CodegenError(
+                        "Invalid parent reference detected",
+                        cls=inner.qname,
+                        expected=get_qname(parent) if parent else None,
+                        actual=get_qname(inner.parent) if inner.parent else None,
+                    )
                 _validate(inner, target)
 
         for item in self.container:
