@@ -69,19 +69,6 @@ class ParserUtils:
         return build_qname(namespace, name)
 
     @classmethod
-    def xsi_nil(cls, attrs: dict) -> Optional[bool]:
-        """Return whether xsi:nil attribute value.
-
-        Args:
-            attrs: The element attributes
-
-        Returns:
-            The bool value or None if it doesn't exist.
-        """
-        xsi_nil = attrs.get(QNames.XSI_NIL)
-        return xsi_nil == constants.XML_TRUE if xsi_nil else None
-
-    @classmethod
     def parse_var(
         cls,
         meta: XmlMeta,
@@ -130,6 +117,88 @@ class ParserUtils:
             warnings.warn(message, ConverterWarning)
 
         return value
+
+    @classmethod
+    def parse_any_attribute(cls, value: str, ns_map: dict) -> str:
+        """Expand the value with the full namespace if it has a prefix.
+
+        Args:
+            value: The attr value
+            ns_map: The element namespace prefix-URI map
+
+        Returns:
+            The expanded value.
+        """
+        prefix, suffix = text.split(value)
+        if prefix and prefix in ns_map and not suffix.startswith("//"):
+            value = build_qname(ns_map[prefix], suffix)
+
+        return value
+
+    @classmethod
+    def xsi_nil(cls, attrs: dict) -> Optional[bool]:
+        """Return whether xsi:nil attribute value.
+
+        Args:
+            attrs: The element attributes
+
+        Returns:
+            The bool value or None if it doesn't exist.
+        """
+        xsi_nil = attrs.get(QNames.XSI_NIL)
+        return xsi_nil == constants.XML_TRUE if xsi_nil else None
+
+    @classmethod
+    def validate_fixed_value(cls, meta: XmlMeta, var: XmlVar, value: Any):
+        """Validate if the parsed value matches the fixed value.
+
+        Special cases
+            - float nans are never equal in python
+            - strings with whitespaces, need trimming
+            - comparing raw str values
+        """
+        default_value = var.default() if callable(var.default) else var.default
+        if (
+            isinstance(default_value, float)
+            and isinstance(value, float)
+            and math.isnan(default_value)
+            and math.isnan(value)
+        ) or (
+            isinstance(default_value, str)
+            and isinstance(value, str)
+            and default_value.strip() == value.strip()
+        ):
+            return
+
+        if isinstance(value, str) and not isinstance(default_value, str):
+            default_value = converter.serialize(default_value, format=var.format)
+
+        if default_value != value:
+            raise ParserError(
+                f"Fixed value mismatch {meta.qname}:{var.qname}, "
+                f"`{default_value} != {value}`"
+            )
+
+    @classmethod
+    def parse_any_attributes(
+        cls, attrs: dict[str, str], ns_map: dict[Optional[str], str]
+    ) -> dict[str, str]:
+        """Parse attributes with qname support.
+
+        Example:
+            {"foo": "bar", "xsi:type": "my:type"} ->
+            {"foo": "bar", "xsi:type" "{http://someuri.com}type"}
+
+        Args:
+            attrs: The element attributes
+            ns_map: The element namespace prefix-URI map
+
+        Returns:
+            The parsed attributes with expanded namespace prefixes
+        """
+        return {
+            key: cls.parse_any_attribute(value, ns_map) for key, value in attrs.items()
+        }
 
     @classmethod
     def parse_value(
@@ -187,72 +256,3 @@ class ParserUtils:
             return value
 
         return None
-
-    @classmethod
-    def parse_any_attributes(
-        cls, attrs: dict[str, str], ns_map: dict[Optional[str], str]
-    ) -> dict[str, str]:
-        """Parse attributes with qname support.
-
-        Example:
-            {"foo": "bar", "xsi:type": "my:type"} ->
-            {"foo": "bar", "xsi:type" "{http://someuri.com}type"}
-
-        Args:
-            attrs: The element attributes
-            ns_map: The element namespace prefix-URI map
-
-        Returns:
-            The parsed attributes with expanded namespace prefixes
-        """
-        return {
-            key: cls.parse_any_attribute(value, ns_map) for key, value in attrs.items()
-        }
-
-    @classmethod
-    def parse_any_attribute(cls, value: str, ns_map: dict) -> str:
-        """Expand the value with the full namespace if it has a prefix.
-
-        Args:
-            value: The attr value
-            ns_map: The element namespace prefix-URI map
-
-        Returns:
-            The expanded value.
-        """
-        prefix, suffix = text.split(value)
-        if prefix and prefix in ns_map and not suffix.startswith("//"):
-            value = build_qname(ns_map[prefix], suffix)
-
-        return value
-
-    @classmethod
-    def validate_fixed_value(cls, meta: XmlMeta, var: XmlVar, value: Any):
-        """Validate if the parsed value matches the fixed value.
-
-        Special cases
-            - float nans are never equal in python
-            - strings with whitespaces, need trimming
-            - comparing raw str values
-        """
-        default_value = var.default() if callable(var.default) else var.default
-        if (
-            isinstance(default_value, float)
-            and isinstance(value, float)
-            and math.isnan(default_value)
-            and math.isnan(value)
-        ) or (
-            isinstance(default_value, str)
-            and isinstance(value, str)
-            and default_value.strip() == value.strip()
-        ):
-            return
-
-        if isinstance(value, str) and not isinstance(default_value, str):
-            default_value = converter.serialize(default_value, format=var.format)
-
-        if default_value != value:
-            raise ParserError(
-                f"Fixed value mismatch {meta.qname}:{var.qname}, "
-                f"`{default_value} != {value}`"
-            )
