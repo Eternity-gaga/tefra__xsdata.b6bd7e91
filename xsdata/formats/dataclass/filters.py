@@ -398,10 +398,6 @@ class Filters:
             while len(mp) > index and len(fp) > index and mp[index] == fp[index]:
                 index += 1
 
-            if index > 0:
-                # Replace common parts with dots
-                return f"{'.' * max(1, len(fp) - index)}{'.'.join(mp[index:])}"
-
         return module
 
     def import_class(self, name: str, alias: Optional[str]) -> str:
