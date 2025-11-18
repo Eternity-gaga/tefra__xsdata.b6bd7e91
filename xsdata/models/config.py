@@ -526,25 +526,15 @@ class GeneratorConfig:
         return obj
 
     @classmethod
-    def read(cls, path: Path) -> "GeneratorConfig":
+    def read(cls, path: Path) -> 'GeneratorConfig':
         """Load configuration from a file path."""
-        if not path.exists():
-            return cls()
-
         ctx = XmlContext(
             element_name_generator=text.pascal_case,
             attribute_name_generator=text.camel_case,
         )
-        parser = XmlParser(
-            context=ctx,
-            config=ParserConfig(
-                fail_on_unknown_properties=False,
-                fail_on_converter_warnings=True,
-            ),
-        )
-        cfg = parser.from_path(path, cls)
-        cfg.version = __version__
-        return cfg
+        config = ParserConfig()
+        parser = XmlParser(context=ctx, config=config)
+        return parser.parse(path, cls)
 
     @classmethod
     def write(cls, output: TextIO, obj: "GeneratorConfig"):
