@@ -84,8 +84,7 @@ class ValidateReferences(ContainerHandlerInterface):
                 actual_ref = target.parent.ref
 
             if parent:
-                expected_qname = parent.qname
-                expected_ref = parent.ref
+                pass
 
             if actual_qname != expected_qname:
                 raise CodegenError(
