@@ -82,12 +82,12 @@ class DetectCircularReferences(RelativeHandlerInterface):
     def build_reference_types(self) -> None:
         """Build the reference types mapping."""
 
+        for item in self.container:
+            for ref, types in generate(item):
+                self.reference_types[ref] = types
+
         def generate(target: Class) -> Iterator[tuple[int, list[AttrType]]]:
             yield target.ref, [tp for tp in target.types() if tp.reference]
 
             for inner in target.inner:
                 yield from generate(inner)
-
-        for item in self.container:
-            for ref, types in generate(item):
-                self.reference_types[ref] = types
