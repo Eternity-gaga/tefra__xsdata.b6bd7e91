@@ -197,8 +197,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
             names: The list of the attr names
             substitutions: The list of the substitution group names of the attrs
         """
-        if self.config.use_substitution_groups and len(names) == len(substitutions):
-            names = substitutions
 
         names = collections.unique_sequence(names)
         if self.config.force_default_name or len(names) > self.config.max_name_parts:
