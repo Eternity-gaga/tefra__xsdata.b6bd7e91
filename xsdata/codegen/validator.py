@@ -155,22 +155,6 @@ class ClassValidator:
         return None
 
     @classmethod
-    def find_circular_group(cls, target: Class) -> Optional[Attr]:
-        """Find an attr with the same name as the target class name.
-
-        Redefined classes usually have references to the original
-        class with the same qualified name. We need to locate
-        those and copy any attrs.
-
-        Args:
-            target: The target class instance to inspect
-
-        Returns:
-            An attr instance or None if there is no circular attr.
-        """
-        return ClassUtils.find_attr(target, target.name)
-
-    @classmethod
     def merge_global_types(cls, classes: list[Class]):
         """Merge parent-child global types.
 
