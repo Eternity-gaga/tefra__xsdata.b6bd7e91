@@ -146,7 +146,6 @@ class UnionNode(XmlNode):
         self.events.append(("end", qname, text, tail))
 
         if self.level > 0:
-            self.level -= 1
             return False
 
         self.events.insert(0, ("start", qname, copy.deepcopy(self.attrs), self.ns_map))
@@ -154,7 +153,6 @@ class UnionNode(XmlNode):
         obj = None
         max_score = -1.0
         parent_namespace = target_uri(qname)
-        config = replace(self.config, fail_on_converter_warnings=True)
 
         for candidate in self.candidates:
             result = None
@@ -168,18 +166,10 @@ class UnionNode(XmlNode):
                     )
                     result = parser.parse(self.events, candidate)
                 else:
-                    result = ParserUtils.parse_var(
-                        meta=self.meta,
-                        var=self.var,
-                        config=config,
-                        value=text,
-                        types=[candidate],
-                        ns_map=self.ns_map,
-                    )
+                    pass
 
             score = self.context.class_type.score_object(result)
             if score > max_score:
-                max_score = score
                 obj = result
 
         if obj:
