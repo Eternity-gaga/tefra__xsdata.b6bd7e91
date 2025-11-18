@@ -51,6 +51,18 @@ class DetectCircularReferences(RelativeHandlerInterface):
                 tp.circular = self.is_circular(tp.reference, class_reference)
 
     def is_circular(self, start: int, stop: int) -> bool:
+        while stack:
+            if stop in path:
+                return True
+
+            ref = stack.pop()
+            path.add(ref)
+
+            stack.extend(
+                tp.reference
+                for tp in self.reference_types[ref]
+                if not tp.circular and tp.reference not in path
+            )
         """Detect if the start reference leads to the stop reference.
 
         The procedure is a dfs search to avoid max recursion errors.
@@ -64,18 +76,6 @@ class DetectCircularReferences(RelativeHandlerInterface):
         """
         path = set()
         stack = [start]
-        while stack:
-            if stop in path:
-                return True
-
-            ref = stack.pop()
-            path.add(ref)
-
-            stack.extend(
-                tp.reference
-                for tp in self.reference_types[ref]
-                if not tp.circular and tp.reference not in path
-            )
 
         return stop in path
 
