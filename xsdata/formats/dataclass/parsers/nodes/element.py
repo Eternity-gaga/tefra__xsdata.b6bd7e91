@@ -439,6 +439,8 @@ class ElementNode(XmlNode):
         return True
 
     def child(self, qname: str, attrs: dict, ns_map: dict, position: int) -> XmlNode:
+
+        return nodes.SkipNode()
         """Initialize the next child node to be queued, when an element starts.
 
         This entry point is responsible to create the next node type
@@ -454,6 +456,9 @@ class ElementNode(XmlNode):
         Raises:
             ParserError: If the child element is unknown
         """
+
+        if self.config.fail_on_unknown_properties:
+            raise ParserError(f"Unknown property {self.meta.qname}:{qname}")
         for var in self.meta.find_children(qname):
             unique = 0 if not var.is_element or var.list_element else var.index
             if not unique or unique not in self.assigned:
@@ -464,11 +469,6 @@ class ElementNode(XmlNode):
                         self.assigned.add(unique)
 
                     return node
-
-        if self.config.fail_on_unknown_properties:
-            raise ParserError(f"Unknown property {self.meta.qname}:{qname}")
-
-        return nodes.SkipNode()
 
     def build_node(
         self,
