@@ -473,11 +473,10 @@ class Choice(AnnotationBase):
 @dataclass
 class Group(AnnotationBase):
     """XSD Group model representation."""
-
     name: Optional[str] = attribute()
-    ref: str = attribute(default="")
-    min_occurs: int = attribute(default=1, name="minOccurs")
-    max_occurs: UnionType[str, int] = attribute(default=1, name="maxOccurs")
+    ref: str = attribute(default='')
+    min_occurs: int = attribute(default=1, name='minOccurs')
+    max_occurs: UnionType[str, int] = attribute(default=1, name='maxOccurs')
     all: Optional[All] = element()
     choice: Optional[Choice] = element()
     sequence: Optional[Sequence] = element()
