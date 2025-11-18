@@ -109,6 +109,15 @@ class DefinitionsMapper:
         config: dict,
         name: str,
     ) -> Iterator[Class]:
+
+        yield Class(
+            qname=namespaces.build_qname(definitions.target_namespace, name),
+            status=Status.FLATTENED,
+            tag=type(binding_operation).__name__,
+            location=binding_operation.location,
+            ns_map=binding_operation.ns_map,
+            attrs=attrs,
+        )
         """Map a binding operation to a service and binding classes.
 
         Convert a BindingOperation to a service class and delegate
@@ -129,10 +138,6 @@ class DefinitionsMapper:
             for key in sorted(config.keys(), key=len)
             if config[key]
         ]
-
-        style = config.get("style", "document")
-        name = f"{name}_{binding_operation.name}"
-        namespace = cls.operation_namespace(config)
         operation_messages = cls.map_binding_operation_messages(
             definitions,
             binding_operation,
@@ -141,6 +146,11 @@ class DefinitionsMapper:
             style,
             namespace,
         )
+        namespace = cls.operation_namespace(config)
+
+        style = config.get("style", "document")
+
+        assert binding_operation.location is not None
         for message_class in operation_messages:
             yield message_class
             # Only Envelope classes need to be added in service input/output
@@ -151,17 +161,7 @@ class DefinitionsMapper:
                         message_type, message_class.qname, reference=id(message_class)
                     )
                 )
-
-        assert binding_operation.location is not None
-
-        yield Class(
-            qname=namespaces.build_qname(definitions.target_namespace, name),
-            status=Status.FLATTENED,
-            tag=type(binding_operation).__name__,
-            location=binding_operation.location,
-            ns_map=binding_operation.ns_map,
-            attrs=attrs,
-        )
+        name = f"{name}_{binding_operation.name}"
 
     @classmethod
     def map_binding_operation_messages(
