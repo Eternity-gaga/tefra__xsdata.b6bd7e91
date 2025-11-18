@@ -5,7 +5,7 @@ from xsdata.logger import logger
 from xsdata.models.enums import DataType
 
 
-class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
+class SanitizeAttributesDefaultValue():
     """Sanitize attributes default values.
 
     Cases:
