@@ -865,9 +865,6 @@ class Filters:
         if attr_type.native:
             return f'"{attr.default}"'
 
-        if attr_type.alias:
-            return self.class_name(attr_type.alias)
-
         return self.type_name(attr_type)
 
     def default_imports(self, output: str) -> str:
