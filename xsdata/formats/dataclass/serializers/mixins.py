@@ -766,9 +766,6 @@ class EventGenerator:
 
         yield XmlWriterEvent.DATA, value.text
 
-        for child in value.children:
-            yield from self.convert_any_type(child, var, namespace)
-
         if value.qname:
             yield XmlWriterEvent.END, value.qname
 
