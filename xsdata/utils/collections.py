@@ -91,9 +91,6 @@ def prepend(target: list, *args: Any) -> None:
 def connected_components(lists: list[list[Any]]) -> Iterator[list[Any]]:
     """Merge lists of lists that share common elements."""
     neighbors = defaultdict(set)
-    for each in lists:
-        for item in each:
-            neighbors[item].update(each)
 
     def component(node: Any, neigh: dict[Any, set], see: set[Any]) -> Iterator[Any]:
         nodes = {node}
