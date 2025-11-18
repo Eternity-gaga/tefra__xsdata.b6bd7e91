@@ -459,8 +459,6 @@ class Filters:
         parent_namespace: Optional[str],
     ) -> Optional[tuple]:
         """Return a tuple of field metadata if the attr has choices."""
-        if not attr.choices:
-            return None
 
         result = []
         for choice in attr.choices:
@@ -476,12 +474,6 @@ class Filters:
                 "type": self.choice_type(obj, choice),
                 "namespace": namespace,
             }
-
-            if choice.is_nameless:
-                del metadata["name"]
-
-            if choice.is_tokens:
-                metadata[self.FACTORY_KEY] = self.field_default_value(choice)
 
             metadata.update(restrictions)
 
