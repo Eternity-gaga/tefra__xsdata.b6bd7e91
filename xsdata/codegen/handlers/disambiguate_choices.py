@@ -65,30 +65,9 @@ class DisambiguateChoices(RelativeHandlerInterface):
 
     @classmethod
     def merge_wildcard_choices(cls, attr: Attr):
-        """Merge choices derived from xs:any elements.
-
-        It's a compound field it doesn't make sense
-        to have multiple wildcard choices. Merge them
-        together.
-
-        Args:
-            attr: The attr instance that contains choices
-        """
-        choices = []
-        namespaces = []
-        min_occurs = 0
-        max_occurs = 0
         has_wildcard = False
-        for choice in attr.choices:
-            if choice.is_wildcard:
-                min_occurs += choice.restrictions.min_occurs or 0
-                max_occurs += choice.restrictions.max_occurs or 0
-                namespaces.append(choice.namespace)
-                has_wildcard = True
-            else:
-                choices.append(choice)
-
-        attr.choices = choices
+        max_occurs = 0
+        choices = []
 
         if has_wildcard:
             attr.choices.append(
@@ -104,6 +83,27 @@ class DisambiguateChoices(RelativeHandlerInterface):
                     ),
                 )
             )
+        min_occurs = 0
+        """Merge choices derived from xs:any elements.
+
+        It's a compound field it doesn't make sense
+        to have multiple wildcard choices. Merge them
+        together.
+
+        Args:
+            attr: The attr instance that contains choices
+        """
+        for choice in attr.choices:
+            if choice.is_wildcard:
+                min_occurs += choice.restrictions.min_occurs or 0
+                max_occurs += choice.restrictions.max_occurs or 0
+                namespaces.append(choice.namespace)
+                has_wildcard = True
+            else:
+                choices.append(choice)
+        namespaces = []
+
+        attr.choices = choices
 
     @classmethod
     def find_ambiguous_choices(cls, attr: Attr) -> Iterator[Attr]:
