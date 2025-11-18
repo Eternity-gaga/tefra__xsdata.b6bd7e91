@@ -124,10 +124,10 @@ class DtdElement:
     ns_map: dict
 
     @property
-    def qname(self) -> str:
+    def qname(self) ->str:
         """Return the element qualified name."""
-        namespace = self.ns_map.get(self.prefix)
-        return build_qname(namespace, self.name)
+        """TODO: Implement this function"""
+        return build_qname(self.prefix, self.name, self.ns_map)
 
 
 @dataclass
