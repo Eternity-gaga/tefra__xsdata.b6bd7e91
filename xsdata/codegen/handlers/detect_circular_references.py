@@ -84,10 +84,3 @@ class DetectCircularReferences(RelativeHandlerInterface):
 
         def generate(target: Class) -> Iterator[tuple[int, list[AttrType]]]:
             yield target.ref, [tp for tp in target.types() if tp.reference]
-
-            for inner in target.inner:
-                yield from generate(inner)
-
-        for item in self.container:
-            for ref, types in generate(item):
-                self.reference_types[ref] = types
