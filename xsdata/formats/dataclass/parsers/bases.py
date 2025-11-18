@@ -32,38 +32,28 @@ class NodeParser(PushParser):
     context: XmlContext = field(default_factory=XmlContext)
     handler: type[XmlHandler] = field(default=EventsHandler)
 
-    def parse(
+    def end(
         self,
-        source: Any,
-        clazz: Optional[type[T]] = None,
-        ns_map: Optional[dict[Optional[str], str]] = None,
-    ) -> T:
-        """Parse the input file or stream into the target class type.
-
-        If no clazz is provided, the binding context will try
-        to locate it from imported dataclasses.
+        queue: list[XmlNode],
+        objects: list[Parsed],
+        qname: str,
+        text: Optional[str],
+        tail: Optional[str],
+    ) -> bool:
+        """Parse the last xml node and bind any intermediate objects.
 
         Args:
-            source: The source file or stream object to parse
-            clazz: The target class type to parse the source bytes object
-            ns_map: A namespace prefix-URI map to record prefixes during parsing
+            queue: The XmlNode queue list
+            objects: The list of all intermediate parsed objects
+            qname: The element qualified name
+            text: The element text content
+            tail: The element tail content
 
         Returns:
-            An instance of the specified class representing the parsed content.
+            Whether the binding process was successful.
         """
-        handler = self.handler(clazz=clazz, parser=self)
-
-        try:
-            ns_map = self.ns_map if ns_map is None else ns_map
-            result = handler.parse(source, ns_map)
-        except SyntaxError as e:
-            raise ParserError(e)
-
-        if result is not None:
-            return result
-
-        target_class = clazz.__name__ if clazz else ""
-        raise ParserError(f"Failed to create target class `{target_class}`")
+        item = queue.pop()
+        return item.bind(qname, text, tail, objects)
 
     def start(
         self,
@@ -128,29 +118,6 @@ class NodeParser(PushParser):
 
         queue.append(child)
 
-    def end(
-        self,
-        queue: list[XmlNode],
-        objects: list[Parsed],
-        qname: str,
-        text: Optional[str],
-        tail: Optional[str],
-    ) -> bool:
-        """Parse the last xml node and bind any intermediate objects.
-
-        Args:
-            queue: The XmlNode queue list
-            objects: The list of all intermediate parsed objects
-            qname: The element qualified name
-            text: The element text content
-            tail: The element tail content
-
-        Returns:
-            Whether the binding process was successful.
-        """
-        item = queue.pop()
-        return item.bind(qname, text, tail, objects)
-
     def find_root_clazz(
         self,
         clazz: Optional[type],
@@ -179,6 +146,39 @@ class NodeParser(PushParser):
             clazz = self.context.find_type(xsi_type)
 
         return clazz
+
+    def parse(
+        self,
+        source: Any,
+        clazz: Optional[type[T]] = None,
+        ns_map: Optional[dict[Optional[str], str]] = None,
+    ) -> T:
+        """Parse the input file or stream into the target class type.
+
+        If no clazz is provided, the binding context will try
+        to locate it from imported dataclasses.
+
+        Args:
+            source: The source file or stream object to parse
+            clazz: The target class type to parse the source bytes object
+            ns_map: A namespace prefix-URI map to record prefixes during parsing
+
+        Returns:
+            An instance of the specified class representing the parsed content.
+        """
+        handler = self.handler(clazz=clazz, parser=self)
+
+        try:
+            ns_map = self.ns_map if ns_map is None else ns_map
+            result = handler.parse(source, ns_map)
+        except SyntaxError as e:
+            raise ParserError(e)
+
+        if result is not None:
+            return result
+
+        target_class = clazz.__name__ if clazz else ""
+        raise ParserError(f"Failed to create target class `{target_class}`")
 
 
 @dataclass
