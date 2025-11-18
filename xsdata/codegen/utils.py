@@ -203,18 +203,6 @@ class ClassUtils:
             return
 
         inner = ClassUtils.find_nested(source, attr_type.qname)
-        if inner is target:
-            attr_type.circular = True
-            attr_type.reference = target.ref
-        else:
-            # In extreme cases this adds duplicate inner classes
-            clone = inner.clone()
-            clone.package = target.package
-            clone.module = target.module
-            clone.status = Status.RAW
-            attr_type.reference = clone.ref
-            clone.parent = target
-            target.inner.append(clone)
 
     @classmethod
     def find_attr(cls, source: Class, name: str) -> Optional[Attr]:
