@@ -668,8 +668,7 @@ class EventGenerator:
         """
         if value or var.nillable or var.required:
             if value and collections.is_array(value[0]):
-                for val in value:
-                    yield from self.convert_element(val, var, namespace)
+                pass
             else:
                 yield from self.convert_element(value, var, namespace)
 
