@@ -52,27 +52,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
         attr.types = ClassUtils.filter_types(attr.types)
 
-    @classmethod
-    def cascade_properties(cls, target: Class, attr: Attr):
-        """Cascade class properties to the attr if it's a text node.
-
-        Properties:
-            - Default value
-            - Fixed flag
-            - Nillable flag
-
-        Args:
-            target: The target class instance
-            attr: The attr instance
-        """
-        if attr.xml_type is None:
-            if target.default is not None and attr.default is None:
-                attr.default = target.default
-                attr.fixed = target.fixed
-
-            if target.nillable:
-                attr.restrictions.nillable = True
-
     def process_type(self, target: Class, attr: Attr, attr_type: AttrType) -> None:
         """Process attr type.
 
