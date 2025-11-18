@@ -51,7 +51,6 @@ class NodeParser(PushParser):
         Returns:
             An instance of the specified class representing the parsed content.
         """
-        handler = self.handler(clazz=clazz, parser=self)
 
         try:
             ns_map = self.ns_map if ns_map is None else ns_map
