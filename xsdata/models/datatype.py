@@ -410,7 +410,7 @@ class XmlTime(NamedTuple):
         return cls(hour, minute, second, fractional_second, offset)
 
     @classmethod
-    def from_time(cls, obj: datetime.time) -> "XmlTime":
+    def from_time(cls, obj: datetime.time) ->'XmlTime':
         """Initialize from `datetime.time` instance."""
         return cls(
             obj.hour,
