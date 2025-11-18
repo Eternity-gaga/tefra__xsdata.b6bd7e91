@@ -245,9 +245,6 @@ class EventHandler(abc.ABC):
         if not self.pending_tag:
             return
 
-        if not is_nil:
-            self.attrs.pop(XSI_NIL, None)
-
         for name in self.attrs:
             self.add_namespace(name[0])
 
