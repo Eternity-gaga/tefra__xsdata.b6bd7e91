@@ -134,39 +134,31 @@ def evaluate_text(annotation: Any, tokens: bool = False) -> Result:
     return evaluate_attribute(annotation, tokens)
 
 
-def evaluate_attribute(annotation: Any, tokens: bool = False) -> Result:
+def evaluate_attribute(annotation: Any, tokens: bool=False) ->Result:
     """Validate annotations for a xml attribute."""
     types = (annotation,)
     origin = get_origin(annotation)
     args = get_args(annotation)
-    tokens_factory = None
+    tokens_factory = factory = None
 
     if tokens:
-        origin, args, types = analyze_optional_origin(origin, args, types)
-
         args = analyze_token_args(origin, args)
         tokens_factory = origin
-        if tokens_factory is Iterable:
-            tokens_factory = list
-
         origin = get_origin(args[0])
+        types = args
+        args = get_args(args[0])
 
-        if origin in UNION_TYPES:
-            args = get_args(args[0])
-        elif origin:
-            raise TypeError
+    origin, args, types = analyze_optional_origin(origin, args, types)
 
     if origin in UNION_TYPES:
         types = filter_none_type(args)
-    elif origin is None:
-        types = args or (annotation,)
-    else:
+    elif origin:
         raise TypeError
 
-    if any(get_origin(tp) for tp in types):
-        raise TypeError
+    if tokens_factory is Iterable:
+        tokens_factory = list
 
-    return Result(types=types, tokens_factory=tokens_factory)
+    return Result(types=types, factory=factory, tokens_factory=tokens_factory)
 
 
 def evaluate_attributes(annotation: Any, **_: Any) -> Result:
