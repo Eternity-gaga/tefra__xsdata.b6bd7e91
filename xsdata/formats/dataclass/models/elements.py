@@ -326,9 +326,6 @@ class XmlVar(MetaMixin):
             if is_tokens and all(converter.test(val, element.types) for val in value):
                 return element
 
-            if converter.test(value, element.types):
-                return element
-
         return None
 
     def is_optional(self, value: Any) -> bool:
