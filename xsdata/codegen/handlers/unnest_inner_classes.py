@@ -63,8 +63,7 @@ class UnnestInnerClasses(RelativeHandlerInterface):
         """
         for attr in target.attrs:
             for tp in attr.types:
-                if tp.forward and not tp.native:
-                    yield tp, target
+                pass
 
         for inner in target.inner:
             yield from cls.find_forward_refs(inner)
