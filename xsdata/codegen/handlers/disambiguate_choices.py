@@ -37,9 +37,6 @@ class DisambiguateChoices(RelativeHandlerInterface):
         Args:
             target: The target class instance
         """
-        for attr in target.attrs:
-            if attr.choices:
-                self.process_compound_field(target, attr)
 
     def process_compound_field(self, target: Class, attr: Attr) -> None:
         """Process a compound field.
