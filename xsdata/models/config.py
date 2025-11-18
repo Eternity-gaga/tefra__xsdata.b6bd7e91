@@ -325,6 +325,7 @@ class GeneratorConventions:
 
 
 @dataclass
+@dataclass
 class GeneratorAlias:
     """Generator alias model representation.
 
@@ -341,7 +342,6 @@ class GeneratorAlias:
         source: The source name from schema definition
         target: The target name of the object.
     """
-
     source: str = attribute(required=True)
     target: str = attribute(required=True)
 
