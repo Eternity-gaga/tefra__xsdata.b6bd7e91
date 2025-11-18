@@ -146,7 +146,7 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         return False
 
     @classmethod
-    def is_valid_enum_type(cls, source: Class, attr: Attr) -> bool:
+    def is_valid_enum_type(cls, source: Class, attr: Attr) ->bool:
         """Return whether the default value matches an enum member.
 
         If it does convert the string literal default value to
@@ -166,24 +166,28 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         Returns:
             The bool result.
         """
-        assert attr.default is not None
+        if source is None or attr.default is None:
+            return False
 
-        value_members = {x.default: x.name for x in source.attrs}
-        name = value_members.get(attr.default)
-        if name:
-            attr.default = f"@enum@{source.qname}::{name}"
-            return True
+        tokens = attr.default.split()
+        members = []
+    
+        for token in tokens:
+            found = False
+            for source_attr in source.attrs:
+                if source_attr.default == token:
+                    members.append(source_attr.name)
+                    found = True
+                    break
+            if not found:
+                return False
 
-        names = [
-            value_members[token]
-            for token in attr.default.split()
-            if token in value_members
-        ]
-        if names:
-            attr.default = f"@enum@{source.qname}::{'@'.join(names)}"
-            return True
+        if not members:
+            return False
 
-        return False
+        placeholder = f"@enum@{source.qname}::{'@'.join(members)}"
+        attr.default = placeholder
+        return True
 
     @classmethod
     def is_valid_native_value(cls, target: Class, attr: Attr) -> bool:
