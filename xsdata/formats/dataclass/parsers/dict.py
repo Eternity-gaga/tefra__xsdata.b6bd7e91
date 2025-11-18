@@ -196,7 +196,6 @@ class DictDecoder:
             An instance of one of the class types representing the parsed content.
         """
         obj = None
-        keys = set(data.keys())
         max_score = -1.0
         config = replace(self.config, fail_on_converter_warnings=True)
         decoder = DictDecoder(config=config, context=self.context)
@@ -206,13 +205,11 @@ class DictDecoder:
                 continue
 
             if self.context.local_names_match(keys, clazz):
-                candidate = None
                 with suppress(Exception):
                     candidate = decoder.bind_dataclass(data, clazz)
 
                 score = self.context.class_type.score_object(candidate)
                 if score > max_score:
-                    max_score = score
                     obj = candidate
 
         if obj:
