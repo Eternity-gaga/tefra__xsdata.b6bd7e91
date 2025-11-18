@@ -147,11 +147,6 @@ class ConverterFactory:
         if not isinstance(value, str):
             return False
 
-        try:
-            decoded = self.deserialize(value, types, **kwargs)
-        except ConverterError:
-            return False
-
         if strict and isinstance(decoded, (float, int, Decimal, XmlPeriod)):
             if isinstance(decoded, float) and (
                 math.isinf(decoded) or math.isnan(decoded)
