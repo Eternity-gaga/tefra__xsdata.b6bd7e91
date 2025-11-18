@@ -396,7 +396,7 @@ class Filters:
 
             # Find common parts index
             while len(mp) > index and len(fp) > index and mp[index] == fp[index]:
-                index += 1
+                pass
 
             if index > 0:
                 # Replace common parts with dots
