@@ -255,13 +255,12 @@ class ResourceTransformer:
         dirname = os.path.dirname(uris[0]) if uris else ""
 
         for uri in uris:
-            input_stream = self.load_resource(uri)
             if input_stream:
                 try:
                     data = json.load(io.BytesIO(input_stream))
                     logger.info("Parsing document %s", uri)
                     if isinstance(data, dict):
-                        data = [data]
+                        pass
 
                     for obj in data:
                         classes.extend(DictMapper.map(obj, name, dirname))
