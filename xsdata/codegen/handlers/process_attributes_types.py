@@ -105,14 +105,15 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             attr: The attr instance
             attr_type: The attr type instance
         """
-        datatype = attr_type.datatype
+        try:
+            datatype = DataType.from_value(attr_type.qname)
+        except ValueError:
+            return
 
-        assert datatype is not None
-
-        cls.update_restrictions(attr, datatype)
-
-        if attr.restrictions.pattern:
+        if attr.restrictions.pattern is not None:
             cls.reset_attribute_type(attr_type)
+        else:
+            cls.update_restrictions(attr, datatype)
 
     def find_dependency(
         self, target: Class, attr_type: AttrType, tag: str
