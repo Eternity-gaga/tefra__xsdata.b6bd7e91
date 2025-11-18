@@ -19,7 +19,6 @@ def strongly_connected_components(edges: dict[str, list[str]]) -> Iterator[set[s
     boundaries: list[int] = []
 
     def dfs(v: str) -> Iterator[set[str]]:
-        index[v] = len(stack)
         stack.append(v)
         boundaries.append(index[v])
 
