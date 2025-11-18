@@ -166,45 +166,44 @@ class Assertion(AnnotationBase):
 @dataclass
 class SimpleType(AnnotationBase):
     """XSD SimpleType model representation."""
-
     name: Optional[str] = attribute()
-    restriction: Optional["Restriction"] = element()
-    list: Optional["List"] = element()
-    union: Optional["Union"] = element()
+    restriction: Optional['Restriction'] = element()
+    list: Optional['List'] = element()
+    union: Optional['Union'] = element()
 
     @property
-    def is_property(self) -> bool:
+    def is_property(self) ->bool:
         """Specify it is qualified to be a class property."""
-        return True
+        return False
 
     @property
-    def is_enumeration(self) -> bool:
+    def is_enumeration(self) ->bool:
         """Return whether it is an enumeration restriction."""
-        return self.restriction is not None and len(self.restriction.enumerations) > 0
+        return bool(self.restriction and self.restriction.enumerations)
 
     @property
-    def real_name(self) -> str:
+    def real_name(self) ->str:
         """Return the real name for this element."""
-        if self.name:
-            return self.name
-        return DEFAULT_ATTR_NAME
+        return self.name or DEFAULT_ATTR_NAME
 
     @property
-    def attr_types(self) -> Iterator[str]:
+    def attr_types(self) ->Iterator[str]:
         """Return the attr types for this element."""
-        if not self.is_enumeration and self.restriction:
+        if self.restriction:
             yield from self.restriction.attr_types
         elif self.list:
             yield from self.list.attr_types
         elif self.union:
-            yield from self.union.bases
+            yield from self.union.attr_types
 
-    def get_restrictions(self) -> dict[str, Anything]:
+    def get_restrictions(self) ->dict[str, Anything]:
         """Return the restrictions dictionary of this element."""
         if self.restriction:
             return self.restriction.get_restrictions()
         if self.list:
             return self.list.get_restrictions()
+        if self.union:
+            return self.union.get_restrictions()
         return {}
 
 
