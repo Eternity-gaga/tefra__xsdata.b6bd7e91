@@ -121,7 +121,8 @@ class DtdMapper:
             attr.restrictions.min_occurs = 0
 
     @classmethod
-    def build_attribute_type(cls, target: Class, attribute: DtdAttribute) -> AttrType:
+    def build_attribute_type(cls, target: Class, attribute: DtdAttribute
+        ) ->AttrType:
         """Build attribute type based on the dtd attribute.
 
         Args:
@@ -131,11 +132,28 @@ class DtdMapper:
         Returns:
             The mapped attr type instance.
         """
-        if attribute.type == DtdAttributeType.ENUMERATION:
-            cls.build_enumeration(target, attribute.name, attribute.values)
-            return AttrType(qname=attribute.name, forward=True)
+        if attribute.type == DtdAttributeType.CDATA:
+            data_type = DataType.STRING
+        elif attribute.type == DtdAttributeType.ID:
+            data_type = DataType.ID
+        elif attribute.type == DtdAttributeType.IDREF:
+            data_type = DataType.IDREF
+        elif attribute.type == DtdAttributeType.IDREFS:
+            data_type = DataType.IDREFS
+        elif attribute.type == DtdAttributeType.ENTITY:
+            data_type = DataType.ENTITY
+        elif attribute.type == DtdAttributeType.ENTITIES:
+            data_type = DataType.ENTITIES
+        elif attribute.type == DtdAttributeType.NMTOKEN:
+            data_type = DataType.NMTOKEN
+        elif attribute.type == DtdAttributeType.NMTOKENS:
+            data_type = DataType.NMTOKENS
+        elif attribute.type == DtdAttributeType.NOTATION:
+            data_type = DataType.QNAME
+        else:  # ENUMERATION or any other case
+            data_type = DataType.STRING
 
-        return AttrType(qname=str(attribute.data_type), native=True)
+        return AttrType(qname=str(data_type), native=True)
 
     @classmethod
     def build_elements(cls, target: Class, element: DtdElement):
