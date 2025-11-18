@@ -64,9 +64,7 @@ class Converter(abc.ABC):
     def validate_input_type(cls, value: Any, tp: type):
         """Validate the input value type matches the required type."""
         if not isinstance(value, tp):
-            raise ConverterError(
-                f"Input value must be '{tp.__name__}' got '{type(value).__name__}'"
-            )
+            raise ConverterError(f"Expected type {tp.__name__}, got {type(value).__name__}")
 
 
 class ConverterFactory:
