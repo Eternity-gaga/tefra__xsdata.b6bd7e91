@@ -43,7 +43,7 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
             if not (attr.is_enumeration or attr.is_wildcard):
                 self.process_attribute(target, attr)
 
-    def process_attribute(self, target: Class, attr: Attr) -> None:
+    def process_attribute(self, target: Class, attr: Attr) ->None:
         """Add substitution attrs that refer to the attr type.
 
         If the given attr is referenced in substitution groups
@@ -57,28 +57,25 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
             target: The target class instance
             attr: The source attr instance to check and process
         """
-        index = target.attrs.index(attr)
-        assert self.substitutions is not None
+        if self.substitutions is None:
+            return
 
         for attr_type in attr.types:
-            if attr_type.substituted:
-                continue
-
-            attr_type.substituted = True
-            for substitution in self.substitutions.get(attr_type.qname, []):
+            if attr_type.qname in self.substitutions:
                 self.prepare_substituted(attr)
-
-                clone = ClassUtils.clone_attribute(substitution, attr.restrictions)
-                clone.restrictions.min_occurs = 0
-                clone.restrictions.max_occurs = attr.restrictions.max_occurs
-
-                attr.substitution = clone.substitution = attr_type.name
-
-                pos = collections.find(target.attrs, clone)
-                index = pos + 1 if pos > -1 else index
-                target.attrs.insert(index, clone)
-
-                self.process_attribute(target, clone)
+                index = target.attrs.index(attr)
+            
+                for substitution in self.substitutions[attr_type.qname]:
+                    clone = substitution.clone()
+                    clone.restrictions.min_occurs = 0
+                    clone.restrictions.max_occurs = None
+                
+                    if not clone.restrictions.choice:
+                        clone.restrictions.choice = attr.restrictions.choice
+                        clone.restrictions.path.append(("c", attr.restrictions.choice, 1, 1))
+                
+                    target.attrs.insert(index + 1, clone)
+                break
 
     def create_substitutions(self) -> None:
         """Build the substitutions mapping of type names to attr values.
