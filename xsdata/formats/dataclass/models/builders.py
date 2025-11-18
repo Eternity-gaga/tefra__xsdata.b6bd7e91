@@ -352,18 +352,10 @@ class XmlVarBuilder:
         self.element_name_generator = element_name_generator
         self.attribute_name_generator = attribute_name_generator
 
-    def build(
-        self,
-        model: type,
-        name: str,
-        type_hint: Any,
-        metadata: Mapping[str, Any],
-        init: bool,
-        parent_namespace: Optional[str],
-        default_value: Any,
-        globalns: Any,
-        parent_factory: Optional[Callable] = None,
-    ) -> Optional[XmlVar]:
+    def build(self, model: type, name: str, type_hint: Any, metadata: Mapping[
+        str, Any], init: bool, parent_namespace: Optional[str], default_value:
+        Any, globalns: Any, parent_factory: Optional[Callable]=None) ->Optional[
+        XmlVar]:
         """Build the binding metadata for a class field.
 
         Args:
@@ -381,76 +373,61 @@ class XmlVarBuilder:
             The field binding metadata instance.
         """
         xml_type = metadata.get("type", self.default_xml_type)
-        if xml_type == XmlType.IGNORE:
+        if xml_type not in evaluations:
+            raise XmlContextError(f"Unknown xml type: {xml_type}")
+
+        local_name = self.build_local_name(xml_type, metadata.get("name", name))
+        namespaces = self.resolve_namespaces(xml_type, metadata.get("namespace"), parent_namespace)
+        qname = build_qname(first(namespaces) if namespaces else None, local_name)
+        wrapper_qname = build_qname(first(namespaces) if namespaces else None, metadata.get("wrapper"))
+
+        types = evaluate(type_hint, globalns)
+        if not self.is_typing_supported(types):
             return None
 
-        tokens = metadata.get("tokens", False)
-        local_name = metadata.get("name")
-        namespace = metadata.get("namespace")
-        choices = metadata.get("choices", EMPTY_SEQUENCE)
-        mixed = metadata.get("mixed", False)
-        process_contents = metadata.get("process_contents", "strict")
-        required = metadata.get("required", False)
-        nillable = metadata.get("nillable", False)
-        format_str = metadata.get("format", None)
-        sequence = metadata.get("sequence", None)
-        wrapper = metadata.get("wrapper", None)
+        if metadata.get("ignore"):
+            return None
 
-        annotation = evaluate(type_hint, globalns)
-
-        try:
-            analyze = evaluations[xml_type]
-            types, factory, tokens_factory = analyze(annotation, tokens=tokens)
-            types = tuple(converter.sort_types(types))
-            if not self.is_typing_supported(types):
-                raise TypeError
-
-        except TypeError:
-            raise XmlContextError(
-                f"Error on {model.__qualname__}::{name}: "
-                f"Xml {xml_type} does not support typing `{type_hint}`"
-            )
-
-        factory = factory or parent_factory
-        local_name = local_name or self.build_local_name(xml_type, name)
-        any_type = self.is_any_type(types, xml_type)
-        clazz = first(tp for tp in types if self.class_type.is_model(tp))
-        namespaces = self.resolve_namespaces(xml_type, namespace, parent_namespace)
-
-        elements = {}
-        wildcards = []
-        self.index += 1
-        cur_index = self.index
-        for choice in self.build_choices(
-            model, name, choices, factory, globalns, parent_namespace
-        ):
-            if choice.is_element:
-                elements[choice.qname] = choice
-            else:  # choice.is_wildcard:
-                wildcards.append(choice)
+        if xml_type == XmlType.ELEMENTS:
+            choices = metadata.get("choices", EMPTY_SEQUENCE)
+            if choices:
+                return XmlVar(
+                    index=self.index,
+                    name=name,
+                    qname=qname,
+                    types=types,
+                    xml_type=xml_type,
+                    init=init,
+                    default=default_value,
+                    required=metadata.get("required", False),
+                    mixed=metadata.get("mixed", False),
+                    nillable=metadata.get("nillable", False),
+                    sequential=metadata.get("sequential", False),
+                    format=metadata.get("format"),
+                    namespace=metadata.get("namespace"),
+                    namespaces=namespaces,
+                    factory=parent_factory,
+                    wrapper_qname=wrapper_qname,
+                    choices=list(self.build_choices(model, name, choices, parent_factory, globalns, parent_namespace)),
+                )
 
         return XmlVar(
-            index=cur_index,
+            index=self.index,
             name=name,
-            local_name=local_name,
-            wrapper=wrapper,
-            init=init,
-            mixed=mixed,
-            format=format_str,
-            clazz=clazz,
-            any_type=any_type,
-            process_contents=process_contents,
-            required=required,
-            nillable=nillable,
-            sequence=sequence,
-            factory=factory,
-            tokens_factory=tokens_factory,
-            default=default_value,
+            qname=qname,
             types=types,
-            elements=elements,
-            wildcards=wildcards,
-            namespaces=namespaces,
             xml_type=xml_type,
+            init=init,
+            default=default_value,
+            required=metadata.get("required", False),
+            mixed=metadata.get("mixed", False),
+            nillable=metadata.get("nillable", False),
+            sequential=metadata.get("sequential", False),
+            format=metadata.get("format"),
+            namespace=metadata.get("namespace"),
+            namespaces=namespaces,
+            factory=parent_factory,
+            wrapper_qname=wrapper_qname,
         )
 
     def build_choices(
