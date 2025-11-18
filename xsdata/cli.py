@@ -155,7 +155,6 @@ _SUPPORTED_EXTENSIONS = ("wsdl", "xsd", "dtd", "xml", "json")
 
 
 def resolve_source(source: str, recursive: bool) -> Iterator[str]:
-    """Yields all supported resource URIs."""
     if source.find("://") > -1 and not source.startswith("file://"):
         yield source
     else:
@@ -166,6 +165,7 @@ def resolve_source(source: str, recursive: bool) -> Iterator[str]:
                 yield from (x.as_uri() for x in path.glob(f"{match}.{ext}"))
         else:  # is a file
             yield path.as_uri()
+    """Yields all supported resource URIs."""
 
 
 if __name__ == "__main__":  # pragma: no cover
