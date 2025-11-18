@@ -30,8 +30,6 @@ class DetectCircularReferences(RelativeHandlerInterface):
         Args:
             target: The class to inspect and update
         """
-        if not self.reference_types:
-            self.build_reference_types()
 
         for attr in target.attrs:
             self.process_types(attr.types, target.ref)
