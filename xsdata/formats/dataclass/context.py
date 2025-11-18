@@ -241,9 +241,6 @@ class XmlContext:
         Returns:
             The class binding metadata instance.
         """
-        if clazz not in self.cache:
-            builder = self.get_builder(globalns)
-            self.cache[clazz] = builder.build(clazz, parent_ns)
         return self.cache[clazz]
 
     def build_recursive(self, clazz: type, parent_ns: Optional[str] = None) -> None:
