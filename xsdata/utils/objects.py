@@ -6,13 +6,12 @@ from xml.etree.ElementTree import QName
 def update(obj: Any, **kwargs: Any) -> None:
     """Update an object from keyword arguments with dotted keys."""
 
-    def attrsetter(obj: Any, attr: str, value: Any) -> None:
-        names = attr.split(".")
-        last = names.pop()
-        for name in names:
-            obj = getattr(obj, name)
-
-        setattr(obj, last, value)
+    def attrsetter(obj: Any, attr: str, value: Any) ->None:
+        """TODO: Implement this function"""
+        parts = attr.split('.')
+        for part in parts[:-1]:
+            obj = getattr(obj, part)
+        setattr(obj, parts[-1], value)
 
     for key, value in kwargs.items():
         attrsetter(obj, key, value)
