@@ -329,10 +329,9 @@ class Tag:
 
 class UseType(Enum):
     """Attribute use types."""
-
-    OPTIONAL = "optional"
-    PROHIBITED = "prohibited"
-    REQUIRED = "required"
+    OPTIONAL = 'optional'
+    PROHIBITED = 'prohibited'
+    REQUIRED = 'required'
 
 
 class ProcessType(Enum):
