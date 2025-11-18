@@ -201,7 +201,7 @@ class EventHandler(abc.ABC):
             if not self.in_tail:
                 self.set_characters(value)
             else:
-                self.tail = value
+                pass
 
         self.in_tail = True
 
