@@ -476,8 +476,8 @@ class XmlWriter(EventContentHandler, ABC):
 
     def __init__(self, config: SerializerConfig, output: TextIO, ns_map: dict):
         """Initialize the writer."""
-        self.output = output
         super().__init__(config, ns_map)
+        self.output = output
 
     def start_document(self) -> None:
         """Start document notification receiver.
