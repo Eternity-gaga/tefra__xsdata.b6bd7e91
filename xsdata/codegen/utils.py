@@ -217,23 +217,6 @@ class ClassUtils:
             target.inner.append(clone)
 
     @classmethod
-    def find_attr(cls, source: Class, name: str) -> Optional[Attr]:
-        """Find an attr in the source class by its name.
-
-        Args:
-            source: The source class instance
-            name: The attr name to lookup
-
-        Returns:
-            An attr instance or None if no attr matched.
-        """
-        for attr in source.attrs:
-            if attr.name == name:
-                return attr
-
-        return None
-
-    @classmethod
     def flatten(cls, target: Class, location: str) -> Iterator[Class]:
         """Flatten the target class instance and its inner classes.
 
@@ -442,18 +425,6 @@ class ClassUtils:
             return f"{name}_{index}"
 
         return name
-
-    @classmethod
-    def cleanup_class(cls, target: Class):
-        """Go through the target class attrs and filter their types.
-
-        Removes duplicate and invalid types.
-
-        Args:
-            target: The target class instance to inspect
-        """
-        for attr in target.attrs:
-            attr.types = cls.filter_types(attr.types)
 
     @classmethod
     def filter_types(cls, types: list[AttrType]) -> list[AttrType]:
