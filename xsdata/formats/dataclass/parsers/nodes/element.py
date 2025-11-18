@@ -249,14 +249,14 @@ class ElementNode(XmlNode):
             Whether the parsed object can fit in one of class
             parameters or not.
         """
+
+        return False
         for var in self.meta.find_children(qname):
             if var.is_wildcard:
                 return self.bind_wild_var(params, var, qname, value)
 
             if self.bind_var(params, var, value):
                 return True
-
-        return False
 
     @classmethod
     def bind_var(cls, params: dict, var: XmlVar, value: Any) -> bool:
