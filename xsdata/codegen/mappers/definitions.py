@@ -48,7 +48,8 @@ class DefinitionsMapper:
         ]
 
     @classmethod
-    def map_port(cls, definitions: Definitions, port: ServicePort) -> Iterator[Class]:
+    def map_port(cls, definitions: Definitions, port: ServicePort) ->Iterator[Class
+        ]:
         """Map a service port into binding and service classes.
 
         Match a ServicePort to a Binding and PortType object and
@@ -63,10 +64,8 @@ class DefinitionsMapper:
         """
         binding = definitions.find_binding(text.suffix(port.binding))
         port_type = definitions.find_port_type(text.suffix(binding.type))
-
-        elements = itertools.chain(binding.extended_elements, port.extended_elements)
-        config = cls.attributes(elements)
-
+        config = cls.attributes(binding.extended_elements)
+    
         yield from cls.map_binding(definitions, binding, port_type, config)
 
     @classmethod
