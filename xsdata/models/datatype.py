@@ -357,11 +357,6 @@ class XmlTime(NamedTuple):
     offset: Optional[int] = None
 
     @property
-    def microsecond(self) -> int:
-        """Calculate the instance microseconds."""
-        return self.fractional_second // 1000
-
-    @property
     def duration(self) -> float:
         """Calculate the total duration in seconds."""
         return (
@@ -419,11 +414,6 @@ class XmlTime(NamedTuple):
             obj.microsecond * 1000,
             calculate_offset(obj),
         )
-
-    @classmethod
-    def now(cls, tz: Optional[datetime.timezone] = None) -> "XmlTime":
-        """Initialize with the current time and the given timezone."""
-        return cls.from_time(datetime.datetime.now(tz=tz).time())
 
     @classmethod
     def utcnow(cls) -> "XmlTime":
