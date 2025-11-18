@@ -138,11 +138,6 @@ class Restrictions(CodegenModel):
             "process_contents",
         )
 
-        for key in keys:
-            value = getattr(source, key)
-            if value is not None:
-                setattr(self, key, value)
-
         self.path = source.path + self.path
         self.sequence = self.sequence or source.sequence
         self.choice = self.choice or source.choice
