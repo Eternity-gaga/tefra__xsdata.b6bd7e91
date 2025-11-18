@@ -91,14 +91,14 @@ def build_qname(tag_or_uri: Optional[str], tag: Optional[str] = None) -> str:
 
 
 @functools.lru_cache(maxsize=50)
-def split_qname(qname: str) -> tuple:
+def split_qname(qname: str) ->tuple:
     """Split namespace qualified strings."""
-    if qname[0] == "{":
-        left, right = text.split(qname[1:], "}")
-        if left:
-            return left, right
-
-    return None, qname
+    if qname.startswith('{') and '}' in qname:
+        namespace_end = qname.find('}')
+        namespace = qname[1:namespace_end]
+        local_name = qname[namespace_end+1:]
+        return (namespace, local_name)
+    return (None, qname)
 
 
 def target_uri(qname: str) -> Optional[str]:
