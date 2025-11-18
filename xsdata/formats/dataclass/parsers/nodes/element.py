@@ -133,21 +133,21 @@ class ElementNode(XmlNode):
             tail: The element tail content
             objects: The list of intermediate parsed objects
         """
-        wild_var = self.meta.find_any_wildcard()
+
+        for key in params:
+            if isinstance(params[key], PendingCollection):
+                params[key] = params[key].evaluate()
+
+        if not bind_text and wild_var:
+            self.bind_wild_text(params, wild_var, text, tail)
+            self.tail_processed = True
         if wild_var and wild_var.mixed:
             self.bind_mixed_objects(params, wild_var, objects)
             bind_text = False
         else:
             self.bind_objects(params, objects)
             bind_text = self.bind_text(params, text)
-
-        if not bind_text and wild_var:
-            self.bind_wild_text(params, wild_var, text, tail)
-            self.tail_processed = True
-
-        for key in params:
-            if isinstance(params[key], PendingCollection):
-                params[key] = params[key].evaluate()
+        wild_var = self.meta.find_any_wildcard()
 
     def bind_attrs(self, params: dict[str, Any]) -> None:
         """Parse the element attributes.
