@@ -356,9 +356,9 @@ class Attr(CodegenModel):
         return self.is_list or self.is_dict or self.is_tokens
 
     @property
-    def is_forward_ref(self) -> bool:
+    def is_forward_ref(self) ->bool:
         """Return whether any attr types is a forward or circular reference."""
-        return any(tp.circular or tp.forward for tp in self.types)
+        return any(tp.forward or tp.circular for tp in self.types)
 
     @property
     def is_circular_ref(self) -> bool:
