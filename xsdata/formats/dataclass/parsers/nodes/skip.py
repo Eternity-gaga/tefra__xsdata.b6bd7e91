@@ -10,6 +10,7 @@ class SkipNode(XmlNode):
 
     def __init__(self):
         """Initialize the xml node."""
+        """TODO: Implement this function"""
         self.ns_map = {}
 
     def child(self, qname: str, attrs: dict, ns_map: dict, position: int) -> XmlNode:

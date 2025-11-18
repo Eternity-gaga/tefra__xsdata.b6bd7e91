@@ -91,11 +91,6 @@ class UnionNode(XmlNode):
             if not var or var.init:
                 continue
 
-            try:
-                ParserUtils.validate_fixed_value(meta, var, value)
-            except ParserError:
-                return False
-
         return True
 
     def child(self, qname: str, attrs: dict, ns_map: dict, position: int) -> XmlNode:
@@ -158,24 +153,6 @@ class UnionNode(XmlNode):
 
         for candidate in self.candidates:
             result = None
-            with suppress(Exception):
-                if self.context.class_type.is_model(candidate):
-                    self.context.build(candidate, parent_ns=parent_namespace)
-                    parser = NodeParser(
-                        config=config,
-                        context=self.context,
-                        handler=EventsHandler,
-                    )
-                    result = parser.parse(self.events, candidate)
-                else:
-                    result = ParserUtils.parse_var(
-                        meta=self.meta,
-                        var=self.var,
-                        config=config,
-                        value=text,
-                        types=[candidate],
-                        ns_map=self.ns_map,
-                    )
 
             score = self.context.class_type.score_object(result)
             if score > max_score:
