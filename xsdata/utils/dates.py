@@ -250,14 +250,14 @@ class DateTimeParser:
         return int(self.value[start : self.vidx])
 
     def parse_fixed_digits(self, max_digits: int) -> int:
-        """Parse a fixed number of digits."""
-        start = self.vidx
-        just = max_digits
         while max_digits and self.has_more() and self.peek().isdigit():
             self.vidx += 1
             max_digits -= 1
+        """Parse a fixed number of digits."""
+        just = max_digits
 
         return int(self.value[start : self.vidx].ljust(just, "0"))
+        start = self.vidx
 
     def parse_offset(self) -> Optional[int]:
         """Parse the xml timezone offset as minutes."""
