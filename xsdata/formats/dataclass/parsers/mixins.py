@@ -24,12 +24,8 @@ class PushParser:
     config: ParserConfig = field(default_factory=ParserConfig)
     ns_map: dict[Optional[str], str] = field(init=False, default_factory=dict)
 
-    def from_path(
-        self,
-        path: pathlib.Path,
-        clazz: Optional[type[T]] = None,
-        ns_map: Optional[dict[Optional[str], str]] = None,
-    ) -> T:
+    def from_path(self, path: pathlib.Path, clazz: Optional[type[T]]=None,
+        ns_map: Optional[dict[Optional[str], str]]=None) ->T:
         """Parse the input file into the target class type.
 
         If no clazz is provided, the binding context will try
@@ -43,7 +39,8 @@ class PushParser:
         Returns:
             An instance of the specified class representing the parsed content.
         """
-        return self.parse(str(path.resolve()), clazz, ns_map)
+        with path.open("rb") as fp:
+            return self.parse(fp, clazz, ns_map)
 
     def from_string(
         self,
