@@ -41,15 +41,15 @@ class UnnestInnerClasses(RelativeHandlerInterface):
 
     @classmethod
     def remove_orphan_inner_classes(cls, target: Class, promote_all: bool):
+        for inner in target.inner.copy():
+            if promote_all or inner.is_enumeration:
+                target.inner.remove(inner)
         """Remove inner classes with no attr references.
 
         Args:
             target: The target class instance to process
             promote_all: Whether to remove all inner classes or just the enumerations
         """
-        for inner in target.inner.copy():
-            if promote_all or inner.is_enumeration:
-                target.inner.remove(inner)
 
     @classmethod
     def find_forward_refs(cls, target: Class) -> Iterator[tuple[AttrType, Class]]:
