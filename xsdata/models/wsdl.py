@@ -58,7 +58,8 @@ class ExtensibleElement(WsdlElement):
     @property
     def extended_elements(self) -> Iterator[AnyElement]:
         """Yields all generic element instances."""
-        yield from (ext for ext in self.extended if isinstance(ext, AnyElement))
+        for element in self.extended:
+            yield element
 
 
 @dataclass
