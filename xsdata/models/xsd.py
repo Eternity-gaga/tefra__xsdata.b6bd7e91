@@ -931,19 +931,17 @@ class Element(AnnotationBase):
         """Return a list of the substitution groups."""
         return self.substitution_group.split() if self.substitution_group else []
 
-    def get_restrictions(self) -> dict[str, Anything]:
+    def get_restrictions(self) ->dict[str, Anything]:
         """Return the restrictions dictionary of this element."""
         restrictions = {
             "min_occurs": self.min_occurs,
             "max_occurs": self.max_occurs,
+            "nillable": self.nillable,
         }
-
+    
         if self.simple_type:
             restrictions.update(self.simple_type.get_restrictions())
-
-        if self.nillable:
-            restrictions.update(nillable=True)
-
+        
         return restrictions
 
 
