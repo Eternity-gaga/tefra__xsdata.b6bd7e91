@@ -24,9 +24,6 @@ class FlattenAttributeGroups(RelativeHandlerInterface):
                 repeat = True
                 self.process_attribute(target, attr)
 
-        if repeat:
-            self.process(target)
-
     def process_attribute(self, target: Class, attr: Attr) -> None:
         """Process a group/attributeGroup attr.
 
