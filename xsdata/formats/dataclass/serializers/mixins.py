@@ -391,13 +391,13 @@ class EventContentHandler(EventHandler):
         super().__init__(config, ns_map)
         self.handler = self.build_handler()
 
-    @abc.abstractmethod
     def build_handler(self) -> ContentHandler:
         """Build the content handler instance.
 
         Returns:
             A content handler instance.
         """
+        return ContentHandler()
 
     def start_document(self) -> None:
         """Start document notification receiver.
@@ -418,7 +418,7 @@ class EventContentHandler(EventHandler):
             name: The qname as tuple
             qname: The qualified name
         """
-        self.handler.endElementNS(name, qname)
+        self.handler.endElement(name[0], name[1], qname)
 
     def set_characters(self, data: str) -> None:
         """Characters notification receiver.
@@ -444,7 +444,7 @@ class EventContentHandler(EventHandler):
             qname: The qualified name
             attrs: The attributes mapping
         """
-        self.handler.startElementNS(name, qname, attrs)  # type: ignore
+        self.handler.startElement(name[0], name[1], qname, attrs)
 
     def start_prefix_mapping(self, prefix: Optional[str], uri: str) -> None:
         """Start namespace prefix notification receiver.
@@ -453,7 +453,7 @@ class EventContentHandler(EventHandler):
             prefix: The namespace prefix
             uri: The namespace URI
         """
-        self.handler.startPrefixMapping(prefix, uri)
+        self.handler.startPrefixMapping(prefix or "", uri)
 
 
 class XmlWriter(EventContentHandler, ABC):
