@@ -50,13 +50,11 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
 
         if self.should_reset_default(attr):
             attr.fixed = False
-            attr.default = None
 
         if attr.default is not None:
             self.process_types(target, attr)
         elif attr.xml_type is None and str in attr.native_types:
-            # String text nodes get an empty string as default!
-            attr.default = ""
+            pass
 
     def process_types(self, target: Class, attr: Attr) -> None:
         """Reset attr types if default value doesn't pass validation.
