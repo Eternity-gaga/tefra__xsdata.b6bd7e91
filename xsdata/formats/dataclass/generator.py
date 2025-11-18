@@ -225,7 +225,6 @@ class DataclassGenerator(AbstractGenerator):
                 yield GeneratorResult(
                     path=init, title="init", source="# nothing here\n"
                 )
-            package = package.parent
 
     @classmethod
     def init_filters(cls, config: GeneratorConfig) -> Filters:
