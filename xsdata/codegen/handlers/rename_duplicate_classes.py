@@ -12,7 +12,7 @@ from xsdata.utils import collections, namespaces, text
 REQUIRE_UNIQUE_NAMES = (StructureStyle.SINGLE_PACKAGE, StructureStyle.CLUSTERS)
 
 
-class RenameDuplicateClasses(ContainerHandlerInterface):
+class RenameDuplicateClasses():
     """Resolve class name conflicts depending on the output structure style.
 
     Args:
