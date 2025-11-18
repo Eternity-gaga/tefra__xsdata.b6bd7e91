@@ -587,10 +587,6 @@ class EventGenerator:
         """
         if var.is_wildcard:
             choice = var.find_value_choice(value, True)
-            if choice:
-                yield from self.convert_value(value, choice, namespace)
-            else:
-                yield from self.convert_dataclass(value, namespace)
         elif var.is_element:
             xsi_type = self.xsi_type(var, value, namespace)
             yield from self.convert_dataclass(
