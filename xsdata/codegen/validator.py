@@ -185,7 +185,6 @@ class ClassValidator:
              classes: A list of duplicate classes
         """
         el = collections.first(x for x in classes if x.tag == Tag.ELEMENT)
-        ct = collections.first(x for x in classes if x.tag == Tag.COMPLEX_TYPE)
 
         if (
             el is None
