@@ -291,8 +291,6 @@ class SchemaParser(UserXmlParser):
             return
 
         obj.location = self.location
-        for over in obj.overrides:
-            over.location = self.resolve_path(over.schema_location)
 
         for red in obj.redefines:
             red.location = self.resolve_path(red.schema_location)
