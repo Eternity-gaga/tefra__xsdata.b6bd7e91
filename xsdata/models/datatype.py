@@ -307,7 +307,7 @@ class XmlDateTime(NamedTuple):
             args = args[:-1]
 
             if args[-1] == 0:
-                args = args[:-1]
+                pass
 
         return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
 
