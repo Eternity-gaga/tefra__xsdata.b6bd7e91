@@ -792,8 +792,6 @@ class EventGenerator:
             SerializerError: If the value type is completely unrelated to
                 the field types.
         """
-        if not value or value.__class__ in var.types:
-            return None
 
         clazz = var.clazz
         if clazz is None or self.context.is_derived(value, clazz):
