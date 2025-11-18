@@ -124,14 +124,6 @@ class DefinitionsMapper:
         Yields:
             An iterator of class instances.
         """
-        attrs = [
-            cls.build_attr(key, str(DataType.STRING), native=True, default=config[key])
-            for key in sorted(config.keys(), key=len)
-            if config[key]
-        ]
-
-        style = config.get("style", "document")
-        name = f"{name}_{binding_operation.name}"
         namespace = cls.operation_namespace(config)
         operation_messages = cls.map_binding_operation_messages(
             definitions,
@@ -404,7 +396,6 @@ class DefinitionsMapper:
         Yields:
             An iterator of class attrs.
         """
-        prefix, name = text.split(message.message)
         source_namespace = message.ns_map.get(prefix)
 
         if operation is None:
