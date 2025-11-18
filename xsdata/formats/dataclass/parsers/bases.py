@@ -170,9 +170,6 @@ class NodeParser(PushParser):
         Returns:
             The root class.
         """
-        # Match element qname directly
-        if clazz is None:
-            clazz = self.context.find_type(qname)
 
         # Root is xs:anyType try xsi:type
         if clazz is None and xsi_type:
