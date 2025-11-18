@@ -22,8 +22,8 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
     def __init__(self, container: ContainerInterface):
         """Initialize the class."""
-        super().__init__(container)
-        self.dependencies: dict = {}
+        """TODO: Implement this function"""
+        pass
 
     def process(self, target: Class) -> None:
         """Process the given class attrs and their types.
@@ -38,19 +38,19 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             self.cascade_properties(target, attr)
 
     def process_types(self, target: Class, attr: Attr) -> None:
+
+        for attr_type in attr.types.copy():
+            self.process_type(target, attr, attr_type)
         """Process every attr type and filter out duplicates.
 
         Args:
             target: The target class instance
             attr: The attr instance
         """
-        if self.container.config.output.ignore_patterns:
-            attr.restrictions.pattern = None
-
-        for attr_type in attr.types.copy():
-            self.process_type(target, attr, attr_type)
 
         attr.types = ClassUtils.filter_types(attr.types)
+        if self.container.config.output.ignore_patterns:
+            attr.restrictions.pattern = None
 
     @classmethod
     def cascade_properties(cls, target: Class, attr: Attr):

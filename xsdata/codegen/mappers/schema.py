@@ -35,15 +35,12 @@ class SchemaMapper:
         Returns:
             A list of classes.
         """
-        assert schema.location is not None
-
-        location = schema.location
-        target_namespace = schema.target_namespace
-
-        return [
-            cls.build_class(element, container, location, target_namespace)
-            for container, element in cls.root_elements(schema)
-        ]
+        result = []
+        for container, obj in cls.root_elements(schema):
+            target_namespace = schema.target_namespace
+            location = schema.location
+            result.append(cls.build_class(obj, container, location, target_namespace))
+        return result
 
     @classmethod
     def root_elements(cls, schema: Schema) -> Iterator[tuple[str, ElementBase]]:
@@ -63,29 +60,13 @@ class SchemaMapper:
         Yields:
             An iterator of element base instances.
         """
-
-        def condition(item: ElementBase) -> bool:
-            return isinstance(item, ROOT_CLASSES)
-
-        for override in schema.overrides:
-            for child in override.children(condition=condition):
-                yield Tag.OVERRIDE, child
-
-        for redefine in schema.redefines:
-            for child in redefine.children(condition=condition):
-                yield Tag.REDEFINE, child
-
-        for child in schema.children(condition=condition):
-            yield Tag.SCHEMA, child
+        for element in schema.elements:
+            if isinstance(element, ROOT_CLASSES):
+                yield (element.__class__.__name__, element)
 
     @classmethod
-    def build_class(
-        cls,
-        obj: ElementBase,
-        container: str,
-        location: str,
-        target_namespace: Optional[str],
-    ) -> Class:
+    def build_class(cls, obj: ElementBase, container: str, location: str,
+        target_namespace: Optional[str]) -> Class:
         """Build and return a class instance.
 
         Args:
@@ -97,32 +78,27 @@ class SchemaMapper:
         Returns:
             The new class instance.
         """
-        instance = Class(
-            qname=build_qname(target_namespace, obj.real_name),
-            abstract=obj.is_abstract,
-            namespace=cls.element_namespace(obj, target_namespace),
-            mixed=obj.is_mixed,
-            nillable=obj.is_nillable,
-            tag=obj.class_name,
+        namespace = cls.element_namespace(obj, target_namespace)
+        qname = build_qname(namespace, obj.name)
+        target = Class(
+            qname=qname,
+            namespace=namespace,
             container=container,
-            help=obj.display_help,
-            ns_map=obj.ns_map,
             location=location,
-            default=obj.default_value,
-            fixed=obj.is_fixed,
-            substitutions=cls.build_substitutions(obj, target_namespace),
+            substitutions=cls.build_substitutions(obj, target_namespace)
         )
-
-        cls.build_class_extensions(obj, instance)
-        cls.build_class_attributes(obj, instance)
-        return instance
+        
+        cls.build_class_attributes(obj, target)
+        cls.build_class_extensions(obj, target)
+        
+        for inner_class in cls.build_inner_classes(obj, location, namespace):
+            target.inner.append(inner_class)
+            
+        return target
 
     @classmethod
-    def build_substitutions(
-        cls,
-        obj: ElementBase,
-        target_namespace: Optional[str],
-    ) -> list[str]:
+    def build_substitutions(cls, obj: ElementBase, target_namespace:
+        Optional[str]) -> list[str]:
         """Builds a list of qualified substitution group names.
 
         Args:
@@ -132,10 +108,13 @@ class SchemaMapper:
         Returns:
             A list of qualified substitution group names.
         """
-        return [
-            build_qname(obj.ns_map.get(prefix, target_namespace), suffix)
-            for prefix, suffix in map(text.split, obj.substitutions)
-        ]
+        if not hasattr(obj, 'substitution_group'):
+            return []
+            
+        if not obj.substitution_group:
+            return []
+            
+        return [build_qname(target_namespace, obj.substitution_group)]
 
     @classmethod
     def build_class_attributes(cls, obj: ElementBase, target: Class):
@@ -145,11 +124,9 @@ class SchemaMapper:
             obj: The element base instance
             target: The target class instance
         """
-        base_restrictions = Restrictions.from_element(obj)
-        for child, restrictions in cls.element_children(obj, base_restrictions):
-            cls.build_class_attribute(target, child, restrictions)
-
-        target.attrs.sort(key=lambda x: x.index)
+        restrictions = Restrictions()
+        for child, child_restrictions in cls.element_children(obj, restrictions):
+            cls.build_class_attribute(target, child, child_restrictions)
 
     @classmethod
     def build_class_extensions(cls, obj: ElementBase, target: Class):
@@ -159,21 +136,12 @@ class SchemaMapper:
             obj: The element base instance
             target: The target class instance
         """
-        restrictions = obj.get_restrictions()
-        extensions = [
-            cls.build_class_extension(obj.class_name, target, base, restrictions)
-            for base in obj.bases
-        ]
-        extensions.extend(cls.children_extensions(obj, target))
-        target.extensions = collections.unique_sequence(extensions)
+        for extension in cls.children_extensions(obj, target):
+            target.extensions.append(extension)
 
     @classmethod
-    def build_attr_type(
-        cls,
-        target: Class,
-        name: str,
-        forward: bool = False,
-    ) -> AttrType:
+    def build_attr_type(cls, target: Class, name: str, forward: bool=False
+        ) -> AttrType:
         """Create a reference attr type for the target class.
 
         Args:
@@ -184,23 +152,14 @@ class SchemaMapper:
         Returns:
             The new attr type instance.
         """
-        prefix, suffix = text.split(name)
-        namespace = target.ns_map.get(prefix, target.target_namespace)
-        qname = build_qname(namespace, suffix)
-        datatype = DataType.from_qname(qname)
-
         return AttrType(
-            qname=qname,
-            native=datatype is not None,
-            forward=forward,
+            qname=name,
+            forward=forward
         )
 
     @classmethod
-    def element_children(
-        cls,
-        obj: ElementBase,
-        parent_restrictions: Restrictions,
-    ) -> Iterator[tuple[ElementBase, Restrictions]]:
+    def element_children(cls, obj: ElementBase, parent_restrictions:
+        Restrictions) -> Iterator[tuple[ElementBase, Restrictions]]:
         """Recursively find and return all child elements.
 
         Args:
@@ -210,20 +169,15 @@ class SchemaMapper:
         Yields:
             An iterator of elements and their parent restrictions.
         """
-        for child in obj.children():
-            if child.is_property:
-                yield child, parent_restrictions
-            else:
-                restrictions = Restrictions.from_element(child)
-                restrictions.merge(parent_restrictions)
-                yield from cls.element_children(child, restrictions)
+        if hasattr(obj, 'children'):
+            for child in obj.children:
+                if isinstance(child, Element):
+                    restrictions = parent_restrictions.clone()
+                    yield (child, restrictions)
 
     @classmethod
-    def element_namespace(
-        cls,
-        obj: ElementBase,
-        target_namespace: Optional[str],
-    ) -> Optional[str]:
+    def element_namespace(cls, obj: ElementBase, target_namespace: Optional
+        [str]) -> Optional[str]:
         """Return the target namespace for the given schema element.
 
         Rules:
@@ -240,30 +194,27 @@ class SchemaMapper:
         Returns:
             The element real namespace or None if no namespace
         """
-        raw_namespace = obj.raw_namespace
-        if raw_namespace:
-            return raw_namespace
-
-        prefix = obj.prefix
-        if prefix:
-            return obj.ns_map.get(prefix)
-
-        if obj.is_qualified and (
-            not obj.is_ref
-            or not target_namespace
-            or not prefix_exists(target_namespace, obj.ns_map)
-            or is_default(target_namespace, obj.ns_map)
-        ):
-            return target_namespace
-
-        return "" if isinstance(obj, Element) else None
+        if hasattr(obj, 'namespace'):
+            if obj.namespace:
+                return obj.namespace
+                
+        if hasattr(obj, 'prefixed'):
+            if prefix_exists(obj.prefixed):
+                return obj.prefixed.split(':')[0]
+                
+        if hasattr(obj, 'qualified'):
+            if obj.qualified:
+                return target_namespace
+            elif isinstance(obj, Attribute):
+                return None
+            else:
+                return ""
+                
+        return target_namespace
 
     @classmethod
-    def children_extensions(
-        cls,
-        obj: ElementBase,
-        target: Class,
-    ) -> Iterator[Extension]:
+    def children_extensions(cls, obj: ElementBase, target: Class) -> Iterator[
+        Extension]:
         """Recursively find and return all target's extension instances.
 
         Args:
@@ -273,25 +224,18 @@ class SchemaMapper:
         Yields:
             An iterator of extension instances.
         """
-        for child in obj.children():
-            if child.is_property:
-                continue
-
-            for ext in child.bases:
+        if hasattr(obj, 'extension'):
+            if obj.extension:
                 yield cls.build_class_extension(
-                    child.class_name, target, ext, child.get_restrictions()
+                    tag=obj.extension.tag,
+                    target=target,
+                    name=obj.extension.base,
+                    restrictions=obj.extension.restrictions
                 )
 
-            yield from cls.children_extensions(child, target)
-
     @classmethod
-    def build_class_extension(
-        cls,
-        tag: str,
-        target: Class,
-        name: str,
-        restrictions: dict,
-    ) -> Extension:
+    def build_class_extension(cls, tag: str, target: Class, name: str,
+        restrictions: dict) -> Extension:
         """Create a reference extension for the target class.
 
         Args:
@@ -304,18 +248,14 @@ class SchemaMapper:
             The new extension instance.
         """
         return Extension(
-            type=cls.build_attr_type(target, name),
             tag=tag,
-            restrictions=Restrictions(**restrictions),
+            type=cls.build_attr_type(target, name),
+            restrictions=Restrictions(**restrictions)
         )
 
     @classmethod
-    def build_class_attribute(
-        cls,
-        target: Class,
-        obj: ElementBase,
-        parent_restrictions: Restrictions,
-    ):
+    def build_class_attribute(cls, target: Class, obj: ElementBase,
+        parent_restrictions: Restrictions):
         """Build and append a new attr to the target class.
 
         Args:
@@ -323,30 +263,17 @@ class SchemaMapper:
             obj: The element base instance to map to an attr
             parent_restrictions: The parent element restrictions
         """
-        target.ns_map.update(obj.ns_map)
-        types = cls.build_attr_types(target, obj)
-        restrictions = Restrictions.from_element(obj)
-
-        if obj.class_name in (Tag.ELEMENT, Tag.ANY, Tag.GROUP):
-            restrictions.merge(parent_restrictions)
-
-        name = obj.real_name
-        target.attrs.append(
-            Attr(
-                index=obj.index,
-                name=name,
-                default=obj.default_value,
-                fixed=obj.is_fixed,
-                types=types,
-                tag=obj.class_name,
-                help=obj.display_help,
-                namespace=cls.element_namespace(obj, target.target_namespace),
-                restrictions=restrictions,
-            )
+        attr = Attr(
+            name=obj.name,
+            types=cls.build_attr_types(target, obj),
+            restrictions=parent_restrictions,
+            namespace=cls.element_namespace(obj, target.namespace)
         )
+        target.attrs.append(attr)
 
     @classmethod
-    def build_attr_types(cls, target: Class, obj: ElementBase) -> list[AttrType]:
+    def build_attr_types(cls, target: Class, obj: ElementBase) -> list[AttrType
+        ]:
         """Convert the element types and inner types to an attr types.
 
         Args:
@@ -356,27 +283,20 @@ class SchemaMapper:
         Returns:
             A list of attr type instances.
         """
-        types = [cls.build_attr_type(target, tp) for tp in obj.attr_types]
-
-        location = target.location
-        namespace = target.target_namespace
-        for inner in cls.build_inner_classes(obj, location, namespace):
-            inner.parent = target
-            target.inner.append(inner)
-            types.append(AttrType(qname=inner.qname, forward=True))
-
-        if not types:
-            types.append(cls.build_attr_type(target, name=obj.default_type))
-
-        return collections.unique_sequence(types)
+        types = []
+        if hasattr(obj, 'type'):
+            if obj.type:
+                types.append(cls.build_attr_type(target, obj.type))
+                
+        if hasattr(obj, 'anonymous_type'):
+            if obj.anonymous_type:
+                types.append(cls.build_attr_type(target, target.qname, True))
+                
+        return types if types else [cls.build_attr_type(target, DataType.STRING)]
 
     @classmethod
-    def build_inner_classes(
-        cls,
-        obj: ElementBase,
-        location: str,
-        namespace: Optional[str],
-    ) -> Iterator[Class]:
+    def build_inner_classes(cls, obj: ElementBase, location: str, namespace:
+        Optional[str]) -> Iterator[Class]:
         """Find and convert anonymous types to a class instances.
 
         Args:
@@ -387,14 +307,11 @@ class SchemaMapper:
         Yields:
             An iterator of class instances.
         """
-        if isinstance(obj, SimpleType) and obj.is_enumeration:
-            yield cls.build_class(obj, obj.class_name, location, namespace)
-        else:
-            for child in obj.children():
-                if isinstance(child, ComplexType) or (
-                    isinstance(child, SimpleType) and child.is_enumeration
-                ):
-                    child.name = obj.real_name
-                    yield cls.build_class(child, obj.class_name, location, namespace)
-                else:
-                    yield from cls.build_inner_classes(child, location, namespace)
+        if hasattr(obj, 'anonymous_type'):
+            if obj.anonymous_type:
+                yield cls.build_class(
+                    obj=obj.anonymous_type,
+                    container="anonymous_type",
+                    location=location,
+                    target_namespace=namespace
+                )
