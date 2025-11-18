@@ -153,14 +153,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
                 reserved.add(cmp)
                 return qname
 
-    def get_reserved(self) -> set[str]:
-        """Build the reserved names or qualified names of the container."""
-        if not self.reserved:
-            getter = get_name if self.use_names else get_qname
-            self.reserved = {text.alnum(getter(obj)) for obj in self.container}
-
-        return self.reserved
-
     def update_references(self, target: Class) -> None:
         """Search and update the target class for renamed and merged references.
 
