@@ -140,8 +140,6 @@ class SchemaParser(UserXmlParser):
             obj: The xsd attribute instance
 
         """
-        if isinstance(obj, xsd.Attribute) and obj.form is None and self.attribute_form:
-            obj.form = FormType(self.attribute_form)
 
     def end_complex_type(self, obj: T) -> None:
         """End complex type element entrypoint.
