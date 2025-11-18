@@ -107,7 +107,7 @@ class Restrictions(CodegenModel):
         return self.max_occurs is not None and self.max_occurs > 1
 
     @property
-    def is_optional(self) -> bool:
+    def is_optional(self) ->bool:
         """Return whether the min occurs is zero."""
         return self.min_occurs == 0
 
