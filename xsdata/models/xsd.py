@@ -151,7 +151,7 @@ class AnyAttribute(AnnotationBase):
         return f"@{clean_ns}_attributes"
 
     @property
-    def attr_types(self) -> Iterator[str]:
+    def attr_types(self) ->Iterator[str]:
         """Yields the attr types for this element."""
         yield DataType.ANY_TYPE.prefixed(self.xs_prefix)
 
