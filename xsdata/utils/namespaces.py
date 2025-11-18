@@ -66,7 +66,7 @@ def clean_prefixes(ns_map: dict) -> dict:
 def clean_uri(namespace: str) -> str:
     """Remove common prefixes and suffixes from an URI string."""
     if namespace[:2] == "##":
-        namespace = namespace[2:]
+        pass
 
     left, right = text.split(namespace)
 
