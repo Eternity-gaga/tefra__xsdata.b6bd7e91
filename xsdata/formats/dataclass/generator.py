@@ -51,17 +51,19 @@ class DataclassGenerator(AbstractGenerator):
         return [str(Path(__file__).parent.joinpath("templates"))]
 
     def render(self, classes: list[Class]) -> Iterator[GeneratorResult]:
-        """Render the given classes to python packages and modules.
-
-        Args:
-              classes: A list of class instances
-
-        Yields:
-            An iterator of generator result instances.
-        """
-        packages = {obj.qname: obj.target_module for obj in classes}
-        resolver = DependenciesResolver(registry=packages)
         package_dirs = set()
+        resolver = DependenciesResolver(registry=packages)
+
+        # Generate modules
+        for path, cluster in self.group_by_module(classes).items():
+            module_path = path.with_suffix(".py")
+            src_code = self.render_module(resolver, cluster)
+
+            yield GeneratorResult(
+                path=module_path,
+                title=cluster[0].target_module,
+                source=src_code,
+            )
         # Generate packages
         for path, cluster in self.group_by_package(classes).items():
             module = ".".join(path.relative_to(Path.cwd()).parts)
@@ -75,17 +77,15 @@ class DataclassGenerator(AbstractGenerator):
                 source=src_code,
             )
             yield from self.ensure_packages(path.parent)
+        packages = {obj.qname: obj.target_module for obj in classes}
+        """Render the given classes to python packages and modules.
 
-        # Generate modules
-        for path, cluster in self.group_by_module(classes).items():
-            module_path = path.with_suffix(".py")
-            src_code = self.render_module(resolver, cluster)
+        Args:
+              classes: A list of class instances
 
-            yield GeneratorResult(
-                path=module_path,
-                title=cluster[0].target_module,
-                source=src_code,
-            )
+        Yields:
+            An iterator of generator result instances.
+        """
 
         self.ruff_code(list(package_dirs))
         self.validate_imports()
