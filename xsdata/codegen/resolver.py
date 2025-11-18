@@ -129,19 +129,6 @@ class DependenciesResolver:
                 add = "_".join(part for part in parts if part in diff)
                 cur.alias = f"{add}:{cur.name}"
 
-    def get_class_module(self, qname: str) -> str:
-        """Return the module for the given qualified class name.
-
-        Args:
-            qname: The namespace qualified name of the class
-
-        Raises:
-            CodeGenerationError: if name doesn't exist.
-        """
-        if qname not in self.registry:
-            raise CodegenError("Failed to resolve dependency", qname=qname)
-        return self.registry[qname]
-
     def import_classes(self) -> list[str]:
         """Return a list of class qnames that need to be imported."""
         return [qname for qname in self.class_list if qname not in self.class_map]
