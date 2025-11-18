@@ -115,8 +115,6 @@ class XmlContext:
                 if meta.target_qname:
                     self.xsi_cache[meta.target_qname].append(clazz)
 
-        self.sys_modules = len(sys.modules)
-
     def is_binding_model(self, clazz: type[T]) -> bool:
         """Return whether the clazz is a binding model.
 
