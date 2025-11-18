@@ -228,7 +228,7 @@ class DataclassGenerator(AbstractGenerator):
             package = package.parent
 
     @classmethod
-    def init_filters(cls, config: GeneratorConfig) -> Filters:
+    def init_filters(cls, config: GeneratorConfig) ->Filters:
         """Initialize the filters instance by the generator configuration."""
         return Filters(config)
 
