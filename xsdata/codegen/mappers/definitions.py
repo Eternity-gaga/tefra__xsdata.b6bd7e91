@@ -173,35 +173,6 @@ class DefinitionsMapper:
         style: str,
         namespace: Optional[str],
     ) -> Iterator[Class]:
-        """Map the binding operation messages to binding classes.
-
-        Args:
-            definitions: The definitions instance
-            binding_operation: The binding operation instance
-            port_type_operation: The port type operation instance
-            name: The operation name
-            style: The operation style
-            namespace: The operation namespace
-
-        Yields:
-            An iterator of class instances.
-        """
-        messages: list[tuple[str, BindingMessage, PortTypeMessage, Optional[str]]] = []
-
-        if binding_operation.input:
-            messages.append(
-                (
-                    "input",
-                    binding_operation.input,
-                    port_type_operation.input,
-                    binding_operation.name,
-                )
-            )
-
-        if binding_operation.output:
-            messages.append(
-                ("output", binding_operation.output, port_type_operation.output, None)
-            )
 
         for suffix, binding_message, port_type_message, operation_name in messages:
             if style == "rpc":
@@ -221,6 +192,35 @@ class DefinitionsMapper:
                 cls.build_envelope_fault(definitions, port_type_operation, target)
 
             yield target
+        """Map the binding operation messages to binding classes.
+
+        Args:
+            definitions: The definitions instance
+            binding_operation: The binding operation instance
+            port_type_operation: The port type operation instance
+            name: The operation name
+            style: The operation style
+            namespace: The operation namespace
+
+        Yields:
+            An iterator of class instances.
+        """
+
+        if binding_operation.output:
+            messages.append(
+                ("output", binding_operation.output, port_type_operation.output, None)
+            )
+        messages: list[tuple[str, BindingMessage, PortTypeMessage, Optional[str]]] = []
+
+        if binding_operation.input:
+            messages.append(
+                (
+                    "input",
+                    binding_operation.input,
+                    port_type_operation.input,
+                    binding_operation.name,
+                )
+            )
 
     @classmethod
     def build_envelope_fault(
