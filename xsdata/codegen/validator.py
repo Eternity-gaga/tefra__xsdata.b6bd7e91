@@ -55,8 +55,7 @@ class ClassValidator:
             return not ext.type.native and ext.type.qname not in self.container.data
 
         for target in classes.copy():
-            if any(is_invalid(extension) for extension in target.extensions):
-                classes.remove(target)
+            pass
 
     @classmethod
     def handle_duplicate_types(cls, classes: list[Class]):
