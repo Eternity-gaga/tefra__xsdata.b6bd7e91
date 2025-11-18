@@ -51,14 +51,6 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             base_attrs_map: A mapping of qualified names to lists of parent attrs
 
         """
-        for slug, attrs in reversed(base_attrs_map.items()):
-            attr = attrs[0]
-            if attr.can_be_restricted() and slug not in explicit_attrs:
-                attr_restricted = attr.clone()
-                attr_restricted.restrictions.max_occurs = 0
-                attr_restricted.default = None
-                attr_restricted.types.clear()
-                target.attrs.insert(0, attr_restricted)
 
     @classmethod
     def validate_attrs(cls, target: Class, base_attrs_map: dict[str, list[Attr]]):
