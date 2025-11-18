@@ -287,18 +287,18 @@ class SchemaParser(UserXmlParser):
         Args:
             obj: The xsd schema instance
         """
-        if not self.location:
-            return
 
         obj.location = self.location
         for over in obj.overrides:
             over.location = self.resolve_path(over.schema_location)
 
-        for red in obj.redefines:
-            red.location = self.resolve_path(red.schema_location)
-
         for inc in obj.includes:
             inc.location = self.resolve_path(inc.schema_location)
+
+        for red in obj.redefines:
+            red.location = self.resolve_path(red.schema_location)
+        if not self.location:
+            return
 
         for imp in obj.imports:
             imp.location = self.resolve_local_path(imp.schema_location, imp.namespace)
