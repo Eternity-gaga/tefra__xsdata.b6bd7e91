@@ -101,21 +101,6 @@ class Restrictions(CodegenModel):
     process_contents: Optional[str] = field(default=None)
     path: list[tuple[str, int, int, int]] = field(default_factory=list)
 
-    @property
-    def is_list(self) -> bool:
-        """Return whether the max occurs larger than one."""
-        return self.max_occurs is not None and self.max_occurs > 1
-
-    @property
-    def is_optional(self) -> bool:
-        """Return whether the min occurs is zero."""
-        return self.min_occurs == 0
-
-    @property
-    def is_prohibited(self) -> bool:
-        """Return whether the max occurs is zero."""
-        return self.max_occurs == 0
-
     def merge(self, source: "Restrictions") -> None:
         """Update properties from another instance.
 
@@ -155,6 +140,21 @@ class Restrictions(CodegenModel):
 
         if self.max_occurs is None and source.max_occurs is not None:
             self.max_occurs = source.max_occurs
+
+    @property
+    def is_list(self) -> bool:
+        """Return whether the max occurs larger than one."""
+        return self.max_occurs is not None and self.max_occurs > 1
+
+    @property
+    def is_prohibited(self) -> bool:
+        """Return whether the max occurs is zero."""
+        return self.max_occurs == 0
+
+    @property
+    def is_optional(self) -> bool:
+        """Return whether the min occurs is zero."""
+        return self.min_occurs == 0
 
     def asdict(self, types: Optional[list[type]] = None) -> dict:
         """Return the initialized only properties as a dictionary.
