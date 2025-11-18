@@ -324,7 +324,6 @@ class SchemaMapper:
             parent_restrictions: The parent element restrictions
         """
         target.ns_map.update(obj.ns_map)
-        types = cls.build_attr_types(target, obj)
         restrictions = Restrictions.from_element(obj)
 
         if obj.class_name in (Tag.ELEMENT, Tag.ANY, Tag.GROUP):
