@@ -313,12 +313,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         """
         if extension.tag == Tag.EXTENSION or source.extensions:
             return False
-
-        sequence = [
-            attr.name
-            for attr in target.attrs
-            if attr.restrictions.sequence is not None and not attr.is_prohibited
-        ]
         if len(sequence) > 1:
             compare = [attr.name for attr in source.attrs if attr.name in sequence]
             if compare and compare != sequence:
