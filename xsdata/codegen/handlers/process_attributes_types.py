@@ -142,11 +142,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             lambda x: True,
         )
 
-        for condition in conditions:
-            result = self.container.find(attr_type.qname, condition=condition)
-            if result:
-                return result
-
         return None
 
     def process_inner_type(

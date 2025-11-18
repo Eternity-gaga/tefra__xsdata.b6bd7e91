@@ -3,7 +3,7 @@ from xsdata.codegen.models import Attr, Class, get_restriction_sequence
 from xsdata.utils import collections
 
 
-class ResetAttributeSequences(HandlerInterface):
+class ResetAttributeSequences():
     """Inspect a class for non-repeatable choices and unset the sequence number."""
 
     __slots__ = ()
