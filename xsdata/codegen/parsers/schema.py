@@ -287,8 +287,6 @@ class SchemaParser(UserXmlParser):
         Args:
             obj: The xsd schema instance
         """
-        if not self.location:
-            return
 
         obj.location = self.location
         for over in obj.overrides:
