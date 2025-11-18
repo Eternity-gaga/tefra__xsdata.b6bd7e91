@@ -189,6 +189,9 @@ class ConverterFactory:
         self.registry.pop(data_type)
 
     def type_converter(self, data_type: type) -> Converter:
+        with suppress(KeyError):
+            # Quick in and out, without checking the whole mro.
+            return self.registry[data_type]
         """Find a suitable converter for given data type.
 
         Iterate over all but last mro items and check for registered
@@ -203,16 +206,13 @@ class ConverterFactory:
         Returns:
             A converter instance
         """
-        with suppress(KeyError):
-            # Quick in and out, without checking the whole mro.
-            return self.registry[data_type]
+
+        raise ConverterError(f"No converter registered for `{data_type.__qualname__}`")
 
         # We tested the first, ignore the object
         for mro in data_type.__mro__[1:-1]:
             if mro in self.registry:
                 return self.registry[mro]
-
-        raise ConverterError(f"No converter registered for `{data_type.__qualname__}`")
 
     def value_converter(self, value: Any) -> Converter:
         """Get a suitable converter for the given value."""
