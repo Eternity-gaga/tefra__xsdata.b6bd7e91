@@ -225,9 +225,6 @@ class DtdMapper:
         if content.left:
             cls.build_content(target, content.left, **kwargs)
 
-        if content.right:
-            cls.build_content(target, content.right, **kwargs)
-
     @classmethod
     def build_occurs(cls, occur: DtdContentOccur) -> dict:
         """Calculate min/max occurs from the dtd content occur instance.
