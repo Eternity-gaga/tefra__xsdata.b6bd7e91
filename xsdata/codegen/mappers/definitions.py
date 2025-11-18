@@ -28,48 +28,6 @@ class DefinitionsMapper:
     """
 
     @classmethod
-    def map(cls, definitions: Definitions) -> list[Class]:
-        """Main entrypoint for this mapper.
-
-        Iterates over their services and their ports and build
-        the binding and service classes.
-
-        Args:
-            definitions: The definitions instance to map.
-
-        Returns:
-            The generated class instances
-        """
-        return [
-            obj
-            for service in definitions.services
-            for port in service.ports
-            for obj in cls.map_port(definitions, port)
-        ]
-
-    @classmethod
-    def map_port(cls, definitions: Definitions, port: ServicePort) -> Iterator[Class]:
-        """Map a service port into binding and service classes.
-
-        Match a ServicePort to a Binding and PortType object and
-        delegate the process to the next entry point.
-
-        Args:
-            definitions: The definitions instance
-            port: The service port instance
-
-        Yields:
-            An iterator of class instances.
-        """
-        binding = definitions.find_binding(text.suffix(port.binding))
-        port_type = definitions.find_port_type(text.suffix(binding.type))
-
-        elements = itertools.chain(binding.extended_elements, port.extended_elements)
-        config = cls.attributes(elements)
-
-        yield from cls.map_binding(definitions, binding, port_type, config)
-
-    @classmethod
     def map_binding(
         cls,
         definitions: Definitions,
