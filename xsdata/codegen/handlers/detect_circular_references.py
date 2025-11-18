@@ -16,13 +16,12 @@ class DetectCircularReferences(RelativeHandlerInterface):
     Attributes:
         reference_types: A map of class refs to dependency types
     """
-
-    __slots__ = "container", "reference_types"
+    __slots__ = 'container', 'reference_types'
 
     def __init__(self, container: ContainerInterface):
         """Initialize the class."""
-        super().__init__(container)
-        self.reference_types: dict[int, list[AttrType]] = {}
+        self.container = container
+        self.reference_types = {}
 
     def process(self, target: Class) -> None:
         """Go through all the attr types and find circular references.
@@ -30,14 +29,10 @@ class DetectCircularReferences(RelativeHandlerInterface):
         Args:
             target: The class to inspect and update
         """
-        if not self.reference_types:
-            self.build_reference_types()
-
+        self.build_reference_types()
+        
         for attr in target.attrs:
             self.process_types(attr.types, target.ref)
-
-            for choice in attr.choices:
-                self.process_types(choice.types, target.ref)
 
     def process_types(self, types: list[AttrType], class_reference: int) -> None:
         """Go through the types and find circular references.
@@ -46,9 +41,9 @@ class DetectCircularReferences(RelativeHandlerInterface):
             types: A list attr/choice type instances
             class_reference: The parent attr/choice class reference
         """
-        for tp in types:
-            if not tp.forward and not tp.native and not tp.circular:
-                tp.circular = self.is_circular(tp.reference, class_reference)
+        for attr_type in types:
+            if attr_type.reference is not None and self.is_circular(attr_type.reference, class_reference):
+                attr_type.circular = True
 
     def is_circular(self, start: int, stop: int) -> bool:
         """Detect if the start reference leads to the stop reference.
@@ -62,32 +57,32 @@ class DetectCircularReferences(RelativeHandlerInterface):
         Returns:
             Whether the start reference leads back to the stop reference.
         """
-        path = set()
+        if start not in self.reference_types:
+            return False
+            
+        visited = set()
         stack = [start]
+        
         while stack:
-            if stop in path:
+            current = stack.pop()
+            if current == stop:
                 return True
-
-            ref = stack.pop()
-            path.add(ref)
-
-            stack.extend(
-                tp.reference
-                for tp in self.reference_types[ref]
-                if not tp.circular and tp.reference not in path
-            )
-
-        return stop in path
+                
+            if current not in visited:
+                visited.add(current)
+                for neighbor in self.reference_types.get(current, []):
+                    stack.append(neighbor)
+                    
+        return False
 
     def build_reference_types(self) -> None:
         """Build the reference types mapping."""
-
-        def generate(target: Class) -> Iterator[tuple[int, list[AttrType]]]:
-            yield target.ref, [tp for tp in target.types() if tp.reference]
-
-            for inner in target.inner:
-                yield from generate(inner)
-
-        for item in self.container:
-            for ref, types in generate(item):
-                self.reference_types[ref] = types
+        self.reference_types.clear()
+        
+        for cls in self.container:
+            for attr in cls.attrs:
+                for attr_type in attr.types:
+                    if attr_type.reference is not None:
+                        if cls.ref not in self.reference_types:
+                            self.reference_types[cls.ref] = []
+                        self.reference_types[cls.ref].append(attr_type.reference)
