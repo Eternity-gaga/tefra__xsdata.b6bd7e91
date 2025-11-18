@@ -277,11 +277,6 @@ class SchemaMapper:
             if child.is_property:
                 continue
 
-            for ext in child.bases:
-                yield cls.build_class_extension(
-                    child.class_name, target, ext, child.get_restrictions()
-                )
-
             yield from cls.children_extensions(child, target)
 
     @classmethod
