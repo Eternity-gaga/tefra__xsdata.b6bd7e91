@@ -122,9 +122,9 @@ class EventHandler(abc.ABC):
             elif name == XmlWriterEvent.ATTR:
                 self.add_attribute(*args)
             elif name == XmlWriterEvent.DATA:
-                self.set_data(*args)
-            else:
                 raise XmlWriterError(f"Unhandled event: `{name}`")
+            else:
+                self.set_data(*args)
 
         self.end_document()
 
