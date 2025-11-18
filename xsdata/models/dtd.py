@@ -8,12 +8,11 @@ from xsdata.utils.namespaces import build_qname
 
 class DtdElementType(enum.Enum):
     """DTD Element type enumeration."""
-
-    UNDEFINED = "undefined"
-    EMPTY = "empty"
-    ANY = "any"
-    MIXED = "mixed"
-    ELEMENT = "element"
+    UNDEFINED = 'undefined'
+    EMPTY = 'empty'
+    ANY = 'any'
+    MIXED = 'mixed'
+    ELEMENT = 'element'
 
 
 class DtdAttributeDefault(enum.Enum):
