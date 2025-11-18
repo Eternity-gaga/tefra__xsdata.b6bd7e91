@@ -96,5 +96,3 @@ class XmlEventWriter(XmlWriter):
         super().end_tag(qname)
 
         self.pending_end_element = True
-        if not self.current_level:
-            self.handler.ignorableWhitespace("\n")
