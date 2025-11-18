@@ -87,7 +87,7 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
                 cls.remove_attribute(target, attr)
 
     @classmethod
-    def overrides(cls, a: Attr, b: Attr) -> bool:
+    def overrides(cls, a: Attr, b: Attr) ->bool:
         """Override attrs must belong to the same xml type and namespace.
 
         Args:
@@ -97,7 +97,13 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
         Returns:
             The bool result.
         """
-        return a.xml_type == b.xml_type and a.namespace == b.namespace
+        if a.namespace != b.namespace:
+            return False
+    
+        if not collections.equals(a.types, b.types):
+            return False
+    
+        return True
 
     def base_attrs_map(self, target: Class) -> dict[str, list[Attr]]:
         """Create a mapping of qualified names to lists of parent attrs.
