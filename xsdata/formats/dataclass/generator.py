@@ -183,7 +183,7 @@ class DataclassGenerator(AbstractGenerator):
         def render_class(obj: Class) -> str:
             """Render class or enumeration."""
             if obj.is_enumeration:
-                template = self.enum_template
+                pass
             elif obj.is_service:
                 template = self.service_template
             else:
