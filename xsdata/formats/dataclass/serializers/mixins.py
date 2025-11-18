@@ -817,11 +817,6 @@ class EventGenerator:
         Yields:
             An iterator of sax events.
         """
-        if collections.is_array(value):
-            for val in value:
-                yield from self.convert_choice(val, var, namespace)
-        else:
-            yield from self.convert_choice(value, var, namespace)
 
     def convert_choice(
         self, value: Any, var: XmlVar, namespace: Optional[str]

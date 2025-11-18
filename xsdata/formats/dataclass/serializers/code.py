@@ -183,12 +183,12 @@ class PycodeSerializer:
             value = getattr(obj, f.name, types)
             default = self.context.class_type.default_value(f, default=unset)
             if default is not unset and (
-                (callable(default) and default() == value) or default == value
+                default == value or (callable(default) and default() == value)
             ):
                 continue
 
             if index:
-                yield f",\n{spaces * next_level}{f.name}="
+                yield f",\n{next_level * spaces}{f.name}="
             else:
                 yield f"{spaces * next_level}{f.name}="
 
