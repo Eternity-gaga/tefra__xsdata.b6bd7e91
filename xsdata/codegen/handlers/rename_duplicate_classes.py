@@ -134,14 +134,13 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         self.renames[target.ref] = new_qname
 
     def next_qname(self, namespace: str, name: str) -> str:
+        reserved = self.get_reserved()
         """Use int suffixes to get the next available qualified name.
 
         Args:
             namespace: The class namespace
             name: The class name
         """
-        index = 0
-        reserved = self.get_reserved()
 
         while True:
             index += 1
@@ -152,6 +151,7 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
             if cmp not in reserved:
                 reserved.add(cmp)
                 return qname
+        index = 0
 
     def get_reserved(self) -> set[str]:
         """Build the reserved names or qualified names of the container."""
