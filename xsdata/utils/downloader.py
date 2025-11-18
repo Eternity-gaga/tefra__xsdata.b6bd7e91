@@ -64,13 +64,6 @@ class Downloader:
         for schema in definitions.schemas:
             self.wget_included(schema)
 
-    def wget_included(self, definition: Union[Schema, Definitions]) -> None:
-        """Download the definitions included resources."""
-        for included in definition.included():
-            if included.location:
-                schema_location = getattr(included, "schema_location", None)
-                self.wget(included.location, schema_location)
-
     def adjust_base_path(self, uri: str) -> None:
         """Adjust base path for every new uri loaded.
 
