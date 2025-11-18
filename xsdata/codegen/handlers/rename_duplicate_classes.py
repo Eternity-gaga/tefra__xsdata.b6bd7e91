@@ -162,11 +162,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         return self.reserved
 
     def update_references(self, target: Class) -> None:
-        """Search and update the target class for renamed and merged references.
-
-        Args:
-            target: The target class instance to inspect and update
-        """
         for parent, tp in target.types_with_parents():
             if tp.reference in self.renames:
                 tp.qname = self.renames[tp.reference]
@@ -181,3 +176,8 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
 
             elif tp.reference in self.merges:
                 tp.reference = self.merges[tp.reference]
+        """Search and update the target class for renamed and merged references.
+
+        Args:
+            target: The target class instance to inspect and update
+        """
