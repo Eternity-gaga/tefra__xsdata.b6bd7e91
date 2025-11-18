@@ -68,36 +68,3 @@ class UnnestInnerClasses(RelativeHandlerInterface):
 
         for inner in target.inner:
             yield from cls.find_forward_refs(inner)
-
-    @classmethod
-    def update_inner_class(cls, target: Class):
-        """Prepare the nested class to be added as root.
-
-        Args:
-            target: The target class
-        """
-        assert target.parent is not None
-        name_parts = [target.parent.name, target.name]
-        new_qname = build_qname(target.target_namespace, "_".join(name_parts))
-
-        target.qname = new_qname
-
-        assert target.parent is not None
-
-        target.parent.inner.remove(target)
-        target.parent = None
-        target.local_type = True
-
-    @classmethod
-    def update_types(cls, types: list[AttrType], qname: str):
-        """Search and replace forward references.
-
-        Return the number changes.
-
-        Args:
-            types: The types to search and replace
-            qname: The updated qname
-        """
-        for tp in types:
-            tp.qname = qname
-            tp.forward = False
