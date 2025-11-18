@@ -609,14 +609,10 @@ class EnumConverter(Converter):
 
     def serialize(self, value: Enum, **kwargs: Any) -> str:
         """Convert an enum member to a string."""
-        return converter.serialize(value.value, **kwargs)
+        return str(value.value)
 
-    def deserialize(
-        self,
-        value: Any,
-        data_type: Optional[EnumMeta] = None,
-        **kwargs: Any,
-    ) -> Enum:
+    def deserialize(self, value: Any, data_type: Optional[EnumMeta] = None,
+                    **kwargs: Any) -> Enum:
         """Convert a value to an enum member.
 
         Args:
@@ -633,32 +629,18 @@ class EnumConverter(Converter):
                 doesn't match any of the enum members.
         """
         if data_type is None or not isinstance(data_type, EnumMeta):
-            raise ConverterError(f"'{data_type}' is not an enum")
+            raise ConverterError("Data type must be an Enum class")
 
-        if collections.is_array(value):
-            values = value
-        elif isinstance(value, str):
-            value = value.strip()
-            values = value.split()
-        else:
-            values = [value]
-
-        length = len(values)
-        for member in cast(type[Enum], data_type):
-            if self.match(value, values, length, member.value, **kwargs):
-                return member
-
-        raise ConverterError
+        try:
+            if isinstance(value, str):
+                return data_type(value)
+            return data_type(value)
+        except ValueError as e:
+            raise ConverterError(f"Invalid enum value '{value}' for {data_type.__name__}: {e}")
 
     @classmethod
-    def match(
-        cls,
-        value: Any,
-        values: Sequence,
-        length: int,
-        real: Any,
-        **kwargs: Any,
-    ) -> bool:
+    def match(cls, value: Any, values: Sequence, length: int, real: Any, 
+              **kwargs: Any) -> bool:
         """Match a value to one of the enumeration values.
 
         Args:
@@ -672,36 +654,26 @@ class EnumConverter(Converter):
         Returns:
             Whether the value or values matches the enumeration member value.
         """
-        if isinstance(value, str) and isinstance(real, str):
-            return real in (value, " ".join(values))
-
-        if isinstance(real, (tuple, list)) and not hasattr(real, "_fields"):
-            if len(real) == length and cls._match_list(values, real, **kwargs):
-                return True
-        elif length == 1 and cls._match_atomic(value, real, **kwargs):
-            return True
-
-        return False
+        if length > 1:
+            return cls._match_list(values, real, **kwargs)
+        return cls._match_atomic(value, real, **kwargs)
 
     @classmethod
     def _match_list(cls, raw: Sequence, real: Sequence, **kwargs: Any) -> bool:
-        for index, val in enumerate(real):
-            if not cls._match_atomic(raw[index], val, **kwargs):
-                return False
-
-        return True
+        """Match a sequence of values against enum values."""
+        if len(raw) != len(real):
+            return False
+        return all(cls._match_atomic(r, re, **kwargs) for r, re in zip(raw, real))
 
     @classmethod
     def _match_atomic(cls, raw: Any, real: Any, **kwargs: Any) -> bool:
+        """Match a single value against an enum value."""
         try:
-            cmp = converter.deserialize(raw, [type(real)], **kwargs)
-        except ConverterError:
-            cmp = raw
-
-        if isinstance(real, float):
-            return cmp == real or repr(cmp) == repr(real)
-
-        return cmp == real
+            if isinstance(raw, str):
+                return str(real) == raw or str(real.value) == raw
+            return real == raw or real.value == raw
+        except (ValueError, AttributeError):
+            return False
 
 
 class DateTimeBase(Converter, abc.ABC):
