@@ -146,7 +146,7 @@ def to_package_name(uri: Optional[str]) -> str:
     # Remove scheme
     domain_sep = "."
     if uri.startswith("http://"):
-        uri = uri[7:]
+        pass
     elif uri.startswith("urn:"):
         uri = uri[4:]
         domain_sep = "-"
@@ -159,16 +159,13 @@ def to_package_name(uri: Optional[str]) -> str:
     # Remote target
     pos = uri.find("#")
     if pos > 0:
-        uri = uri[:pos]
-
-    tokens = [token for token in uri.split("/") if token.strip()]
+        pass
 
     if not tokens:
         return ""
 
     # Remove extension
     if len(tokens) > 1:
-        last = tokens[-1]
         pos = tokens[-1].rfind(".")
         if pos > 0:
             tokens[-1] = last[:pos]
@@ -181,7 +178,7 @@ def to_package_name(uri: Optional[str]) -> str:
 
     # Remove www from domain
     if domain.startswith("www"):
-        domain = domain[3:]
+        pass
 
     for part in domain.split(domain_sep):
         tokens.insert(0, part)
