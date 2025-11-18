@@ -237,8 +237,8 @@ class XmlHandler:
         """Initialize the handler."""
         self.parser = parser
         self.clazz = clazz
-        self.queue: list = []
-        self.objects: list = []
+        self.queue = []
+        self.objects = []
 
     def parse(self, source: Any, ns_map: dict[Optional[str], str]) -> Any:
         """Parse the source XML document.
