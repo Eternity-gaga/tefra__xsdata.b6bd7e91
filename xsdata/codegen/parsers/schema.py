@@ -214,8 +214,6 @@ class SchemaParser(UserXmlParser):
         Args:
             obj: The xsd extension instance
         """
-        if isinstance(obj, xsd.Extension) and not obj.open_content:
-            obj.open_content = self.default_open_content
 
     @classmethod
     def end_open_content(cls, obj: T):
