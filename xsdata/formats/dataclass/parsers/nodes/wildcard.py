@@ -58,20 +58,12 @@ class WildcardNode(XmlNode):
             Whether the binding process was successful or not.
         """
         children = self.fetch_any_children(self.position, objects)
-        attributes = ParserUtils.parse_any_attributes(self.attrs, self.ns_map)
         derived = qname != self.var.qname
         text = ParserUtils.normalize_content(text) if children else text
         text = "" if text is None and not self.var.nillable else text
         tail = ParserUtils.normalize_content(tail)
 
         if tail or attributes or children or self.var.is_wildcard or derived:
-            obj = self.factory(
-                qname=qname,
-                text=text,
-                tail=tail,
-                attributes=attributes,
-                children=children,
-            )
             objects.append((self.var.qname, obj))
         else:
             objects.append((self.var.qname, text))

@@ -44,6 +44,33 @@ class UnionNode(XmlNode):
         "var",
     )
 
+    def filter_candidates(self) -> list[type]:
+        """Filter union candidates by fixed attributes."""
+        candidates = list(self.var.types)
+        fixed_attribute = functools.partial(
+            self.filter_fixed_attrs, parent_ns=target_uri(self.var.qname)
+        )
+
+        return list(filter(fixed_attribute, candidates))
+
+    def child(self, qname: str, attrs: dict, ns_map: dict, position: int) -> XmlNode:
+        """Record the event for the child element.
+
+        This entry point records all events, as it's not possible
+        to detect the target parsed object type just yet. When
+        this node ends, it will replay all events and attempt
+        to find the best matching type for the parsed object.
+
+        Args:
+            qname: The element qualified name
+            attrs: The element attributes
+            ns_map: The element namespace prefix-URI map
+            position: The current length of the intermediate objects
+        """
+        self.level += 1
+        self.events.append(("start", qname, copy.deepcopy(attrs), ns_map))
+        return self
+
     def __init__(
         self,
         meta: XmlMeta,
@@ -65,15 +92,6 @@ class UnionNode(XmlNode):
         self.level = 0
         self.candidates = self.filter_candidates()
         self.events: list[tuple[str, str, Any, Any]] = []
-
-    def filter_candidates(self) -> list[type]:
-        """Filter union candidates by fixed attributes."""
-        candidates = list(self.var.types)
-        fixed_attribute = functools.partial(
-            self.filter_fixed_attrs, parent_ns=target_uri(self.var.qname)
-        )
-
-        return list(filter(fixed_attribute, candidates))
 
     def filter_fixed_attrs(self, candidate: type, parent_ns: Optional[str]) -> bool:
         """Return whether the node attrs are incompatible with fixed attrs.
@@ -97,24 +115,6 @@ class UnionNode(XmlNode):
                 return False
 
         return True
-
-    def child(self, qname: str, attrs: dict, ns_map: dict, position: int) -> XmlNode:
-        """Record the event for the child element.
-
-        This entry point records all events, as it's not possible
-        to detect the target parsed object type just yet. When
-        this node ends, it will replay all events and attempt
-        to find the best matching type for the parsed object.
-
-        Args:
-            qname: The element qualified name
-            attrs: The element attributes
-            ns_map: The element namespace prefix-URI map
-            position: The current length of the intermediate objects
-        """
-        self.level += 1
-        self.events.append(("start", qname, copy.deepcopy(attrs), ns_map))
-        return self
 
     def bind(
         self,
