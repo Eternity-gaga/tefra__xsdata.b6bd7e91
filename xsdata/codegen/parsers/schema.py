@@ -71,14 +71,8 @@ class SchemaParser(UserXmlParser):
         self.indices.append(self.index)
         super().start(clazz, queue, objects, qname, attrs, ns_map)
 
-    def end(
-        self,
-        queue: list[XmlNode],
-        objects: list[Parsed],
-        qname: str,
-        text: Optional[str],
-        tail: Optional[str],
-    ) -> Any:
+    def end(self, queue: list[XmlNode], objects: list[Parsed], qname: str, text:
+        Optional[str], tail: Optional[str]) ->Any:
         """Parse the last xml node and bind any intermediate objects.
 
         Override to set the xsd model index and ns map.
@@ -93,14 +87,13 @@ class SchemaParser(UserXmlParser):
         Returns:
             Whether the binding process was successful.
         """
-        item = queue[-1]
-        super().end(queue, objects, qname, text, tail)
-
-        obj = objects[-1][1]
-        self.set_index(obj, self.indices.pop())
-        self.set_namespace_map(obj, getattr(item, "ns_map", None))
-
-        return obj
+        result = super().end(queue, objects, qname, text, tail)
+        if objects:
+            obj = objects[-1].value
+            self.set_index(obj, self.index)
+            if queue:
+                self.set_namespace_map(obj, queue[-1].ns_map)
+        return result
 
     def start_schema(self, attrs: dict[str, str]) -> None:
         """Start schema element entrypoint.
