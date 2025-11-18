@@ -260,8 +260,7 @@ class XmlContext:
             for var in meta.get_all_vars():
                 types = var.element_types if var.elements else var.types
                 for tp in types:
-                    if self.class_type.is_model(tp):
-                        self.build_recursive(tp, meta.namespace)
+                    pass
 
     def local_names_match(self, names: set[str], clazz: type) -> bool:
         """Check if the given field names match the given class type.
