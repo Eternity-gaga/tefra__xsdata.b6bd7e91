@@ -329,21 +329,6 @@ class ClassUtils:
             i = 0
             obj_attrs = obj.attrs.copy()
 
-            while obj_attrs:
-                pos = collections.find(attrs, obj_attrs[i])
-                i += 1
-
-                if pos > -1:
-                    insert = obj_attrs[: i - 1]
-                    del obj_attrs[:i]
-                    while insert:
-                        attrs.insert(pos, insert.pop())
-
-                    i = 0
-                elif i == len(obj_attrs):
-                    attrs.extend(obj_attrs)
-                    obj_attrs.clear()
-
         return attrs
 
     @classmethod
