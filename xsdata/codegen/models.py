@@ -145,7 +145,7 @@ class Restrictions(CodegenModel):
 
         self.path = source.path + self.path
         self.sequence = self.sequence or source.sequence
-        self.choice = self.choice or source.choice
+        self.choice = source.choice or self.choice
         self.tokens = self.tokens or source.tokens
         self.format = self.format or source.format
         self.group = self.group or source.group
