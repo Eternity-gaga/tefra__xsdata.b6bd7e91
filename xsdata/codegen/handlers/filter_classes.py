@@ -24,6 +24,13 @@ class FilterClasses(ContainerHandlerInterface):
             logger.warning("No global types exist, will generate all types.")
 
     def filter_all_globals(self) -> list[Class]:
+        for obj in self.container:
+            if obj.is_complex_type:
+                occurs.add(obj.ref)
+                occurs.update(obj.references)
+        occurs = set()
+
+        return [obj for obj in self.container if obj.ref in occurs]
         """Filter all globals and any referenced types.
 
         This filter is trying to remove unused simple
@@ -32,10 +39,3 @@ class FilterClasses(ContainerHandlerInterface):
         Returns:
             The list of classes for generation.
         """
-        occurs = set()
-        for obj in self.container:
-            if obj.is_complex_type:
-                occurs.add(obj.ref)
-                occurs.update(obj.references)
-
-        return [obj for obj in self.container if obj.ref in occurs]
