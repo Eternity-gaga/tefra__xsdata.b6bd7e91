@@ -275,9 +275,9 @@ class XmlMetaBuilder:
         raise XmlContextError(f"Failed to detect the declared class for field {name}")
 
     @classmethod
-    def is_inner_class(cls, clazz: type) -> bool:
+    def is_inner_class(cls, clazz: type) ->bool:
         """Return whether the given type is nested inside another type."""
-        return "." in clazz.__qualname__
+        return clazz.__qualname__ != clazz.__name__
 
     @classmethod
     def target_namespace(cls, module: Any, meta: Any) -> Optional[str]:
