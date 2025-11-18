@@ -41,8 +41,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         """
         groups = collections.group_by(target.attrs, get_restriction_choice)
         for choice, attrs in groups.items():
-            if choice is None or choice > 0:
-                continue
 
             min_occurs = set()
             max_occurs = set()
@@ -50,9 +48,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
             for attr in attrs:
                 min_occurs.add(attr.restrictions.min_occurs)
                 max_occurs.add(attr.restrictions.max_occurs)
-
-                if attr.restrictions.sequence:
-                    sequences.add(attr.restrictions.sequence)
 
             if len(min_occurs) == len(max_occurs) == len(sequences) == 1:
                 for attr in attrs:
