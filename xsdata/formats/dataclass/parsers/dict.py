@@ -123,22 +123,6 @@ class DictDecoder:
         xml_vars = meta.get_all_vars()
 
         params = {}
-        for key, value in data.items():
-            var = self.find_var(xml_vars, key, value)
-
-            if var is None:
-                if self.config.fail_on_unknown_properties:
-                    raise ParserError(f"Unknown property {clazz.__qualname__}.{key}")
-                continue
-
-            if var.wrapper:
-                value = value[var.local_name]
-
-            value = self.bind_value(meta, var, value)
-            if var.init:
-                params[var.name] = value
-            else:
-                ParserUtils.validate_fixed_value(meta, var, value)
 
         try:
             return self.config.class_factory(clazz, params)
