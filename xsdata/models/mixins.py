@@ -40,13 +40,11 @@ class ElementBase:
         return DataType.STRING.prefixed(self.xs_prefix)
 
     @property
-    def default_value(self) -> Any:
+    def default_value(self) ->Any:
         """Return the default or the fixed attribute value."""
-        default = getattr(self, "default", None)
-        if default is None and hasattr(self, "fixed"):
-            default = getattr(self, "fixed", None)
-
-        return default
+        if self.is_fixed:
+            return getattr(self, "fixed")
+        return getattr(self, "default", None)
 
     @property
     def display_help(self) -> Optional[str]:
