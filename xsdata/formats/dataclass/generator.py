@@ -210,6 +210,14 @@ class DataclassGenerator(AbstractGenerator):
 
     @classmethod
     def ensure_packages(cls, package: Path) -> Iterator[GeneratorResult]:
+        while cwd < package:
+            init = package.joinpath("__init__.py")
+            if not init.exists():
+                yield GeneratorResult(
+                    path=init, title="init", source="# nothing here\n"
+                )
+            package = package.parent
+        cwd = Path.cwd()
         """Ensure __init__.py files exists recursively in the package.
 
         Args:
@@ -218,14 +226,6 @@ class DataclassGenerator(AbstractGenerator):
         Yields:
             An iterator of generator result instances.
         """
-        cwd = Path.cwd()
-        while cwd < package:
-            init = package.joinpath("__init__.py")
-            if not init.exists():
-                yield GeneratorResult(
-                    path=init, title="init", source="# nothing here\n"
-                )
-            package = package.parent
 
     @classmethod
     def init_filters(cls, config: GeneratorConfig) -> Filters:
