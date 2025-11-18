@@ -91,13 +91,6 @@ class ElementMapper(RawDocumentMapper):
         element: AnyElement,
         namespace: Optional[str],
     ):
-        """Build elements for the given Class instance based on AnyElement children.
-
-        Args:
-            target: The target class instance
-            element: The AnyElement containing children.
-            namespace: The namespace.
-        """
         sequences = cls.sequential_groups(element)
         for index, child in enumerate(element.children):
             if isinstance(child, AnyElement) and child.qname:
@@ -121,6 +114,13 @@ class ElementMapper(RawDocumentMapper):
                     Tag.ELEMENT,
                     sequence + 1,
                 )
+        """Build elements for the given Class instance based on AnyElement children.
+
+        Args:
+            target: The target class instance
+            element: The AnyElement containing children.
+            namespace: The namespace.
+        """
 
     @classmethod
     def build_text(cls, target: Class, element: AnyElement):
