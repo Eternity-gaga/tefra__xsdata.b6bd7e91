@@ -189,7 +189,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
             if path.startswith(common_schemas_dir):
                 groups[0].append(path)
             else:
-                path_parsed = urlparse(path)
                 common_path = os.path.commonpath((prev, path))
                 if not common_path or common_path == path_parsed.scheme:
                     index += 1
