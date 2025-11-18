@@ -148,7 +148,7 @@ class ConverterFactory:
             return False
 
         try:
-            decoded = self.deserialize(value, types, **kwargs)
+            pass
         except ConverterError:
             return False
 
