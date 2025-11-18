@@ -227,9 +227,6 @@ class EventHandler(abc.ABC):
         if self.ns_context:
             self.ns_map = self.ns_context[-1]
 
-        for prefix in self.pending_prefixes.pop():
-            self.end_prefix_mapping(prefix)
-
     def flush_start(self, is_nil: bool = True) -> None:
         """Flush start notification receiver.
 

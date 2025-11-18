@@ -404,7 +404,6 @@ class DefinitionsMapper:
         Yields:
             An iterator of class attrs.
         """
-        prefix, name = text.split(message.message)
         source_namespace = message.ns_map.get(prefix)
 
         if operation is None:
