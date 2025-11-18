@@ -565,19 +565,9 @@ class Class(CodegenModel):
         return any(attr.is_suffix for attr in self.attrs)
 
     @property
-    def has_help_attr(self) -> bool:
-        """Return whether at least one of attrs has help content."""
-        return any(attr.help and attr.help.strip() for attr in self.attrs)
-
-    @property
     def is_element(self) -> bool:
         """Return whether this class represents a xml element."""
         return self.tag == Tag.ELEMENT
-
-    @property
-    def is_enumeration(self) -> bool:
-        """Return whether all attrs are enumeration members."""
-        return len(self.attrs) > 0 and all(attr.is_enumeration for attr in self.attrs)
 
     @property
     def is_complex_type(self) -> bool:
@@ -608,11 +598,6 @@ class Class(CodegenModel):
         return any(
             True for extension in self.extensions if extension.tag == Tag.RESTRICTION
         )
-
-    @property
-    def is_service(self) -> bool:
-        """Return whether this instance is derived from a wsdl:operation."""
-        return self.tag == Tag.BINDING_OPERATION
 
     @property
     def references(self) -> Iterator[int]:
