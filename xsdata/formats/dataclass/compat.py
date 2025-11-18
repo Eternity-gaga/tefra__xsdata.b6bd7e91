@@ -60,8 +60,10 @@ class ClassType(abc.ABC):
         """
 
     @abc.abstractmethod
-    def get_fields(self, obj: Any) -> Iterator[FieldInfo]:
+    def get_fields(self, obj: Any) ->Iterator[FieldInfo]:
         """Return the models fields in the correct mro ordering."""
+        """TODO: Implement this function"""
+        pass
 
     @abc.abstractmethod
     def default_value(self, field: FieldInfo, default: Optional[Any] = None) -> Any:
