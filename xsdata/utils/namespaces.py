@@ -63,19 +63,36 @@ def clean_prefixes(ns_map: dict) -> dict:
     return result
 
 
-def clean_uri(namespace: str) -> str:
+def clean_uri(namespace: str) ->str:
     """Remove common prefixes and suffixes from an URI string."""
-    if namespace[:2] == "##":
-        namespace = namespace[2:]
-
-    left, right = text.split(namespace)
-
-    if left == "urn":
-        namespace = right
-    elif left in ("http", "https"):
-        namespace = right[2:]
-
-    return "_".join(x for x in namespace.split(".") if x not in __uri_ignore__)
+    if not namespace:
+        return namespace
+        
+    # Remove protocol/scheme
+    if namespace.startswith(("http://", "https://")):
+        namespace = namespace.split("://", 1)[1]
+    elif namespace.startswith("urn:"):
+        namespace = namespace[4:]
+    
+    # Remove fragments and queries
+    namespace = namespace.split("#")[0].split("?")[0]
+    
+    # Remove trailing slashes
+    namespace = namespace.rstrip("/")
+    
+    # Split into parts
+    parts = namespace.split("/")
+    
+    # Remove ignored parts from the beginning
+    while parts and parts[0].lower() in __uri_ignore__:
+        parts.pop(0)
+    
+    # Remove ignored parts from the end
+    while parts and parts[-1].lower() in __uri_ignore__:
+        parts.pop()
+    
+    # Rejoin remaining parts
+    return "/".join(parts)
 
 
 @functools.lru_cache(maxsize=50)
