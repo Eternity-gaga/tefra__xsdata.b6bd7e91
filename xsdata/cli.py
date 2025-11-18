@@ -125,29 +125,24 @@ def download(source: str, output: str) -> None:
 @click.option("--cache", is_flag=True, default=False, help="Cache sources loading")
 @click.option("--debug", is_flag=True, default=False, help="Show debug messages")
 @model_options(GeneratorOutput)
-def generate(**kwargs: Any) -> None:
+def generate(**kwargs: Any) ->None:
     """Generate code from xsd, dtd, wsdl, xml and json files.
 
     The input source can be either a filepath, uri or a directory
     containing xml, json, xsd and wsdl files.
     """
-    debug = kwargs.pop("debug")
-    if debug:
+    if kwargs.get("debug"):
         logger.setLevel(logging.DEBUG)
 
-    source = kwargs.pop("source")
-    cache = kwargs.pop("cache")
-    recursive = kwargs.pop("recursive")
-    config_file = Path(kwargs.pop("config")).resolve()
-
-    params = {k.replace("__", "."): v for k, v in kwargs.items() if v is not None}
-    config = GeneratorConfig.read(config_file)
-    config.output.update(**params)
-
-    transformer = ResourceTransformer(config=config)
-    uris = sorted(resolve_source(source, recursive=recursive))
-    transformer.process(uris, cache=cache)
-
+    config_path = Path(kwargs["config"])
+    config = GeneratorConfig.read(config_path) if config_path.exists() else GeneratorConfig.create()
+    
+    output = GeneratorOutput.create(**kwargs)
+    transformer = ResourceTransformer(config=config, output=output)
+    
+    sources = resolve_source(kwargs["source"], kwargs["recursive"])
+    transformer.process(list(sources), kwargs["cache"])
+    
     handler.emit_warnings()
 
 
