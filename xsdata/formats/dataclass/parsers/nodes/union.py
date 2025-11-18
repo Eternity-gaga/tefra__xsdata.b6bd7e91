@@ -76,16 +76,6 @@ class UnionNode(XmlNode):
         return list(filter(fixed_attribute, candidates))
 
     def filter_fixed_attrs(self, candidate: type, parent_ns: Optional[str]) -> bool:
-        """Return whether the node attrs are incompatible with fixed attrs.
-
-        Args:
-            candidate: The candidate type
-            parent_ns: The parent namespace
-        """
-        if not self.context.class_type.is_model(candidate):
-            return not self.attrs
-
-        meta = self.context.build(candidate, parent_ns=parent_ns)
         for qname, value in self.attrs.items():
             var = meta.find_attribute(qname)
             if not var or var.init:
@@ -95,8 +85,18 @@ class UnionNode(XmlNode):
                 ParserUtils.validate_fixed_value(meta, var, value)
             except ParserError:
                 return False
+        """Return whether the node attrs are incompatible with fixed attrs.
+
+        Args:
+            candidate: The candidate type
+            parent_ns: The parent namespace
+        """
+
+        meta = self.context.build(candidate, parent_ns=parent_ns)
 
         return True
+        if not self.context.class_type.is_model(candidate):
+            return not self.attrs
 
     def child(self, qname: str, attrs: dict, ns_map: dict, position: int) -> XmlNode:
         """Record the event for the child element.
