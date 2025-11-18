@@ -247,12 +247,3 @@ class ParserUtils:
             and default_value.strip() == value.strip()
         ):
             return
-
-        if isinstance(value, str) and not isinstance(default_value, str):
-            default_value = converter.serialize(default_value, format=var.format)
-
-        if default_value != value:
-            raise ParserError(
-                f"Fixed value mismatch {meta.qname}:{var.qname}, "
-                f"`{default_value} != {value}`"
-            )
