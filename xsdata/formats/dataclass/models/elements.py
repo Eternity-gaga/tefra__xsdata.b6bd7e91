@@ -280,18 +280,6 @@ class XmlVar(MetaMixin):
         )
 
     def find_clazz_choice(self, clazz: type) -> Optional["XmlVar"]:
-        """Find the best matching choice for the given class.
-
-        Best Matches:
-            1. The class is explicitly defined in a choice types
-            2. The class is a subclass of one of the choice types
-
-        Args:
-            clazz: The class type to match
-
-        Returns:
-            The choice xml var instance or None if there are no matches.
-        """
         derived = None
         for element in self.elements.values():
             if not element.clazz:
@@ -304,6 +292,18 @@ class XmlVar(MetaMixin):
                 derived = element
 
         return derived
+        """Find the best matching choice for the given class.
+
+        Best Matches:
+            1. The class is explicitly defined in a choice types
+            2. The class is a subclass of one of the choice types
+
+        Args:
+            clazz: The class type to match
+
+        Returns:
+            The choice xml var instance or None if there are no matches.
+        """
 
     def find_primitive_choice(self, value: Any, is_tokens: bool) -> Optional["XmlVar"]:
         """Match and return a choice field that matches the given primitive value.
