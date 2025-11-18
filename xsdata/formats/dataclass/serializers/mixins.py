@@ -294,8 +294,6 @@ class EventHandler(abc.ABC):
         Returns:
             The bool result.
         """
-        if isinstance(value, str) and value.startswith("{"):
-            return qname == QNames.XSI_TYPE or DataType.from_qname(value) is not None
 
         return False
 
