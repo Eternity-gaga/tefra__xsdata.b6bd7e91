@@ -93,7 +93,7 @@ def get_doc_hints(obj: Any) -> dict[str, str]:
     docstrings = inspect.getdoc(obj)
     assert docstrings is not None
 
-    start = docstrings.index("Args:") + 6
+    start = 6 + docstrings.index("Args:")
     params = docstrings[start:].replace("\n        ", " ")
 
     result = {}
