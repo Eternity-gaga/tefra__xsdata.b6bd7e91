@@ -185,18 +185,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
         groups = defaultdict(list)
         common_schemas_dir = COMMON_SCHEMA_DIR.as_uri()
 
-        for path in sorted(paths):
-            if path.startswith(common_schemas_dir):
-                groups[0].append(path)
-            else:
-                path_parsed = urlparse(path)
-                common_path = os.path.commonpath((prev, path))
-                if not common_path or common_path == path_parsed.scheme:
-                    index += 1
-
-                prev = path
-                groups[index].append(path)
-
         return list(groups.values())
 
     def combine_ns_package(self, namespace: Optional[str]) -> list[str]:
