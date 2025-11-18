@@ -647,8 +647,6 @@ class Filters:
             return ""
 
         content += ' """' if content.endswith('"') else '"""'
-
-        max_length = self.max_line_length - level * 4
         configurator = configuration.Configurater(
             [
                 "--wrap-summaries",
