@@ -203,18 +203,6 @@ class Restrictions(CodegenModel):
 
         return result
 
-    @classmethod
-    def from_element(cls, element: ElementBase) -> "Restrictions":
-        """Static constructor from a xsd model.
-
-        Args:
-            element: A element base instance.
-
-        Returns:
-            The new restrictions instance
-        """
-        return cls(**element.get_restrictions())
-
 
 @dataclass(unsafe_hash=True)
 class AttrType(CodegenModel):
