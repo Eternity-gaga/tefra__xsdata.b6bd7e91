@@ -63,28 +63,6 @@ class ElementMapper(RawDocumentMapper):
         return target
 
     @classmethod
-    def build_attributes(
-        cls,
-        target: Class,
-        element: AnyElement,
-        namespace: Optional[str],
-    ):
-        """Build attributes for the given Class instance based on AnyElement attributes.
-
-        Args:
-            target: The target class instance
-            element: The AnyElement containing attributes.
-            namespace: The namespace.
-
-        """
-        for key, value in element.attributes.items():
-            if key == QNames.XSI_NIL:
-                target.nillable = value.strip() in ("true", "1")
-            else:
-                attr_type = cls.build_attr_type(key, value)
-                cls.build_attr(target, key, attr_type, namespace, Tag.ATTRIBUTE)
-
-    @classmethod
     def build_elements(
         cls,
         target: Class,
