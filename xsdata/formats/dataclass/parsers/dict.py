@@ -364,7 +364,6 @@ class DictDecoder:
         params = data["value"]
 
         if var.elements:
-            choice = var.find_choice(qname)
             if choice is None:
                 raise ParserError(
                     f"Unable to locate compound element"
@@ -386,8 +385,6 @@ class DictDecoder:
             value = self.bind_complex_type(meta, var, params)
         else:
             value = self.bind_best_dataclass(params, meta.element_types)
-
-        generic = self.context.class_type.derived_element
         return generic(qname=qname, value=value, type=xsi_type)
 
     @classmethod
