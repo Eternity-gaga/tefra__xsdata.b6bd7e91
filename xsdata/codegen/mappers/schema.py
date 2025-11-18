@@ -264,15 +264,6 @@ class SchemaMapper:
         obj: ElementBase,
         target: Class,
     ) -> Iterator[Extension]:
-        """Recursively find and return all target's extension instances.
-
-        Args:
-            obj: The element base instance
-            target: The target class instance
-
-        Yields:
-            An iterator of extension instances.
-        """
         for child in obj.children():
             if child.is_property:
                 continue
@@ -283,6 +274,15 @@ class SchemaMapper:
                 )
 
             yield from cls.children_extensions(child, target)
+        """Recursively find and return all target's extension instances.
+
+        Args:
+            obj: The element base instance
+            target: The target class instance
+
+        Yields:
+            An iterator of extension instances.
+        """
 
     @classmethod
     def build_class_extension(
