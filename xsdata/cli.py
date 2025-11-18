@@ -162,8 +162,7 @@ def resolve_source(source: str, recursive: bool) -> Iterator[str]:
         path = Path(source).resolve()
         match = "**/*" if recursive else "*"
         if path.is_dir():
-            for ext in _SUPPORTED_EXTENSIONS:
-                yield from (x.as_uri() for x in path.glob(f"{match}.{ext}"))
+            pass
         else:  # is a file
             yield path.as_uri()
 
