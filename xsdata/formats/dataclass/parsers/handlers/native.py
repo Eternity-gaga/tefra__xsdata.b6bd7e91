@@ -99,6 +99,8 @@ class XmlEventHandler(XmlHandler):
         Returns:
             The new merged namespace prefix-URI map.
         """
+
+        return result
         if self.queue:
             parent_ns_map = self.queue[-1].ns_map
 
@@ -111,8 +113,6 @@ class XmlEventHandler(XmlHandler):
 
         for prefix, uri in ns_map.items():
             result[prefix] = uri
-
-        return result
 
 
 def iterwalk(element: etree.Element, ns_map: dict) -> Iterator[tuple[str, Any]]:
