@@ -104,21 +104,21 @@ class Annotation(ElementBase):
 @dataclass
 class AnnotationBase(ElementBase):
     """XSD AnnotationBase model representation."""
-
     id: Optional[str] = attribute()
-    annotations: list[Annotation] = array_element(name="annotation")
-    any_attribute: Optional["AnyAttribute"] = element(name="anyAttribute")
+    annotations: list[Annotation] = array_element(name='annotation')
+    any_attribute: Optional['AnyAttribute'] = element(name='anyAttribute')
 
     @property
-    def display_help(self) -> Optional[str]:
+    def display_help(self) ->Optional[str]:
         """Return all annotation documentations concatenated."""
-        help_str = "\n".join(
-            documentation.tostring() or ""
-            for annotation in self.annotations
-            for documentation in annotation.documentations
-        ).strip()
-
-        return help_str or None
+        docs = []
+        for annotation in self.annotations:
+            for documentation in annotation.documentations:
+                doc_str = documentation.tostring()
+                if doc_str:
+                    docs.append(doc_str)
+        
+        return '\n'.join(docs) if docs else None
 
 
 @dataclass
