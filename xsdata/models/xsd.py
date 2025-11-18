@@ -265,9 +265,6 @@ class Union(AnnotationBase):
         for simple_type in self.simple_types:
             yield from simple_type.attr_types
 
-        if self.member_types:
-            yield from self.member_types.split()
-
     def get_restrictions(self) -> dict[str, Anything]:
         """Return the restrictions dictionary of this element."""
         restrictions = {}
