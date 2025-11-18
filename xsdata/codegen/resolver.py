@@ -65,7 +65,7 @@ class DependenciesResolver:
                 result.append(obj)
         return result
 
-    def apply_aliases(self, target: Class) -> None:
+    def apply_aliases(self, target: Class) ->None:
         """Apply import aliases to the target class.
 
         Update attr and extension types to point to the
@@ -74,18 +74,19 @@ class DependenciesResolver:
         Args:
             target: The target class instance to process
         """
+        if target.extensions:
+            for extension in target.extensions:
+                if extension.type.qname in self.aliases:
+                    extension.type.qname = self.aliases[extension.type.qname]
+
         for attr in target.attrs:
-            for attr_type in attr.types:
-                attr_type.alias = self.aliases.get(attr_type.qname)
+            if attr.types:
+                for attr_type in attr.types:
+                    if attr_type.qname in self.aliases:
+                        attr_type.qname = self.aliases[attr_type.qname]
 
-            for choice in attr.choices:
-                for choice_type in choice.types:
-                    choice_type.alias = self.aliases.get(choice_type.qname)
-
-        for ext in target.extensions:
-            ext.type.alias = self.aliases.get(ext.type.qname)
-
-        collections.apply(target.inner, self.apply_aliases)
+        for inner in target.inner:
+            self.apply_aliases(inner)
 
     def resolve_imports(self) -> None:
         """Build the list of class imports and set aliases if necessary."""
