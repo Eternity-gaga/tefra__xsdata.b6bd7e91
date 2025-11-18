@@ -623,8 +623,6 @@ class Filters:
         Returns:
             The cleaned docstring text.
         """
-        if not string:
-            return ""
 
         def _clean(txt: str) -> str:
             if escape:
