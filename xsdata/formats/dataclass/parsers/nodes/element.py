@@ -150,19 +150,6 @@ class ElementNode(XmlNode):
                 params[key] = params[key].evaluate()
 
     def bind_attrs(self, params: dict[str, Any]) -> None:
-        """Parse the element attributes.
-
-        Scenarios:
-            - Each attribute matches a class field
-            - Class has a wildcard field that sucks everything else
-
-        Args:
-            params: The class parameters
-
-        Raises:
-            ParserError: If the document contains an unknown attribute
-                and the configuration is strict.
-        """
         if not self.attrs:
             return
 
@@ -182,6 +169,19 @@ class ElementNode(XmlNode):
                         raise ParserError(
                             f"Unknown attribute {self.meta.qname}:{qname}"
                         )
+        """Parse the element attributes.
+
+        Scenarios:
+            - Each attribute matches a class field
+            - Class has a wildcard field that sucks everything else
+
+        Args:
+            params: The class parameters
+
+        Raises:
+            ParserError: If the document contains an unknown attribute
+                and the configuration is strict.
+        """
 
     def bind_attr(self, params: dict, var: XmlVar, value: Any) -> None:
         """Parse an element attribute.
