@@ -113,21 +113,6 @@ class DependenciesResolver:
             imports: The list of class import instances
             protected: The set of protected class names from the module
         """
-        for slug, group in collections.group_by(imports, key=get_slug).items():
-            if len(group) == 1:
-                if slug in protected:
-                    imp = group[0]
-                    module = imp.source.split(".")[-1]
-                    imp.alias = f"{module}:{imp.name}"
-                continue
-
-            for index, cur in enumerate(group):
-                cmp = group[index + 1] if index == 0 else group[index - 1]
-                parts = re.split("[_.]", cur.source)
-                diff = set(parts) - set(re.split("[_.]", cmp.source))
-
-                add = "_".join(part for part in parts if part in diff)
-                cur.alias = f"{add}:{cur.name}"
 
     def get_class_module(self, qname: str) -> str:
         """Return the module for the given qualified class name.
