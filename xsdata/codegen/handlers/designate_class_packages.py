@@ -216,16 +216,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
         """
         result = self.container.config.output.package.split(".")
 
-        if namespace:
-            substitution = collections.first(
-                re.sub(sub.search, sub.replace, namespace)
-                for sub in self.container.config.substitutions.substitution
-                if sub.type == ObjectType.PACKAGE
-                and re.fullmatch(sub.search, namespace) is not None
-            )
-        else:
-            substitution = None
-
         if substitution:
             result.extend(substitution.split("."))
         else:
