@@ -336,10 +336,10 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             target: The target class instance
             extension: The extension class instance
         """
-        target.extensions.remove(extension)
+        new_type = extension.type.clone()
         for attr in target.attrs:
             attr.types.clear()
-            attr.types.append(extension.type.clone())
+            attr.types.append(new_type.clone())
 
     @classmethod
     def add_default_attribute(cls, target: Class, extension: Extension):
