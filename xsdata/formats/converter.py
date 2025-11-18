@@ -267,11 +267,11 @@ class StringConverter(Converter):
 
     def deserialize(self, value: Any, **kwargs: Any) -> Any:
         """Convert a value to string."""
-        return value if isinstance(value, str) else str(value)
+        return str(value)
 
     def serialize(self, value: Any, **kwargs: Any) -> str:
         """Convert a value to string."""
-        return value if isinstance(value, str) else str(value)
+        return str(value)
 
 
 class BoolConverter(Converter):
