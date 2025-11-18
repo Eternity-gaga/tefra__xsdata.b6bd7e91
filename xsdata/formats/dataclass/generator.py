@@ -36,15 +36,6 @@ class DataclassGenerator(AbstractGenerator):
     service_template = "service.jinja2"
     class_template = "class.jinja2"
 
-    def __init__(self, config: GeneratorConfig):
-        """Initialize the generator."""
-        super().__init__(config)
-        template_paths = self.get_template_paths()
-        loader = FileSystemLoader(template_paths)
-        self.env = Environment(loader=loader, autoescape=False)
-        self.filters = self.init_filters(config)
-        self.filters.register(self.env)
-
     @classmethod
     def get_template_paths(cls) -> list[str]:
         """Return a list of template paths to feed the jinja2 loader."""
@@ -226,11 +217,6 @@ class DataclassGenerator(AbstractGenerator):
                     path=init, title="init", source="# nothing here\n"
                 )
             package = package.parent
-
-    @classmethod
-    def init_filters(cls, config: GeneratorConfig) -> Filters:
-        """Initialize the filters instance by the generator configuration."""
-        return Filters(config)
 
     def ruff_code(self, file_paths: list[str]) -> None:
         """Run ruff lint and format on a list of file names.
