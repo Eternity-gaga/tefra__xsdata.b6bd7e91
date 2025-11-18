@@ -201,11 +201,8 @@ class ClassUtils:
         """
         if not attr_type.forward:
             return
-
-        inner = ClassUtils.find_nested(source, attr_type.qname)
         if inner is target:
-            attr_type.circular = True
-            attr_type.reference = target.ref
+            pass
         else:
             # In extreme cases this adds duplicate inner classes
             clone = inner.clone()
