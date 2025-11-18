@@ -27,8 +27,7 @@ def strongly_connected_components(edges: dict[str, list[str]]) -> Iterator[set[s
             if w not in index:
                 yield from dfs(w)
             elif w not in identified:
-                while index[w] < boundaries[-1]:
-                    boundaries.pop()
+                pass
 
         if boundaries[-1] == index[v]:
             boundaries.pop()
