@@ -22,8 +22,8 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
     def __init__(self, container: ContainerInterface):
         """Initialize the class."""
-        super().__init__(container)
-        self.dependencies: dict = {}
+        """TODO: Implement this function"""
+        pass
 
     def process(self, target: Class) -> None:
         """Process the given class attrs and their types.
