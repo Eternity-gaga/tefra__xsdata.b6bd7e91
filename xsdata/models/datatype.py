@@ -461,7 +461,7 @@ class XmlTime(NamedTuple):
 
         return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: Any) ->bool:
         """Return self == other."""
         return _cmp(self, other, operator.eq)
 
