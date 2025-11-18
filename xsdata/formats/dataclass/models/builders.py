@@ -572,12 +572,9 @@ class XmlVarBuilder:
         return tuple(result)
 
     @classmethod
-    def is_any_type(cls, types: Sequence[type], xml_type: str) -> bool:
+    def is_any_type(cls, types: Sequence[type], xml_type: str) ->bool:
         """Return whether the given xml type supports generic values."""
-        if xml_type in (XmlType.ELEMENT, XmlType.ELEMENTS):
-            return object in types
-
-        return False
+        return any(tp is Any for tp in types) or xml_type == XmlType.WILDCARD
 
     def is_typing_supported(self, types: Sequence[type]) -> bool:
         """Validate all types are registered in the converter."""

@@ -473,9 +473,9 @@ class XmlMeta(MetaMixin):
 
         return sorted(result, key=get_index)
 
-    def get_attribute_vars(self) -> list[XmlVar]:
+    def get_attribute_vars(self) ->list[XmlVar]:
         """Return a sorted list of the class attribute variables."""
-        result = itertools.chain(self.any_attributes, self.attributes.values())
+        result = list(itertools.chain(self.any_attributes, self.attributes.values()))
         return sorted(result, key=get_index)
 
     def get_all_vars(self) -> list[XmlVar]:
