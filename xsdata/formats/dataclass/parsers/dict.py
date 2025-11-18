@@ -97,8 +97,6 @@ class DictDecoder:
         """
         if not data:
             raise ParserError("Document is empty, can not detect type")
-
-        keys = data[0].keys() if isinstance(data, list) else data.keys()
         clazz: Optional[type[T]] = self.context.find_type_by_fields(set(keys))
 
         if clazz:
