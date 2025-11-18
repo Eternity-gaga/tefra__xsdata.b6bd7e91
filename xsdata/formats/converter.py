@@ -207,11 +207,6 @@ class ConverterFactory:
             # Quick in and out, without checking the whole mro.
             return self.registry[data_type]
 
-        # We tested the first, ignore the object
-        for mro in data_type.__mro__[1:-1]:
-            if mro in self.registry:
-                return self.registry[mro]
-
         raise ConverterError(f"No converter registered for `{data_type.__qualname__}`")
 
     def value_converter(self, value: Any) -> Converter:
